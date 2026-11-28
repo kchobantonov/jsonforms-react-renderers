@@ -1,5 +1,7 @@
-import { useDynamicElements } from '@chobantonov/jsonforms-react-renderer-common/dynamic/DynamicUiProvider';
-import { useDynamicExternal } from '@chobantonov/jsonforms-react-renderer-common/dynamic/DynamicUiProvider';
+import {
+  useDynamicElements,
+  useDynamicExternal,
+} from '@chobantonov/jsonforms-react-renderer-common/dynamic/DynamicUiProvider';
 import {
   LayoutProps,
   RankedTester,
