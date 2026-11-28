@@ -28,6 +28,7 @@ export default defineConfig({
       'scripts/shadcn-upstream/',
       '**/stats.html',
       '**/*.log',
+      '**/CHANGELOG.md',
     ],
     overrides: [
       {
@@ -1324,6 +1325,7 @@ export default defineConfig({
       'pnpm-lock.yaml',
       '**/stats.html',
       '**/*.log',
+      '**/CHANGELOG.md',
     ],
   },
 });
