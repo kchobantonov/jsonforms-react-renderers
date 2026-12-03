@@ -65,3 +65,24 @@ it('sorts and filters visible Markdown text while escaping interpolated data', (
     '**Boston** · Phone',
   );
 });
+
+it('does not inject locale into Label filter text and accepts explicit locale parameters', () => {
+  const label = {
+    type: 'Label',
+    text: '{locale}',
+    options: { interpolate: true },
+  };
+  expect(labelFilterValue(label, {}, {}, {}, 'bg')).toBe('');
+  expect(
+    labelFilterValue(
+      {
+        ...label,
+        options: { ...label.options, textParams: { locale: '{locale}' } },
+      },
+      {},
+      {},
+      {},
+      'bg',
+    ),
+  ).toBe('bg');
+});

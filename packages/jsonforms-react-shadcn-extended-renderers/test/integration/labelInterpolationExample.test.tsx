@@ -371,12 +371,11 @@ describe('Incorrect usage', () => {
       .diagnostics()
       .map((el) => el.textContent ?? '')
       .join(' | ');
-    expect(view.diagnostics()).toHaveLength(5);
+    expect(view.diagnostics()).toHaveLength(4);
     expect(reasons).toContain('Unknown variable: data');
     expect(reasons).toContain('Unknown variable: customer');
     expect(reasons).toContain("no matching overload for 'shout");
     expect(reasons).toContain('Unknown variable: nowhere');
-    expect(reasons).toContain('reserved name');
     view.unmount();
   });
 
@@ -396,10 +395,10 @@ describe('Incorrect usage', () => {
     view.unmount();
   });
 
-  /* A reserved name is not shadowed by a parameter, and that is reported. */
-  it('keeps the reserved locale rather than the parameter', async () => {
+  /* The installed older example declares locale with the plan value. */
+  it('accepts the declared locale parameter without substituting the host locale', async () => {
     const view = await draw('Incorrect usage');
-    expect(view.text()).toContain('reserved name: "en"');
+    expect(view.text()).toContain('reserved name: "Team"');
     view.unmount();
   });
 });

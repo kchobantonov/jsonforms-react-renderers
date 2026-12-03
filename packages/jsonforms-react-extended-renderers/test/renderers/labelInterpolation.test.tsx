@@ -14,30 +14,40 @@ const schema: any = {
 };
 const data = { firstName: 'Ana', seats: 3 };
 
-const draw = async (uischema: any, config: any = {}) => {
+const draw = async (uischema: any, config: any = {}, locale = 'en') => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
-  act(() =>
-    root.render(
-      <JsonForms
-        data={data}
-        schema={schema}
-        uischema={uischema}
-        config={config}
-        renderers={[
-          { tester: markupLabelTester, renderer: MarkupLabelRenderer },
-        ]}
-        cells={[]}
-        onChange={() => undefined}
-      />,
-    ),
-  );
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  });
+  const render = () =>
+    act(() =>
+      root.render(
+        <JsonForms
+          data={data}
+          schema={schema}
+          uischema={uischema}
+          config={config}
+          i18n={{ locale }}
+          renderers={[
+            { tester: markupLabelTester, renderer: MarkupLabelRenderer },
+          ]}
+          cells={[]}
+          onChange={() => undefined}
+        />,
+      ),
+    );
+  render();
+  const settle = async () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+  await settle();
   return {
     container,
+    setLocale: async (value: string) => {
+      locale = value;
+      render();
+      await settle();
+    },
     text: () => container.textContent ?? '',
     html: () => container.innerHTML,
     diagnostic: () =>
@@ -323,5 +333,41 @@ describe('interpolating a label', () => {
         {} as any,
       ),
     ).toBe(-1);
+  });
+});
+
+describe('explicit locale parameters through the Label registry', () => {
+  it('updates explicit locale parameters without opening the data gate', async () => {
+    const view = await draw({
+      type: 'Label',
+      text: '{language} / {locale}',
+      options: {
+        interpolate: true,
+        textParams: { language: '{locale}', locale: '{locale}' },
+      },
+    });
+    await vi.waitFor(() => expect(view.text()).toBe('en / en'));
+    expect(view.diagnostic()).toBeUndefined();
+    await view.setLocale('bg');
+    await vi.waitFor(() => expect(view.text()).toBe('bg / bg'));
+    expect(view.diagnostic()).toBeUndefined();
+    view.unmount();
+  });
+  it('diagnoses undeclared locale instead of reading the host locale', async () => {
+    const view = await draw(
+      {
+        type: 'Label',
+        text: 'Language: {locale}',
+        options: { interpolate: true },
+      },
+      {},
+      'bg',
+    );
+    await vi.waitFor(() =>
+      expect(view.diagnostic()).toBe('interpolationFailed'),
+    );
+    expect(view.text()).toContain('Unknown variable: locale');
+    expect(view.text()).not.toContain('Language: bg');
+    view.unmount();
   });
 });

@@ -172,15 +172,6 @@ export const buildNamespaceScope = (
 };
 
 /**
- * Names the text scope keeps for itself.
- *
- * `locale` lets a message choose a word by language without a parameter for
- * it. A `textParams` entry of the same name would silently do nothing, so it
- * is reported rather than dropped - see {@link reservedParamNames}.
- */
-export const RESERVED_TEXT_NAMES = ['locale'];
-
-/**
  * What the **text** may reference: the declared parameters, and nothing else.
  *
  * Deliberately **not** the namespaces. A translated string that reads
@@ -197,20 +188,7 @@ export const RESERVED_TEXT_NAMES = ['locale'];
  */
 export const buildTextScope = (
   params: Record<string, unknown>,
-  locale: string | undefined,
-): Record<string, unknown> => ({
-  ...params,
-  // Assigned last: a reserved name is not shadowed by a parameter.
-  locale: locale ?? 'en',
-});
-
-/** `textParams` entries that collide with a reserved name, so they can be reported. */
-export const reservedParamNames = (
-  textParams: Record<string, unknown> | undefined,
-): string[] =>
-  Object.keys(textParams ?? {}).filter((name) =>
-    RESERVED_TEXT_NAMES.includes(name),
-  );
+): Record<string, unknown> => ({ ...params });
 
 /** Whether an element asks for interpolation at all. */
 export const wantsInterpolation = (

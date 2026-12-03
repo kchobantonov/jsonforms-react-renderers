@@ -1,4 +1,3 @@
-import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import type { ItemContext } from '@chobantonov/jsonforms-react-renderer-common/cells/CellSummary';
 import {
   LabelProps,
@@ -14,7 +13,6 @@ import {
   buildNamespaceScope,
   dynamicValuesEnabled,
   hasExpressions,
-  reservedParamNames,
   splitTemplate,
   wantsInterpolation,
 } from '../util/interpolate';
@@ -115,7 +113,6 @@ export const MarkupLabelRendererComponent = ({
   typography,
 }: MarkupLabelProps) => {
   const t = useExtendedTranslator();
-  const ownedText = useI18n();
   const ctx = useJsonForms();
   if (visible === false) {
     return null;
@@ -182,7 +179,6 @@ export const MarkupLabelRendererComponent = ({
         dynamicAllowed: dynamicValuesEnabled(config),
       })
     : {};
-  const reserved = reservedParamNames(textParams);
 
   /*
     A refusal shows the diagnostic AND the text. A Label's text is inert
@@ -293,19 +289,14 @@ export const MarkupLabelRendererComponent = ({
       {(result) => (
         <>
           {body(result.text)}
-          {result.failures.length > 0 || reserved.length > 0 ? (
+          {result.failures.length > 0 ? (
             <span
               role='alert'
               data-markup-diagnostic='interpolationFailed'
               style={DIAGNOSTIC_STYLE}
             >
               {t('markup.interpolationFailed', {
-                detail: [
-                  ...reserved.map((name) =>
-                    ownedText('markup.reservedParam', { name }),
-                  ),
-                  ...result.failures,
-                ].join('; '),
+                detail: result.failures.join('; '),
               })}
             </span>
           ) : null}

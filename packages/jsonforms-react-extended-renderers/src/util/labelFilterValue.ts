@@ -40,7 +40,7 @@ export const labelFilterValue = (
   return plain(
     renderTemplate(
       splitTemplate(text),
-      buildTextScope(params.params, locale),
+      buildTextScope(params.params),
       markup.markdown ? escapeMarkdown : undefined,
       locale,
       translate,

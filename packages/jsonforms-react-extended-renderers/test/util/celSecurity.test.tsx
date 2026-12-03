@@ -31,7 +31,7 @@ const render = (
   const resolved = resolveTextParams(textParams, namespaceScope);
   const rendered = renderTemplate(
     splitTemplate(template),
-    buildTextScope(resolved.params, 'en'),
+    buildTextScope(resolved.params),
     escape,
   );
   return {

@@ -60,7 +60,7 @@ const LazyEvaluate = lazy(async () => {
     );
     const rendered = renderTemplate(
       segments,
-      buildTextScope(resolved.params, locale),
+      buildTextScope(resolved.params),
       escape,
       locale,
       translate,
