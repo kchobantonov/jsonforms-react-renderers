@@ -48,12 +48,12 @@
     "check": "vp check"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
+    "@changesets/cli": "^3.1.0",
     "@chobantonov/jsonforms-extended-spec": "0.2.0",
     "@vitejs/plugin-react": "catalog:",
-    "fallow": "^3.49.0",
-    "lcov-result-merger": "^3.1.0",
-    "playwright": "1.58.1",
+    "fallow": "^3.52.0",
+    "lcov-result-merger": "^6.0.0",
+    "playwright": "1.65.2",
     "publint": "^0.3.25",
     "typescript": "catalog:",
     "vite": "catalog:",

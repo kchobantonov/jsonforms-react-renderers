@@ -6,7 +6,7 @@ import { DefaultDemoTypography } from './DefaultDemoTypography';
 /**
  * The landing page, shown when no example is selected.
  */
-export interface DemoHomeProps {
+interface DemoHomeProps {
   Ui: DemoUi;
   brand: string;
   rendererName: string;

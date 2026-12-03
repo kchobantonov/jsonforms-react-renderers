@@ -24,7 +24,7 @@ import { parseEditorValue } from './editorValue';
  * Applying is explicit on purpose: these edit the form's *definition*, and
  * re-parsing on every keystroke would hand JSON Forms half-typed schemas.
  */
-export interface DemoEditorPanelProps {
+interface DemoEditorPanelProps {
   Ui: DemoUi;
   activeTab: Exclude<DemoTab, 'demo' | 'external'>;
   models: EditorModels;

@@ -18,8 +18,8 @@
     "jsonforms-react-shadcn-demo": "workspace:*"
   },
   "devDependencies": {
-    "@types/fs-extra": "^9.0.13",
-    "fs-extra": "^11.1.0",
+    "@types/fs-extra": "^11.0.4",
+    "fs-extra": "^11.4.1",
     "rimraf": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

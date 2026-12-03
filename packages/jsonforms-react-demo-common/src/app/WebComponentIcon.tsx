@@ -1,6 +1,6 @@
 import React from 'react';
 
-export interface WebComponentIconProps {
+interface WebComponentIconProps {
   active?: boolean;
   dark?: boolean;
 }

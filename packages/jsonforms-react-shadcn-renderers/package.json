@@ -81,7 +81,7 @@
     "vitest": "catalog:",
     "@types/node": "catalog:",
     "@chobantonov/jsonforms-extended-spec": "0.2.0",
-    "@types/lodash": "^4.17.27"
+    "@types/lodash": "^4.17.28"
   },
   "publishConfig": {
     "access": "public"

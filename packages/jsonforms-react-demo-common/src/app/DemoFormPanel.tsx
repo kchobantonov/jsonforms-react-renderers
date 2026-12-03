@@ -25,7 +25,7 @@ import { WebComponentHost } from './WebComponentHost';
  * control's `propagateErrors` publishing into nothing and every `Button` a
  * no-op.
  */
-export interface DemoFormPanelProps {
+interface DemoFormPanelProps {
   /** Everything JSON Forms itself needs, already assembled. */
   jsonFormsProps: JsonFormsInitStateProps;
   configuration?: JsonFormsInitStateProps;
