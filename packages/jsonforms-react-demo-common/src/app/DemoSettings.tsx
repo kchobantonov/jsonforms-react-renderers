@@ -18,7 +18,7 @@ import { DefaultDemoTypography } from './DefaultDemoTypography';
  * where "what is this demo currently doing" is visible, and a hook hiding half
  * of them behind a context would make that harder to read rather than easier.
  */
-export interface DemoSettingsPanelProps {
+interface DemoSettingsPanelProps {
   Ui: DemoUi;
   ProviderSettings?: React.ComponentType<any>;
   mode: DemoMode;

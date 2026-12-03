@@ -64,7 +64,7 @@
   "devDependencies": {
     "@jsonforms/core": "catalog:",
     "@jsonforms/react": "catalog:",
-    "@types/lodash": "^4.17.27",
+    "@types/lodash": "^4.17.28",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

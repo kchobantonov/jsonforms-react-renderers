@@ -21,7 +21,7 @@ import { DATA_MODEL_PATH, parseEditorValue } from './editorValue';
  * split and the two panes live. What goes *inside* the panes is
  * `DemoFormPanel` and `DemoEditorPanel`; this only decides which is on screen.
  */
-export interface DemoWorkspaceProps {
+interface DemoWorkspaceProps {
   externalEditor?: React.ReactNode;
   Ui: DemoUi;
   currentExample: ExampleDescription;

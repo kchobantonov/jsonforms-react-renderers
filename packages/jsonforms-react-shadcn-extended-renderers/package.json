@@ -45,8 +45,8 @@
     "@chobantonov/jsonforms-react-shadcn-renderers": "workspace:*",
     "@jsonforms/core": "catalog:",
     "@jsonforms/react": "catalog:",
-    "ag-grid-community": "^36.1.0",
-    "ag-grid-react": "^36.1.0",
+    "ag-grid-community": "^36.3.0",
+    "ag-grid-react": "^36.3.0",
     "react": "catalog:peers",
     "react-dom": "catalog:peers"
   },
