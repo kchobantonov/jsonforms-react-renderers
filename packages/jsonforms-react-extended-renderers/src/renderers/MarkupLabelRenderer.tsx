@@ -1,3 +1,8 @@
+import {
+  textParamSpansEnabled,
+  renderTextParamSpans,
+  type TextParamSubstitution,
+} from '../util/textParamSpans';
 import type { ItemContext } from '@chobantonov/jsonforms-react-renderer-common/cells/CellSummary';
 import {
   LabelProps,
@@ -120,6 +125,8 @@ export const MarkupLabelRendererComponent = ({
   const options = uischema?.options as Record<string, unknown> | undefined;
   const request = resolveMarkup(options, config);
   const content = text ?? '';
+  const markParameters =
+    request.interpolate && textParamSpansEnabled(options, config);
 
   const diagnostic = request.diagnostic ? (
     <span
@@ -210,7 +217,10 @@ export const MarkupLabelRendererComponent = ({
     on its way: when interpolation is in play this is called with the
     resolved string rather than the authored one.
   */
-  const parsed = (source: string) => (
+  const parsed = (
+    source: string,
+    substitutions?: readonly TextParamSubstitution[],
+  ) => (
     /*
       Both fallbacks are the text itself, not a spinner and not an error.
       The chunk usually arrives within a frame, and a paragraph of prose
@@ -225,6 +235,7 @@ export const MarkupLabelRendererComponent = ({
       <Suspense fallback={source}>
         <LazyMarkdownText
           text={source}
+          substitutions={substitutions}
           profile={markdownProfile(config)}
           urlPolicy={resolveUrlPolicy(config)}
         />
@@ -232,8 +243,13 @@ export const MarkupLabelRendererComponent = ({
     </LoadBoundary>
   );
 
-  const body = (source: string): React.ReactNode =>
-    request.markdown ? parsed(source) : source;
+  const body = (
+    source: string,
+    substitutions?: readonly TextParamSubstitution[],
+  ): React.ReactNode =>
+    request.markdown
+      ? parsed(source, substitutions)
+      : renderTextParamSpans(source, substitutions);
 
   const wrap = (node: React.ReactNode, extra?: React.ReactNode) => {
     const inner = Typography ? (
@@ -279,6 +295,7 @@ export const MarkupLabelRendererComponent = ({
   return wrap(
     <InterpolatedText
       segments={expressions}
+      trackParameters={markParameters}
       textParams={textParams}
       namespaceScope={namespaceScope}
       locale={ctx.i18n?.locale}
@@ -288,7 +305,7 @@ export const MarkupLabelRendererComponent = ({
     >
       {(result) => (
         <>
-          {body(result.text)}
+          {body(result.text, result.substitutions)}
           {result.failures.length > 0 ? (
             <span
               role='alert'

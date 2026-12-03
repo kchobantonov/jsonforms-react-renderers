@@ -1,16 +1,15 @@
 # React renderer features
 
-The installed `@chobantonov/jsonforms-extended-spec@0.2.0` package defines
+The installed `@chobantonov/jsonforms-extended-spec@0.3.0` package defines
 shared behavior and UI Schema options. Its
-[renderer and demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.2.0/docs/renderer-and-demo.md)
+[renderer and demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.3.0/docs/renderer-and-demo.md)
 defines host and demo requirements. This page records React-specific use and
 limits for the Ant Design and shadcn sets. See the [documentation guide](README.md)
 for verification and open work.
 
 ## Conditional object fields
 
-Both sets also implement the pending spec extension for direct layout entry
-points. See [conditional fields in layouts](conditional-fields.md) for ownership,
+Both sets implement the spec 0.3.0 contract for direct layout entry points. See [conditional fields in layouts](conditional-fields.md) for ownership,
 required stars, examples, release status and verification limits.
 
 ## Layout and presentation
@@ -74,3 +73,9 @@ do not bundle generated shadcn source. Follow the
 [shadcn setup guide](../packages/jsonforms-react-shadcn-renderers/README.md)
 for aliases, required components, and styles. The demo and Web Component each
 carry their own generated components.
+
+## Named Label parameter markers
+
+Both extended sets support the spec 0.3.0 `options.textParamSpans` and host default
+`jsonformsExtended.markup.textParamSpans`. See [Label parameter spans](label-parameter-spans.md)
+for precedence, Markdown safety, styling boundaries and executed coverage.

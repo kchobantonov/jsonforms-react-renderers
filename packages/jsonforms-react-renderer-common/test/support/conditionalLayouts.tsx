@@ -1,9 +1,11 @@
+import { DynamicJsonForms } from '../../src/dynamic/DynamicUiProvider';
+import { loadDynamicUiExpressions } from '../../src/dynamic/dynamicRuntime';
 /* eslint-disable unicorn/no-thenable -- JSON Schema uses the then keyword. */
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { JsonForms } from '@jsonforms/react';
+import { JsonForms, withJsonFormsControlProps } from '@jsonforms/react';
 import type { JsonFormsRendererRegistryEntry } from '@jsonforms/core';
-import { expect, it } from 'vite-plus/test';
+import { expect, it, vi } from 'vite-plus/test';
 
 const schema: any = {
   type: 'object',
@@ -50,11 +52,145 @@ const starred = (host: HTMLElement, text: string) => {
   );
 };
 
+const settle = async (milliseconds = 20) =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, milliseconds));
+  });
+const enterText = async (input: HTMLInputElement, value: string) => {
+  Object.getOwnPropertyDescriptor(
+    window.HTMLInputElement.prototype,
+    'value',
+  )!.set!.call(input, value);
+  await act(async () => {
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+};
+const mountConditionalView = (
+  renderers: JsonFormsRendererRegistryEntry[],
+  ui: any,
+) => {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  return {
+    host,
+    render: async (kind: string) =>
+      act(async () =>
+        root.render(
+          <JsonForms
+            schema={schema}
+            data={{ ...data, kind }}
+            uischema={ui}
+            renderers={renderers}
+          />,
+        ),
+      ),
+    dispose: () => {
+      act(() => root.unmount());
+      host.remove();
+    },
+  };
+};
+
 /** The same acceptance operations execute through each native renderer registry. */
 export function conditionalLayoutTests(
   renderers: JsonFormsRendererRegistryEntry[],
   revealItems?: (host: HTMLElement) => void,
 ) {
+  it.each(['reference', 'allOf', 'nullable'])(
+    'aligns conditional layout discovery and object eligibility: %s',
+    async (shape) => {
+      const branch = {
+        if: { properties: { kind: { const: 'business' } }, required: ['kind'] },
+        then: {
+          properties: { vat: { type: 'string' } },
+          required: ['name', 'vat'],
+        },
+        else: { properties: { nickname: { type: 'string' } } },
+      };
+      const source: any = {
+        type: shape === 'nullable' ? ['object', 'null'] : 'object',
+        properties: { kind: { type: 'string' }, name: { type: 'string' } },
+        ...(shape === 'reference'
+          ? {
+              definitions: { Branch: branch },
+              allOf: [{ $ref: '#/definitions/Branch' }],
+            }
+          : shape === 'allOf'
+            ? {
+                allOf: [
+                  {
+                    properties: { vat: { type: 'string' } },
+                    required: ['name', 'vat'],
+                  },
+                ],
+              }
+            : branch),
+      };
+      const ui: any = {
+        type: 'VerticalLayout',
+        options: { conditionalFields: true },
+        elements: ['name', 'vat', 'nickname'].map((name) => ({
+          type: 'Control',
+          scope: `#/properties/${name}`,
+        })),
+      };
+      const host = document.createElement('div');
+      document.body.append(host);
+      const root = createRoot(host);
+      let latest: unknown;
+      const render = async (value: unknown, enabled = true) =>
+        act(async () =>
+          root.render(
+            <JsonForms
+              schema={source}
+              uischema={{ ...ui, options: { conditionalFields: enabled } }}
+              data={value}
+              renderers={renderers}
+              validationMode='NoValidation'
+              onChange={(event) => {
+                latest = event.data;
+              }}
+            />,
+          ),
+        );
+      try {
+        if (shape === 'nullable') {
+          await render(null);
+          await vi.waitFor(() => expect(latest).toBeNull());
+        }
+        await render({
+          kind: 'business',
+          name: 'Ada',
+          vat: 'BG1',
+          nickname: 'kept',
+        });
+        expect(starred(host, 'Name')).toBe(true);
+        expect(label(host, 'Vat')).toBeTruthy();
+        expect(label(host, 'Nickname')).toBeFalsy();
+        await render({
+          kind: 'personal',
+          name: 'Ada',
+          vat: 'BG1',
+          nickname: 'kept',
+        });
+        expect(starred(host, 'Name')).toBe(shape === 'allOf');
+        expect(Boolean(label(host, 'Vat'))).toBe(shape === 'allOf');
+        if (shape !== 'allOf') {
+          expect(label(host, 'Nickname')).toBeTruthy();
+          await render({ kind: 'business', name: 'Ada' }, false);
+          expect(starred(host, 'Name')).toBe(false);
+        }
+        if (shape === 'nullable') {
+          await render(null);
+          await vi.waitFor(() => expect(latest).toBeNull());
+        }
+      } finally {
+        act(() => root.unmount());
+        host.remove();
+      }
+    },
+  );
   it.each([
     ['VerticalLayout', {}],
     ['HorizontalLayout', {}],
@@ -86,9 +222,7 @@ export function conditionalLayoutTests(
           />,
         ),
       );
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      });
+      await settle();
     };
     try {
       await render('business');
@@ -115,6 +249,234 @@ export function conditionalLayoutTests(
     }
   });
 
+  it('keeps a later field mounted, focused and pending while an earlier conditional field disappears', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    let current = { ...data };
+    const ui: any = {
+      type: 'VerticalLayout',
+      options: { conditionalFields: true },
+      elements: [fields[3], fields[1], fields[4]],
+    };
+    const render = async () => {
+      await act(async () =>
+        root.render(
+          <JsonForms
+            schema={schema}
+            data={current}
+            uischema={ui}
+            renderers={renderers}
+            onChange={(event) => {
+              current = event.data;
+            }}
+          />,
+        ),
+      );
+    };
+    try {
+      await render();
+      const input = host.querySelector(
+        'input[value="Ada"]',
+      ) as HTMLInputElement;
+      act(() => input.focus());
+      await enterText(input, 'Pending Ada');
+      await settle();
+      current = { ...current, kind: 'personal' };
+      await render();
+      expect(host.querySelector('input[value="VAT123"]')).toBeNull();
+      expect(document.activeElement).toBe(input);
+      expect(host.contains(input)).toBe(true);
+      expect(input.value).toBe('Pending Ada');
+      await settle(350);
+      await settle();
+      expect(current.name).toBe('Pending Ada');
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it('retains distinct authored occurrences of the same binding after filtering', async () => {
+    const ui: any = {
+      type: 'VerticalLayout',
+      options: { conditionalFields: true },
+      elements: [fields[3], fields[1], fields[1]],
+    };
+    const view = mountConditionalView(renderers, ui);
+    try {
+      await view.render('business');
+      const original = [...view.host.querySelectorAll('input[value="Ada"]')];
+      expect(original).toHaveLength(2);
+      expect(original[0]).not.toBe(original[1]);
+      act(() => (original[1] as HTMLInputElement).focus());
+      await view.render('personal');
+      expect([...view.host.querySelectorAll('input[value="Ada"]')]).toEqual(
+        original,
+      );
+      expect(document.activeElement).toBe(original[1]);
+    } finally {
+      view.dispose();
+    }
+  });
+
+  it('reacts to global toggles without replacing unaffected editors', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    const ui: any = { type: 'Group', elements: [fields[1]] };
+    const render = async (enabled: boolean) => {
+      await act(async () =>
+        root.render(
+          <JsonForms
+            schema={schema}
+            data={data}
+            uischema={ui}
+            renderers={renderers}
+            config={{ jsonformsExtended: { conditionalFields: enabled } }}
+          />,
+        ),
+      );
+    };
+    try {
+      await render(false);
+      const input = host.querySelector('input')!;
+      expect(starred(host, 'Name')).toBe(false);
+      await render(true);
+      expect(starred(host, 'Name')).toBe(true);
+      expect(host.querySelector('input')).toBe(input);
+      await render(false);
+      expect(starred(host, 'Name')).toBe(false);
+      expect(host.querySelector('input')).toBe(input);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it('supplies the authored schema and preserves whole-object editors across global toggles', async () => {
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    let received: any;
+    const Whole = withJsonFormsControlProps((props: any) => {
+      received = props.schema;
+      return <span data-whole-value>Whole</span>;
+    });
+    const registry = [
+      ...renderers,
+      {
+        tester: (ui: any) =>
+          ui.options?.format === 'whole-value-probe' ? 100 : -1,
+        renderer: Whole,
+      },
+    ];
+    const ui: any = {
+      type: 'VerticalLayout',
+      elements: [
+        fields[3],
+        fields[4],
+        {
+          type: 'Control',
+          scope: '#',
+          options: { format: 'whole-value-probe' },
+        },
+      ],
+    };
+    const render = async (enabled: boolean) => {
+      await act(async () =>
+        root.render(
+          <JsonForms
+            schema={schema}
+            data={data}
+            renderers={registry}
+            config={{ jsonformsExtended: { conditionalFields: enabled } }}
+            uischema={ui}
+          />,
+        ),
+      );
+    };
+    try {
+      await render(true);
+      expect(received).toBe(schema);
+      expect(received.if).toBe(schema.if);
+      const editor = host.querySelector('[data-whole-value]');
+      expect(editor).toBeTruthy();
+      expect(host.querySelector('input[value="VAT123"]')).toBeTruthy();
+      expect(host.querySelector('input[value="Ace"]')).toBeNull();
+      await render(false);
+      expect(received).toBe(schema);
+      expect(host.querySelector('[data-whole-value]')).toBe(editor);
+      await render(true);
+      expect(received).toBe(schema);
+      expect(host.querySelector('[data-whole-value]')).toBe(editor);
+    } finally {
+      act(() => root.unmount());
+    }
+  });
+
+  it('filters effective dynamic scopes before native dispatch and preserves unaffected editors', async () => {
+    await loadDynamicUiExpressions();
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    const ui: any = {
+      type: 'VerticalLayout',
+      options: { conditionalFields: true },
+      elements: [
+        fields[1],
+        { ...fields[3], $dynamic: { scope: { bind: 'external.target' } } },
+      ],
+    };
+    const render = async (kind: string, target: string) => {
+      await act(async () =>
+        root.render(
+          <DynamicJsonForms
+            schema={schema}
+            data={{ ...data, kind }}
+            uischema={ui}
+            renderers={renderers}
+            config={{ jsonformsExtended: { dynamic: { enabled: true } } }}
+            external={{ target }}
+          />,
+        ),
+      );
+    };
+    try {
+      await render('business', '#/properties/vat');
+      expect(host.querySelector('input[value="VAT123"]')).toBeTruthy();
+      const input = host.querySelector('input[value="Ada"]');
+      await render('business', '#/properties/nickname');
+      expect(host.querySelector('input[value="Ace"]')).toBeNull();
+      expect(host.textContent).not.toContain('No applicable');
+      await render('personal', '#/properties/nickname');
+      expect(host.querySelector('input[value="Ace"]')).toBeTruthy();
+      expect(host.querySelector('input[value="Ada"]')).toBe(input);
+    } finally {
+      act(() => root.unmount());
+    }
+  });
+
+  it('preserves later editor instances when Group region bindings are filtered', async () => {
+    const ui: any = {
+      type: 'Group',
+      options: { conditionalFields: true },
+      header: [fields[3], fields[1]],
+      footer: [fields[3], fields[2]],
+      elements: [],
+    };
+    const { host, render, dispose } = mountConditionalView(renderers, ui);
+    try {
+      await render('business');
+      const heading = host.querySelector('input[value="Ada"]');
+      const footer = host.querySelector('input[value="Yes"]');
+      await render('personal');
+      expect(host.querySelector('input[value="VAT123"]')).toBeNull();
+      expect(host.querySelector('input[value="Ada"]')).toBe(heading);
+      expect(host.querySelector('input[value="Yes"]')).toBe(footer);
+    } finally {
+      dispose();
+    }
+  });
+
   it('resolves entry-local opt-out for the entire layout subtree', async () => {
     const host = document.createElement('div');
     const root = createRoot(host);
@@ -136,9 +498,7 @@ export function conditionalLayoutTests(
           />,
         ),
       );
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      });
+      await settle();
     };
     try {
       await render();
@@ -293,19 +653,9 @@ export function conditionalLayoutTests(
         'input[value="business"]',
       ) as HTMLInputElement;
       act(() => input.focus());
-      Object.getOwnPropertyDescriptor(
-        window.HTMLInputElement.prototype,
-        'value',
-      )!.set!.call(input, 'personal');
-      await act(async () => {
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 350));
-      });
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      });
+      await enterText(input, 'personal');
+      await settle(350);
+      await settle();
       expect(starred(host, 'Name')).toBe(false);
       expect(host.querySelector('input[value="VAT123"]')).toBeNull();
       expect(host.querySelector('input[value="Ace"]')).toBeTruthy();
@@ -394,9 +744,7 @@ export function conditionalLayoutTests(
           />,
         ),
       );
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      });
+      await settle();
       expect(label(host, 'Name')).toBeUndefined();
       expect(host.querySelector('input[value="VAT123"]')).toBeTruthy();
       expect(host.querySelector('input[value="Yes"]')).toBeNull();
@@ -417,6 +765,38 @@ export function conditionalSplitterTests(
   renderers: JsonFormsRendererRegistryEntry[],
   selector: string,
 ) {
+  it.each(['VerticalLayout', 'HorizontalLayout'])(
+    'keeps surviving %s splitter editors mounted when pane count changes',
+    async (type) => {
+      const ui: any = {
+        type,
+        options: {
+          variant: 'splitter',
+          height: '26rem',
+          conditionalFields: true,
+        },
+        elements: [fields[3], fields[1]],
+      };
+      const { host, render, dispose } = mountConditionalView(renderers, ui);
+      try {
+        await render('business');
+        const input = host.querySelector('input[value="Ada"]');
+        expect(input).toBeTruthy();
+        act(() => {
+          (input as HTMLInputElement).focus();
+          (input as HTMLInputElement).setSelectionRange(1, 2);
+        });
+        await render('personal');
+        expect(host.querySelector('input[value="VAT123"]')).toBeNull();
+        expect(host.querySelector('input[value="Ada"]')).toBe(input);
+        expect(document.activeElement).toBe(input);
+        expect((input as HTMLInputElement).selectionStart).toBe(1);
+        expect(host.querySelector(selector)).toBeTruthy();
+      } finally {
+        dispose();
+      }
+    },
+  );
   it.each(['VerticalLayout', 'HorizontalLayout'])(
     'keeps the native splitter while projecting conditional %s children',
     async (type) => {

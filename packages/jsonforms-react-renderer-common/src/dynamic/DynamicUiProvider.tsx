@@ -1,3 +1,4 @@
+import { retainLayoutPositions } from '../layout/layoutIdentity';
 import { rendererDefault } from '../locale/rendererLocale';
 import {
   createDynamicTreeResolver,
@@ -206,7 +207,7 @@ export function useDynamicTreeResolver(path = '') {
 export function useDynamicElements(elements: UISchemaElement[], path: string) {
   const resolve = useDynamicTreeResolver(path);
   const stabilize = useMemo(() => createDynamicChildrenMemo(), []);
-  return stabilize(elements.map(resolve));
+  return retainLayoutPositions(elements, stabilize(elements.map(resolve)));
 }
 
 // Capture focus before React removes the old DOM. This also covers an internal

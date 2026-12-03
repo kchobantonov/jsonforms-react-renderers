@@ -9,6 +9,7 @@ import {
   withJsonFormsLayoutProps,
 } from '@jsonforms/react';
 import {
+  authoredConditionalSchema,
   conditionalFieldsEnabled,
   conditionalLayout,
   hasConditionalFields,
@@ -23,6 +24,28 @@ const layoutTypes = new Set([
   'Group',
   'Categorization',
 ]);
+
+function selectDelegate(
+  props: LayoutProps,
+  context: ReturnType<typeof useJsonForms>,
+  schema: LayoutProps['schema'],
+  uischema: LayoutProps['uischema'],
+) {
+  let rank = -1;
+  let selected: JsonFormsRendererRegistryEntry | undefined;
+  for (const entry of props.renderers ?? context.renderers ?? []) {
+    if (entry.renderer === conditionalLayoutRendererEntry.renderer) continue;
+    const candidate = entry.tester(uischema, schema, {
+      rootSchema: context.core?.schema ?? props.schema,
+      config: props.config,
+    });
+    if (candidate > rank) {
+      rank = candidate;
+      selected = entry;
+    }
+  }
+  return selected;
+}
 
 /** Project at an object-context entry, then delegate to the native layout.
  * Preserve UI identity when the owning object Control has already decided the
@@ -61,30 +84,18 @@ function ConditionalLayout(props: LayoutProps) {
     () => ({ path, form: context.dispatch }),
     [path, context.dispatch],
   );
-  const delegate = React.useMemo(() => {
-    let rank = -1;
-    let selected: JsonFormsRendererRegistryEntry | undefined;
-    for (const entry of props.renderers ?? context.renderers ?? []) {
-      if (entry.renderer === conditionalLayoutRendererEntry.renderer) continue;
-      const candidate = entry.tester(uischema, conditional.schema, {
-        rootSchema: context.core?.schema ?? props.schema,
-        config: props.config,
-      });
-      if (candidate > rank) {
-        rank = candidate;
-        selected = entry;
-      }
-    }
-    return selected;
-  }, [
-    props.renderers,
-    context.renderers,
-    context.core?.schema,
-    props.schema,
-    props.config,
-    uischema,
-    conditional.schema,
-  ]);
+  const delegate = React.useMemo(
+    () => selectDelegate(props, context, conditional.schema, uischema),
+    [
+      props.renderers,
+      context.renderers,
+      context.core?.schema,
+      props.schema,
+      props.config,
+      uischema,
+      conditional.schema,
+    ],
+  );
   if (!props.visible) return null;
   return (
     <ConditionalLayoutOwner.Provider value={layoutOwner}>
@@ -116,14 +127,59 @@ function ConditionalLayout(props: LayoutProps) {
   );
 }
 
+// Restore the schema before renderer selection for same-object Controls. Object
+// field renderers can reuse the inherited presentation; code/custom editors see
+// the authored schema without needing to know about conditional projection.
+function ConditionalBoundary(props: LayoutProps) {
+  const context = useJsonForms();
+  const control = props.uischema.type === 'Control';
+  const schema = authoredConditionalSchema(props.schema);
+  const delegate = React.useMemo(
+    () =>
+      control
+        ? selectDelegate(props, context, schema, props.uischema)
+        : undefined,
+    [
+      control,
+      props.renderers,
+      context.renderers,
+      context.core?.schema,
+      props.schema,
+      props.config,
+      props.uischema,
+      schema,
+    ],
+  );
+  if (!control) return <ConditionalLayout {...props} />;
+  return delegate ? (
+    <delegate.renderer {...props} schema={schema} />
+  ) : (
+    <JsonFormsDispatch
+      {...props}
+      schema={schema}
+      renderers={(props.renderers ?? context.renderers ?? []).filter(
+        (entry) => entry.renderer !== conditionalLayoutRendererEntry.renderer,
+      )}
+    />
+  );
+}
+
 export const conditionalLayoutRendererEntry: JsonFormsRendererRegistryEntry = {
-  tester: (ui, schema) =>
-    layoutTypes.has(ui.type) &&
-    (schema.type === undefined ||
-      schema.type === 'object' ||
-      (Array.isArray(schema.type) && schema.type.includes('object'))) &&
-    hasConditionalFields(schema)
+  tester: (ui, schema, context) =>
+    (ui.type === 'Control' &&
+      ['#', ''].includes((ui as { scope?: string }).scope ?? 'missing') &&
+      (authoredConditionalSchema(schema) !== schema ||
+        hasConditionalFields(
+          schema,
+          undefined,
+          context?.rootSchema ?? schema,
+        ))) ||
+    (layoutTypes.has(ui.type) &&
+      (schema.type === undefined ||
+        schema.type === 'object' ||
+        (Array.isArray(schema.type) && schema.type.includes('object'))) &&
+      hasConditionalFields(schema, undefined, context?.rootSchema ?? schema))
       ? Number.MAX_SAFE_INTEGER - 1
       : -1,
-  renderer: withJsonFormsLayoutProps(ConditionalLayout),
+  renderer: withJsonFormsLayoutProps(ConditionalBoundary),
 };

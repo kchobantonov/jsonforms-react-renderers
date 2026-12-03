@@ -1,3 +1,4 @@
+import { conditionalWholeValueEditorTest } from '../../../jsonforms-react-extended-renderers/test/support/conditionalWholeValue';
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -518,3 +519,12 @@ it('keeps malformed JSON drafts and publishes only syntax errors in schema-aware
     container.remove();
   }
 });
+
+conditionalWholeValueEditorTest(
+  [
+    ...antdRenderers,
+    { tester: monacoControlTester, renderer: AntdMonacoControlRenderer },
+  ],
+  antdCells,
+  harness,
+);

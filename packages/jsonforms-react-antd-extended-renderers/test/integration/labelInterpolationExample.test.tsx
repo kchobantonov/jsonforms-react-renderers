@@ -224,6 +224,11 @@ describe('Both together', () => {
       'Northwind Books',
     );
     expect(summary.textContent).toContain('€148.50');
+    expect(
+      [...summary.querySelectorAll('[data-text-param]')].map((span) =>
+        span.getAttribute('data-text-param'),
+      ),
+    ).toEqual(['account', 'plan', 'amount']);
     view.unmount();
   });
 
@@ -236,6 +241,7 @@ describe('Both together', () => {
     const holder = view.labelWith('Account holder')!;
     expect(holder.textContent).toContain('Ana **Petrova**');
     expect(holder.querySelector('strong')).toBeNull();
+    expect(holder.querySelector('[data-text-param]')).toBeNull();
     view.unmount();
   });
 
@@ -411,6 +417,9 @@ describe('localization', () => {
   it('parses Markdown in the translated text too', async () => {
     const view = await draw('Both together', 'bg');
     const summary = view.labelWith('е на план Екип')!;
+    expect(summary.querySelector('[data-text-param=plan]')?.textContent).toBe(
+      'Екип',
+    );
     expect(summary.querySelector('strong')?.textContent).toBe(
       'Northwind Books',
     );

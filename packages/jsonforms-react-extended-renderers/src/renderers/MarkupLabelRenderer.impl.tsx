@@ -1,9 +1,11 @@
+import type { TextParamSubstitution } from '../util/textParamSpans';
 import React from 'react';
 import { MarkdownProfile, renderMarkdown } from '../util/markdown';
 import { UrlPolicy } from '../util/urlPolicy';
 
 export interface MarkdownTextProps {
   text: string;
+  substitutions?: readonly TextParamSubstitution[];
   profile: MarkdownProfile;
   urlPolicy: UrlPolicy;
   onRefusedUrl?: (href: string) => void;
@@ -18,9 +20,12 @@ export interface MarkdownTextProps {
  */
 export const MarkdownText = ({
   text,
+  substitutions,
   profile,
   urlPolicy,
   onRefusedUrl,
 }: MarkdownTextProps) => (
-  <>{renderMarkdown(text, { profile, urlPolicy, onRefusedUrl })}</>
+  <>
+    {renderMarkdown(text, { profile, urlPolicy, onRefusedUrl, substitutions })}
+  </>
 );

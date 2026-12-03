@@ -1,7 +1,3 @@
-import {
-  composed as conditionalFields,
-  translations as conditionalTranslations,
-} from './nativeSpecExamples/conditional-fields';
 import { examples as specExamples } from '@chobantonov/jsonforms-extended-spec/examples';
 import { composed as buttonActions } from './nativeSpecExamples/button-actions';
 import { composed as templateLayout } from './nativeSpecExamples/template-layout';
@@ -81,7 +77,6 @@ const registerSpecExamples = (examples: SpecExampleInput[]): void => {
 // depends on an enhancement being registered here.
 const nativeUiSchemas: Record<string, ExampleDescription['uischema']> = {
   'button-actions': buttonActions,
-  'conditional-fields': conditionalFields,
   'template-layout': templateLayout,
 };
 registerSpecExamples(
@@ -90,10 +85,6 @@ registerSpecExamples(
       ...fixture,
       id,
       label: title,
-      translations:
-        id === 'conditional-fields'
-          ? conditionalTranslations
-          : fixture.translations,
       uischema:
         nativeUiSchemas[id] ??
         (fixture['dynamic-uischema'] as

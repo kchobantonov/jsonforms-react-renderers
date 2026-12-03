@@ -1,3 +1,4 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { useEffectiveElements } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutContext';
 export {
   useEffectiveElements,
@@ -64,7 +65,7 @@ export const renderLayoutElements = (
           const all = diagnostics;
           return (
             <div
-              key={`${path}-${index}`}
+              key={layoutChildKey(elements, index)}
               style={style}
               {...(all.length
                 ? { 'data-layout-diagnostic': all.join(' ') }

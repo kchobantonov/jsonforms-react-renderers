@@ -1,3 +1,4 @@
+import { retainLayoutPositions } from '../layout/layoutIdentity';
 import type { UISchemaElement } from '@jsonforms/core';
 import type { DynamicUiResult } from './dynamicUi';
 
@@ -96,7 +97,10 @@ export function createDynamicTreeResolver() {
           )
             effective = previous.result;
           else {
-            const result = { ...effective, elements: next };
+            const result = {
+              ...effective,
+              elements: retainLayoutPositions(children, next),
+            };
             copies.set(effective, { children: next, result });
             effective = result;
           }

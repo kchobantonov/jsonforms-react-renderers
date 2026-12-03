@@ -19,8 +19,8 @@ The current refresh keeps these constraints:
 | @ant-design/cssinjs                | 2.1.2            | Ant Design 6.6.5 requires `~2.1.2`. Version 2.2.0 would create a separate styling runtime from the web component's StyleProvider.                                   |
 | jsdom                              | 22.1.0           | Latest 31.0.1 requires at least Node 22.22.2 on the Node 22 line, excluding part of this repository's `^22.18.0` support range.                                     |
 | Valtio                             | 1.11.2           | Version 2.3.2 requires React and React types >=18; the extended-renderers package still advertises React 16/17 support.                                             |
-| Extended spec                      | 0.2.0            | Preserve the installed renderer contract, including its JSON Forms compatibility.                                                                                   |
-| JSON Forms core / React / examples | 3.9.0-alpha.4    | Keep the coordinated versions used by extended-spec 0.2.0. These are not outdated in this refresh.                                                                  |
+| Extended spec                      | 0.3.0            | Preserve the installed renderer contract, including its JSON Forms compatibility.                                                                                   |
+| JSON Forms core / React / examples | 3.9.0-alpha.4    | Keep the coordinated versions used by extended-spec 0.3.0. These are not outdated in this refresh.                                                                  |
 
 AG Grid community and React are updated together to 36.3.0 because ag-grid-react
 requires that exact community version. Tailwind CSS and its PostCSS plugin are

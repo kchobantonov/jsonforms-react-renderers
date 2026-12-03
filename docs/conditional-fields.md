@@ -37,12 +37,11 @@ and reserved inactive-property names, or explicitly opt out for their own detail
 A layout does not establish a new binding or infer nested object boundaries from
 its visual groups. Keep an object Control when entering another object.
 
-The portable extension, authoring schemas, example and acceptance vectors are in
-the sibling `jsonforms-extended-spec` source checkout with a pending minor
-changeset. The installed package and lockfile remain pinned to released 0.2.0;
-adopting the next release must update those pins. The React demos preview its
-Direct layout tab at `#spec-conditional-fields` using the installed example's
-existing detail layout. Other renderer projects were not changed or certified.
+The portable contract, authoring schemas, example and acceptance vectors are in
+`@chobantonov/jsonforms-extended-spec@0.3.0`, pinned in the package manifests and
+lockfile. The React demos load its canonical Direct layout tab at
+`#spec-conditional-fields` directly from the installed package. Renderer support
+on other platforms must be established by their own acceptance tests.
 
 Executed coverage lives in `complex/conditionalFields.test.tsx` in each renderer
 package, backed by the shared `test/support/conditionalLayouts.tsx` suite. It
@@ -53,3 +52,11 @@ splitters. Common projection tests also check group regions and detail-boundary
 filtering. These are DOM integration tests; they do not certify browser visual
 layout or arbitrary remote references, nested `$id` rebasing, Template/Slot branch
 ownership, or field discovery from `anyOf`/`oneOf` alternatives.
+
+Discovery follows supported references in the original document context and
+recognizes properties/required contributed by ordinary allOf branches, even
+without if. Completed searches are cached by schema and reference-root identity.
+Object-context layout entry also accepts type arrays containing object, including
+["object", "null"]. Nullable data remains null until explicitly changed; conditional
+presentation does not initialize an object. Native conditional-layout tests in
+both renderer families cover these cases and local opt-out.

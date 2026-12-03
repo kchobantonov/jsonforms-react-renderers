@@ -1,3 +1,4 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ValidationIcon } from '../complex/ValidationIcon';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
@@ -74,10 +75,10 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
     <div data-group-cover>{renderRegion(regions.cover, 'cover')}</div>
   ) : null;
   const headerContent = regions.header?.map((element, index) =>
-    renderRegion(element, `header-${index}`),
+    renderRegion(element, `header-${layoutChildKey(regions.header!, index)}`),
   );
   const footer = regions.footer?.map((element, index) =>
-    renderRegion(element, `footer-${index}`),
+    renderRegion(element, `footer-${layoutChildKey(regions.footer!, index)}`),
   );
 
   // One string for the tooltip and the accessible name, so the two cannot
@@ -215,9 +216,27 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
       >
         <div data-group-header style={{ minWidth: 0 }}>
           <Card.Meta
-            title={headerContent?.[0] ?? props.label ?? undefined}
+            title={
+              headerContent?.length ? undefined : (props.label ?? undefined)
+            }
             description={
-              headerContent?.length ? headerContent.slice(1) : undefined
+              headerContent?.length
+                ? headerContent.map((element, index) => (
+                    <div
+                      key={element.key}
+                      style={{
+                        color:
+                          index === 0
+                            ? token.colorTextHeading
+                            : token.colorTextDescription,
+                        fontWeight:
+                          index === 0 ? token.fontWeightStrong : undefined,
+                      }}
+                    >
+                      {element}
+                    </div>
+                  ))
+                : undefined
             }
           />
         </div>

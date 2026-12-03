@@ -2,7 +2,7 @@
 
 The Ant Design and shadcn suites exercise the same supported specification areas through their real renderer registries and native controls. Comparable coverage means preserving the observable contract, including writes, guards, errors and external updates. File names, component structure and test counts differ between adapters.
 
-The consumed contract is `@chobantonov/jsonforms-extended-spec@0.2.0`. The pending direct-layout conditionalFields extension is covered by the shared native-registry suite described in [conditional fields](conditional-fields.md). The following map identifies representative executable suites, rather than proposed acceptance cases. Paths below are relative to each package's `test/` directory.
+The consumed contract is `@chobantonov/jsonforms-extended-spec@0.3.0`. The direct-layout conditionalFields contract is covered by the shared native-registry suite described in [conditional fields](conditional-fields.md). The following map identifies representative executable suites, rather than proposed acceptance cases. Paths below are relative to each package's `test/` directory.
 
 | Contract area                                                                                     | Ant Design suites                                                                                                                                      | shadcn suites                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,3 +50,8 @@ When an Ant Design test adds a portable behavior, add its shadcn counterpart or 
 ## Verification limits
 
 These suites use jsdom. Layout, pixel placement, real pointer geometry, native picker dialogs, screen-reader output and browser performance need browser/manual verification. Monaco is replaced with an editor boundary in integration tests; editor publication and host behavior remain real. Some focused grid tests replace the grid boundary, while the array and deletion examples also exercise real AG Grid. Ant Design-specific rc component details and shadcn-specific Radix/Base UI details have separate tests where applicable. This map is not certification that every specification vector or browser interaction has been executed.
+
+Named Label parameter markers are exercised by each extended set's
+`integration/textParamSpans` suite and the published `integration/labelInterpolationExample`.
+The shared `util/textParamSpans` tests cover Markdown profiles, URL equivalence
+and disabled tracking. See [Label parameter spans](label-parameter-spans.md).

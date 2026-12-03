@@ -1,3 +1,8 @@
+import { markdownTextParams } from './markdownTextParams';
+import {
+  renderTextParamSpans,
+  type TextParamSubstitution,
+} from './textParamSpans';
 import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from 'markdown-it';
 import React from 'react';
 import { isAllowedUrl, UrlPolicy } from './urlPolicy';
@@ -160,6 +165,7 @@ export interface MarkdownContext {
   urlPolicy?: UrlPolicy;
   /** Called for a link the policy refuses, so the caller can diagnose it. */
   onRefusedUrl?: (href: string) => void;
+  substitutions?: readonly TextParamSubstitution[];
 }
 
 interface Frame {
@@ -191,7 +197,9 @@ interface Frame {
  */
 const walk = (
   tokens: ReturnType<MarkdownItInstance['parse']>,
-  context: MarkdownContext,
+  context: MarkdownContext & {
+    annotations?: ReturnType<typeof markdownTextParams>;
+  },
   counter: { next: number },
 ): React.ReactNode[] => {
   const root: React.ReactNode[] = [];
@@ -271,17 +279,29 @@ const walk = (
     switch (token.type) {
       case 'text':
         if (token.content) {
-          push(token.content);
+          push(
+            renderTextParamSpans(
+              token.content,
+              context.annotations?.get(token),
+            ),
+          );
         }
         break;
       case 'softbreak':
-        push(' ');
+        push(renderTextParamSpans(' ', context.annotations?.get(token)));
         break;
       case 'hardbreak':
         push(<br key={`md-${counter.next++}`} />);
         break;
       case 'code_inline':
-        push(<code key={`md-${counter.next++}`}>{token.content}</code>);
+        push(
+          <code key={`md-${counter.next++}`}>
+            {renderTextParamSpans(
+              token.content,
+              context.annotations?.get(token),
+            )}
+          </code>,
+        );
         break;
       case 'fence':
       case 'code_block':
@@ -291,7 +311,12 @@ const walk = (
         */
         push(
           <pre key={`md-${counter.next++}`}>
-            <code>{token.content}</code>
+            <code>
+              {renderTextParamSpans(
+                token.content,
+                context.annotations?.get(token),
+              )}
+            </code>
           </pre>,
         );
         break;
@@ -315,10 +340,14 @@ const walk = (
 export const renderMarkdown = (
   markdown: string,
   context: MarkdownContext = {},
-): React.ReactNode[] =>
-  walk(markdownParser(context.profile).parse(markdown, {}), context, {
-    next: 0,
-  });
+): React.ReactNode[] => {
+  const parser = markdownParser(context.profile);
+  const tokens = parser.parse(markdown, {});
+  const annotations = context.substitutions?.length
+    ? markdownTextParams(markdown, tokens, parser, context.substitutions)
+    : undefined;
+  return walk(tokens, { ...context, annotations }, { next: 0 });
+};
 
 /** Visible text using the same Markdown profile as the renderer. */
 export const markdownPlainText = (

@@ -22,6 +22,7 @@ allowBuilds:
 # which is how CI and any non-interactive install run it.
 confirmModulesPurge: false
 catalog:
+  '@chobantonov/jsonforms-extended-spec': 0.3.0
   '@jsonforms/core': 3.9.0-alpha.4
   '@jsonforms/react': 3.9.0-alpha.4
   '@jsonforms/examples': 3.9.0-alpha.4

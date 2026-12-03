@@ -30,6 +30,8 @@ export interface InterpolatedTextProps {
   /** The form's translator, so an expression can look a key up (§9). */
   translate?: (key: string, defaultMessage?: string) => string | undefined;
   escape?: (text: string) => string;
+  /** Collect named substitution boundaries only when the Label requests markers. */
+  trackParameters?: boolean;
   children: (result: TemplateResult) => React.ReactNode;
   /** The unresolved text, shown while the chunk is in flight or if it fails. */
   fallback: string;
@@ -45,6 +47,7 @@ const LazyEvaluate = lazy(async () => {
     locale,
     translate,
     escape,
+    trackParameters,
     children,
   }: Omit<InterpolatedTextProps, 'fallback'>) => {
     /*
@@ -64,11 +67,12 @@ const LazyEvaluate = lazy(async () => {
       escape,
       locale,
       translate,
+      trackParameters,
     );
     return (
       <>
         {children({
-          text: rendered.text,
+          ...rendered,
           failures: [...resolved.failures, ...rendered.failures],
         })}
       </>
@@ -84,6 +88,7 @@ export const InterpolatedText = ({
   locale,
   translate,
   escape,
+  trackParameters,
   children,
   fallback,
 }: InterpolatedTextProps) => (
@@ -106,6 +111,7 @@ export const InterpolatedText = ({
         locale={locale}
         translate={translate}
         escape={escape}
+        trackParameters={trackParameters}
       >
         {children}
       </LazyEvaluate>

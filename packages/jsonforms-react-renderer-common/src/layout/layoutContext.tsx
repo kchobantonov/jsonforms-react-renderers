@@ -1,3 +1,4 @@
+import { retainLayoutPositions } from './layoutIdentity';
 import { useDynamicElements } from '../dynamic/DynamicUiProvider';
 import React, { ComponentType } from 'react';
 import Ajv from 'ajv';
@@ -21,15 +22,20 @@ export const useEffectiveElements = (
   const data = ctx.core?.data;
   const ajv = ctx.core?.ajv;
   const effective = useDynamicElements(elements ?? [], path);
-  return effective.filter((element) => {
+  const indices: number[] = [];
+  const visible = effective.filter((element, index) => {
     if (!element) return false;
     try {
-      return ajv ? isVisible(element, data, path, ajv, config) : true;
+      const visible = ajv ? isVisible(element, data, path, ajv, config) : true;
+      if (visible) indices.push(index);
+      return visible;
     } catch {
       // A malformed rule is the author's problem, not a reason to drop a child.
+      indices.push(index);
       return true;
     }
   });
+  return retainLayoutPositions(effective, visible, indices);
 };
 
 export interface AjvProps {
