@@ -2,7 +2,7 @@ import { retainDynamicPresentation } from '../dynamic/dynamicTree';
 import { JsonSchema, Resolve, UISchemaElement } from '@jsonforms/core';
 import type Ajv from 'ajv';
 import cloneDeep from 'lodash/cloneDeep';
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useJsonForms } from '@jsonforms/react';
 import { literalPropertySchema } from './literalPropertySchema';
 
@@ -123,6 +123,23 @@ export const projectConditionalFields = (
   return { schema: projected as JsonSchema, known, diagnostics };
 };
 
+type ConditionalOwner = {
+  path: string;
+  form: ReturnType<typeof useJsonForms>['dispatch'];
+};
+export const ConditionalLayoutOwner = createContext<
+  ConditionalOwner | undefined
+>(undefined);
+
+export const ConditionalFieldsContext = createContext<
+  | {
+      form: ConditionalOwner['form'];
+      source: JsonSchema;
+      projection: ReturnType<typeof projectConditionalFields>;
+    }
+  | undefined
+>(undefined);
+
 export const useConditionalFields = (
   schema: JsonSchema,
   root: JsonSchema,
@@ -131,15 +148,28 @@ export const useConditionalFields = (
   config: any,
 ) => {
   const context = useJsonForms();
+  const inherited = useContext(ConditionalFieldsContext);
+  const parent =
+    inherited?.form === context.dispatch &&
+    inherited?.projection.schema === schema
+      ? inherited
+      : undefined;
+  const source = parent?.source ?? schema;
   const ajv = context.core?.ajv;
   const enabled =
-    conditionalFieldsEnabled(ui, config) && hasConditionalFields(schema);
+    conditionalFieldsEnabled(ui, config) && hasConditionalFields(source);
   return useMemo(
     () =>
-      enabled && ajv
-        ? projectConditionalFields(schema, root, data, ajv)
-        : { schema, known: new Set<string>(), diagnostics: [] as string[] },
-    [enabled, schema, root, data, ajv],
+      parent && ui.options?.conditionalFields !== false
+        ? parent.projection
+        : enabled && ajv
+          ? projectConditionalFields(source, root, data, ajv)
+          : {
+              schema: source,
+              known: new Set<string>(),
+              diagnostics: [] as string[],
+            },
+    [enabled, source, root, data, ajv, parent, ui.options?.conditionalFields],
   );
 };
 
@@ -162,12 +192,13 @@ export const conditionalLayout = (
       !Object.prototype.hasOwnProperty.call(schema.properties ?? {}, name)
     )
       return undefined;
-    return Array.isArray(element.elements)
-      ? retainDynamicPresentation(element, {
-          ...element,
-          elements: element.elements.map(visit).filter(Boolean),
-        })
-      : element;
+    const result = { ...element };
+    for (const region of ['elements', 'header', 'footer']) {
+      if (Array.isArray(element[region]))
+        result[region] = element[region].map(visit).filter(Boolean);
+    }
+    if (element.cover) result.cover = visit(element.cover);
+    return retainDynamicPresentation(element, result);
   };
   return visit(ui) ?? { type: 'VerticalLayout', elements: [] };
 };

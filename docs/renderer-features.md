@@ -7,6 +7,12 @@ defines host and demo requirements. This page records React-specific use and
 limits for the Ant Design and shadcn sets. See the [documentation guide](README.md)
 for verification and open work.
 
+## Conditional object fields
+
+Both sets also implement the pending spec extension for direct layout entry
+points. See [conditional fields in layouts](conditional-fields.md) for ownership,
+required stars, examples, release status and verification limits.
+
 ## Layout and presentation
 
 Both extended sets support `Spacer`, `Separator`, and `ImageView`. `Spacer` has

@@ -1,3 +1,4 @@
+import { conditionalLayoutRendererEntry } from '../../src/objects/ConditionalLayout';
 /* eslint-disable unicorn/no-thenable -- JSON Schema conditionals require a non-callable `then` keyword. */
 import { createAjv } from '@jsonforms/core';
 import { expect, it } from 'vite-plus/test';
@@ -106,3 +107,56 @@ it('reports unresolvable conditions without selecting else', () => {
   expect(result.diagnostics).toHaveLength(1);
   expect(result.schema.properties).toEqual({});
 });
+
+it('filters conditional bindings in group regions without entering child details', () => {
+  const result = projectConditionalFields(
+    schema,
+    schema,
+    { kind: 'personal' },
+    createAjv(),
+  );
+  const inactive = { type: 'Control', scope: '#/properties/vat' };
+  const active = { type: 'Control', scope: '#/properties/nickname' };
+  const child = {
+    type: 'Control',
+    scope: '#/properties/child',
+    options: {
+      detail: { type: 'VerticalLayout', elements: [inactive] },
+    },
+  };
+  const ui: any = {
+    type: 'Group',
+    label: 'Billing',
+    cover: inactive,
+    header: [inactive, active],
+    footer: [inactive],
+    elements: [{ type: 'Group', label: 'Empty', elements: [inactive] }, child],
+  };
+  const filtered = conditionalLayout(ui, result.schema, result.known) as any;
+  expect(filtered.cover).toBeUndefined();
+  expect(filtered.header).toEqual([active]);
+  expect(filtered.footer).toEqual([]);
+  expect(filtered.elements[0]).toEqual({
+    type: 'Group',
+    label: 'Empty',
+    elements: [],
+  });
+  expect(filtered.elements[1].options.detail).toBe(child.options.detail);
+  expect(ui.cover).toBe(inactive);
+});
+
+it.each(['string', 'number', 'array'])(
+  'does not project %s schemas as objects',
+  (type) => {
+    expect(
+      conditionalLayoutRendererEntry.tester(
+        { type: 'VerticalLayout' },
+        { ...schema, type },
+        {
+          rootSchema: schema,
+          config: { jsonformsExtended: { conditionalFields: true } },
+        },
+      ),
+    ).toBe(-1);
+  },
+);

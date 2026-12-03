@@ -19,6 +19,7 @@ import {
   usePathErrorIndicator,
 } from '../validation/errorSummary';
 import {
+  ConditionalLayoutOwner,
   conditionalLayout,
   useConditionalFields,
   conditionalFieldsEnabled,
@@ -74,6 +75,11 @@ export function ObjectDetail({
   errors: string;
   additional: React.ReactNode;
 }) {
+  const context = useJsonForms();
+  const owner = useMemo(
+    () => ({ path: props.path ?? '', form: context.dispatch }),
+    [props.path, context.dispatch],
+  );
   const elements = (uischema as { elements?: unknown[] }).elements;
   const showContent =
     uischema.type === 'Group' ||
@@ -86,22 +92,24 @@ export function ObjectDetail({
           {message}
         </div>
       ))}
-      <ObjectErrorContext.Provider value={{ uischema, message: errors }}>
-        <ObjectDetailContext.Provider value={{ uischema, additional }}>
-          {showContent && (
-            <JsonFormsDispatch
-              visible={props.visible}
-              enabled={props.enabled}
-              schema={schema}
-              uischema={uischema}
-              path={props.path}
-              renderers={props.renderers}
-              cells={props.cells}
-              readonly={props.readonly}
-            />
-          )}
-        </ObjectDetailContext.Provider>
-      </ObjectErrorContext.Provider>
+      <ConditionalLayoutOwner.Provider value={owner}>
+        <ObjectErrorContext.Provider value={{ uischema, message: errors }}>
+          <ObjectDetailContext.Provider value={{ uischema, additional }}>
+            {showContent && (
+              <JsonFormsDispatch
+                visible={props.visible}
+                enabled={props.enabled}
+                schema={schema}
+                uischema={uischema}
+                path={props.path}
+                renderers={props.renderers}
+                cells={props.cells}
+                readonly={props.readonly}
+              />
+            )}
+          </ObjectDetailContext.Provider>
+        </ObjectErrorContext.Provider>
+      </ConditionalLayoutOwner.Provider>
     </>
   );
 }

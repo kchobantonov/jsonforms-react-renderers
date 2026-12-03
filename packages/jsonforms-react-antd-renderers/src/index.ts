@@ -1,3 +1,4 @@
+import { conditionalLayoutRendererEntry } from '@chobantonov/jsonforms-react-renderer-common/objects/ConditionalLayout';
 import {
   dynamicRendererEntry,
   dynamicCellEntry,
@@ -139,6 +140,7 @@ export * from './locale';
 
 export const antdRenderers: JsonFormsRendererRegistryEntry[] = [
   dynamicRendererEntry,
+  conditionalLayoutRendererEntry,
   { tester: recursiveTreeTester, renderer: RecursiveTreeRenderer },
   { tester: choiceCardsTester, renderer: ChoiceCards },
   // controls

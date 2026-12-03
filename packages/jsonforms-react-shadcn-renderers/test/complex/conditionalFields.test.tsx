@@ -1,3 +1,4 @@
+import { conditionalLayoutTests } from '../../../jsonforms-react-renderer-common/test/support/conditionalLayouts';
 /* eslint-disable unicorn/no-thenable -- JSON Schema conditionals require a non-callable `then` keyword. */
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -180,3 +181,5 @@ it('resolves allOf conditions with validation disabled and respects readonly', a
     act(() => root.unmount());
   }
 });
+
+conditionalLayoutTests(shadcnRenderers);

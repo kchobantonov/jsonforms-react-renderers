@@ -1,3 +1,4 @@
+import { conditionalLayoutRendererEntry } from '../../src/objects/ConditionalLayout';
 import { createTranslator } from '@jsonforms/core';
 import React, { act } from 'react';
 import { useJsonForms } from '@jsonforms/react';
@@ -328,19 +329,28 @@ describe('shared dispatch contracts', () => {
   it('exposes object detail and error ownership while omitting empty static layouts', () => {
     let ui: any = { type: 'VerticalLayout', elements: [] };
     const observed = vi.fn();
-    function ContextProbe() {
+    function ContextProbe(props: any) {
       const detail = React.useContext(ObjectDetailContext);
       const errors = React.useContext(ObjectErrorContext);
       React.useLayoutEffect(() => {
-        observed(detail, errors);
-      }, [detail, errors]);
+        observed(detail, errors, props.uischema);
+      }, [detail, errors, props.uischema]);
       return <span>Detail</span>;
     }
-    const registry = [{ tester: () => 1, renderer: ContextProbe }];
+    const registry = [
+      conditionalLayoutRendererEntry,
+      { tester: () => 1, renderer: ContextProbe },
+    ];
     const view = mount(() => (
       <ObjectDetail
         props={{ ...base, renderers: registry }}
-        schema={{ type: 'object' }}
+        schema={
+          {
+            type: 'object',
+            if: { required: ['kind'] },
+            else: { properties: { name: { type: 'string' } } },
+          } as any
+        }
         uischema={ui}
         diagnostics={['diagnostic']}
         errors='Object failed'
@@ -352,6 +362,7 @@ describe('shared dispatch contracts', () => {
     view.rerender();
     expect(observed.mock.calls.at(-1)?.[0].uischema).toBe(ui);
     expect(observed.mock.calls.at(-1)?.[1].message).toBe('Object failed');
+    expect(observed.mock.calls.at(-1)?.[2]).toBe(ui);
   });
   it('builds conditional object schemas and ranks conditional object controls', () => {
     const schema: any = {

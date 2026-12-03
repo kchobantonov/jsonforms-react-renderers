@@ -1,3 +1,4 @@
+import { conditionalLayoutRendererEntry } from '@chobantonov/jsonforms-react-renderer-common/objects/ConditionalLayout';
 import { dynamicRendererEntry } from '@chobantonov/jsonforms-react-renderer-common/dynamic/DynamicUiProvider';
 import {
   RecursiveTreeRenderer,
@@ -106,6 +107,7 @@ export * from './layouts';
 
 export const shadcnRenderers: JsonFormsRendererRegistryEntry[] = [
   dynamicRendererEntry,
+  conditionalLayoutRendererEntry,
   { tester: recursiveTreeTester, renderer: RecursiveTreeRenderer },
   { tester: choiceCardsTester, renderer: ChoiceCards },
   ...[chipsControlTester, multiSelectControlTester, enumArrayControlTester].map(
