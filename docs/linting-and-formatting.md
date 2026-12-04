@@ -104,3 +104,23 @@ job and fails on introduced error-severity findings. The full JSON report is a
 local, ignored artifact; generate it with `pnpm run fallow:report` when you want
 to inspect or share the complete inventory. The full terminal command can exit
 nonzero on existing findings.
+
+## Canonical coverage maps
+
+Each public source file's own package coverage report defines its executable
+lines, branches and functions in the merged report. All public-package coverage
+suites must run on the same source revision before merging. Consumer package
+reports add line hits and add branch/function hits only when the full respective
+map agrees with the owner's map. Missing owner maps fail the merge.
+
+Production bundle integration maps have different branch/function identities.
+They supplement hits on the canonical executable lines; they do not introduce
+new lines, branches or functions into the main denominator. The complete raw
+browser LCOV/JSON report remains in `scripts/coverage/` and CI artifacts for
+separate inspection. Unmapped generated lines and incompatible consumer maps are
+counted in merge output. Existing uncovered package branches stay uncovered;
+this policy does not remove them or lower coverage thresholds.
+
+This avoids a source-mapped bundle's synthetic branch IDs being counted again
+as new uncovered source branches. Coveralls' combined line/branch percentage
+must be compared using the same map policy on both revisions.

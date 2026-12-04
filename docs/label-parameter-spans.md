@@ -1,7 +1,7 @@
 # Named Label substitution spans
 
-Both React extended renderer sets implement the spec 0.3.0
-[Label parameter markers](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.3.0/docs/spec.md#94a-styling-named-substitutions).
+Both React extended renderer sets implement the spec 0.4.0
+[Label parameter markers](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/spec.md#94a-styling-named-substitutions).
 Enable them on an interpolated Label:
 
 ```json
@@ -29,8 +29,10 @@ Markdown, namespace access or the dynamic-values gate.
 
 Only bare declared parameter references receive markers. Repeated and translated
 references retain their declared names. Empty, null, missing and failed values,
-computed expressions, escaped braces and the reserved `locale` name remain
-unmarked; zero and false receive spans. Existing evaluator diagnostics are
+computed expressions and escaped braces remain unmarked; zero and false receive
+spans. A declared parameter named `locale` is eligible. Undeclared `{locale}` is
+an authoring error; show the host locale through an explicit parameter such as
+`"textParams": { "language": "{locale}" }`. Existing evaluator diagnostics are
 preserved.
 
 Markdown values are escaped before parsing. An enabled Label uses a separate

@@ -377,11 +377,12 @@ describe('Incorrect usage', () => {
       .diagnostics()
       .map((el) => el.textContent ?? '')
       .join(' | ');
-    expect(view.diagnostics()).toHaveLength(4);
+    expect(view.diagnostics()).toHaveLength(5);
     expect(reasons).toContain('Unknown variable: data');
     expect(reasons).toContain('Unknown variable: customer');
     expect(reasons).toContain("no matching overload for 'shout");
     expect(reasons).toContain('Unknown variable: nowhere');
+    expect(reasons).toContain('Unknown variable: locale');
     view.unmount();
   });
 
@@ -401,15 +402,31 @@ describe('Incorrect usage', () => {
     view.unmount();
   });
 
-  /* The installed older example declares locale with the plan value. */
-  it('accepts the declared locale parameter without substituting the host locale', async () => {
+  /* Spec 0.4 requires locale to be declared explicitly in textParams. */
+  it('keeps undeclared locale out of the text scope', async () => {
     const view = await draw('Incorrect usage');
-    expect(view.text()).toContain('reserved name: "Team"');
+    expect(view.text()).toContain('Locale without a declared parameter: "".');
     view.unmount();
   });
 });
 
 describe('localization', () => {
+  it.each(['en', 'bg'])(
+    'reads the host locale through explicit parameters in %s',
+    async (locale) => {
+      const view = await draw('Locale and translation', locale);
+      expect(view.text()).toContain(
+        locale === 'en' ? 'Current language: en.' : 'Текущ език: bg.',
+      );
+      expect(view.text()).toContain(
+        locale === 'en'
+          ? 'Explicit parameter named locale: en.'
+          : 'Изрично зададен параметър с име locale: bg.',
+      );
+      view.unmount();
+    },
+  );
+
   it("evaluates the catalog's expression, not the authored fallback", async () => {
     const view = await draw('Interpolation', 'bg');
     expect(view.text()).toContain('Планът ви включва 3 места.');

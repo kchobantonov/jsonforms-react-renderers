@@ -133,3 +133,21 @@ Follow-up validation completed successfully:
 - Spec: 220 Node and 89 TypeScript tests passed; example validation passed for
   51 examples, 213 documents and seven schemas. New behavior vectors specify
   acceptance targets; they are not renderer UI execution by themselves.
+
+## Spec 0.4.0 and coverage-map verification — 2026-12-04
+
+The workspace catalog and lockfile now consume published spec 0.4.0. Earlier
+version statements in this audit describe their original review dates.
+
+- All eight public-package coverage suites passed across batches: 422 files and
+  4,020 tests. Updated interpolation tests exercise the published locale cases.
+- The canonical merged report contains 10,596 executable lines and 10,224
+  branches: 9,601 lines and 8,647 branches covered (87.65% combined). Production
+  integration reports supplement known lines without adding synthetic branches.
+  This locally generated percentage is not a new hosted Coveralls result.
+- All 57 release-tooling tests, coverage builds, release tarball validation and
+  packed/standalone Web Component checks passed. Required lint, formatting,
+  dead-code and duplication checks passed; existing lint warnings remain.
+- The parallel Svelte review also found missing own-package coverage patterns,
+  cached production source maps and a source-only sketch package without an own
+  coverage suite. Its tooling now addresses those cases separately.
