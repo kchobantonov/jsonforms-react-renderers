@@ -1,4 +1,7 @@
-import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
+import {
+  authoredLayout,
+  layoutChildKey,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ErrorIndicator } from '../complex/ErrorIndicator';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
@@ -52,8 +55,9 @@ export const ShadcnGroupLayout = (props: LayoutProps) => {
   const group = useGroupState(props.uischema, props.path, props.config);
   const t = useI18n();
   const footer = regions.footer;
+  const authored = authoredLayout(regions) as typeof regions;
   const hasRegions = Boolean(
-    regions.cover || regions.header?.length || footer?.length,
+    authored.cover || authored.header?.length || authored.footer?.length,
   );
   const HeaderSection = hasRegions ? CardHeader : 'div';
   const headerTitle = useGroupHeaderTitle(props.path, regions.header);

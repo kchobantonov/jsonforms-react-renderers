@@ -1,4 +1,7 @@
-import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
+import {
+  authoredLayout,
+  layoutChildKey,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ValidationIcon } from '../complex/ValidationIcon';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
@@ -58,6 +61,7 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
     header?: UISchemaElement[];
     footer?: UISchemaElement[];
   };
+  const authored = authoredLayout(layout) as typeof regions;
   const headerTitle = useGroupHeaderTitle(props.path, regions.header);
   if (!props.visible) return null;
   const renderRegion = (element: UISchemaElement, key: string) => (
@@ -138,7 +142,7 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
   );
   const style = { marginBottom: '10px', width: '100%' };
 
-  if (!regions.cover && !regions.header?.length && !footer?.length) {
+  if (!authored.cover && !authored.header?.length && !authored.footer?.length) {
     if (group.collapsible) {
       return (
         <section

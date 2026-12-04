@@ -1,6 +1,7 @@
 import {
   retainLayoutPositions,
   omitTemplateChild,
+  retainLayoutAuthor,
 } from '../layout/layoutIdentity';
 import { retainDynamicPresentation } from '../dynamic/dynamicTree';
 import { JsonSchema, Resolve, UISchemaElement } from '@jsonforms/core';
@@ -374,6 +375,12 @@ export const useConditionalFields = (
     schema,
     path,
   );
+  const parentProjection = parent?.projection;
+  // Reuse field decisions without republishing the owning boundary's failures.
+  const inheritedValue = useMemo(
+    () => parentProjection && { ...parentProjection, diagnostics: [] },
+    [parentProjection],
+  );
   const source = parent?.source ?? schema;
   const ajv = context.core?.ajv;
   const project = useMemo(() => createConditionalProjector(), []);
@@ -391,7 +398,7 @@ export const useConditionalFields = (
   return useMemo(
     () =>
       parent && ui.options?.conditionalFields !== false
-        ? parent.projection
+        ? inheritedValue!
         : enabled && ajv
           ? project(source, root, data, ajv)
           : unprojected,
@@ -402,6 +409,7 @@ export const useConditionalFields = (
       data,
       ajv,
       parent,
+      inheritedValue,
       ui.options?.conditionalFields,
       project,
       unprojected,
@@ -465,7 +473,10 @@ function mapLayoutRegions(
     if (cover !== element.cover) patch.cover = cover;
   }
   return Object.keys(patch).length
-    ? retainDynamicPresentation(element, { ...element, ...patch })
+    ? retainLayoutAuthor(
+        element,
+        retainDynamicPresentation(element, { ...element, ...patch }),
+      )
     : element;
 }
 const filteredLayouts = new WeakMap<

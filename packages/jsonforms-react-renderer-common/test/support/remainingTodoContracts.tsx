@@ -12,6 +12,44 @@ export function remainingTodoContracts(
   renderers: JsonFormsRendererRegistryEntry[],
   cells: JsonFormsCellRendererRegistryEntry[],
 ) {
+  it.each([
+    { config: { readOnly: true }, options: {}, locked: true },
+    { config: {}, options: { readOnly: true }, locked: true },
+    {
+      config: { readOnly: true, separateReadonlyFromDisabled: true },
+      options: {},
+      locked: true,
+    },
+    { config: {}, options: { readonly: false, readOnly: true }, locked: false },
+    { config: { readonly: false, readOnly: true }, options: {}, locked: false },
+    { config: { readonly: true }, options: { readOnly: false }, locked: false },
+  ])(
+    'preserves core camelCase readOnly compatibility: %j',
+    async ({ config, options, locked }) => {
+      const host = document.createElement('div');
+      const root = createRoot(host);
+      try {
+        await act(async () =>
+          root.render(
+            <JsonForms
+              schema={{ type: 'string' }}
+              data='Original'
+              uischema={{ type: 'Control', scope: '#', options }}
+              config={config}
+              renderers={renderers}
+              cells={cells}
+            />,
+          ),
+        );
+        const input = host.querySelector('input')!;
+        expect(input).toBeTruthy();
+        expect(input.readOnly || input.disabled).toBe(locked);
+      } finally {
+        act(() => root.unmount());
+      }
+    },
+  );
+
   it.each(['a.b', '', 'constructor'])(
     'edits the selected literal mixed-tree key %j without changing a nested neighbor',
     async (key) => {

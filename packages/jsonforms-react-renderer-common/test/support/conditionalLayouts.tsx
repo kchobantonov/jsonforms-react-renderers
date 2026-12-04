@@ -759,6 +759,142 @@ export function conditionalLayoutTests(
       act(() => root.unmount());
     }
   });
+  it.each(
+    ['header', 'footer', 'cover'].flatMap((region) =>
+      [false, true].map((collapsible) => ({ region, collapsible })),
+    ),
+  )(
+    'keeps the Group body mounted when the last $region field disappears with collapsible=$collapsible',
+    async ({ region, collapsible }) => {
+      const ui: any = {
+        type: 'Group',
+        label: 'Customer',
+        options: { conditionalFields: true, collapsible },
+        [region]: region === 'cover' ? fields[3] : [fields[3]],
+        elements: [fields[1]],
+      };
+      const view = mountConditionalView(renderers, ui);
+      try {
+        await view.render('business');
+        const input =
+          view.host.querySelector<HTMLInputElement>('input[value="Ada"]')!;
+        expect(input).toBeTruthy();
+        act(() => {
+          input.focus();
+          input.dispatchEvent(
+            new CompositionEvent('compositionstart', { bubbles: true }),
+          );
+        });
+        await enterText(input, 'Draft Ada');
+        act(() => input.setSelectionRange(1, 2));
+        await view.render('personal');
+        expect(view.host.querySelector('input[value="VAT123"]')).toBeNull();
+        expect(view.host.contains(input)).toBe(true);
+        expect(input.value).toBe('Draft Ada');
+        expect(document.activeElement).toBe(input);
+        expect([input.selectionStart, input.selectionEnd]).toEqual([1, 2]);
+        await view.render('business');
+        expect(view.host.contains(input)).toBe(true);
+        expect(input.value).toBe('Draft Ada');
+      } finally {
+        view.dispose();
+      }
+    },
+  );
+
+  it.each(['layout', 'object'])(
+    'renders conditional diagnostics once at the owning %s boundary',
+    async (entry) => {
+      const host = document.createElement('div');
+      const root = createRoot(host);
+      const inner: any = {
+        type: 'Group',
+        elements: [
+          {
+            type: 'Control',
+            scope: '#',
+            options: {
+              detail: { type: 'VerticalLayout', elements: [fields[1]] },
+            },
+          },
+        ],
+      };
+      const ui: any =
+        entry === 'object'
+          ? {
+              type: 'Control',
+              scope: '#',
+              options: { conditionalFields: true, detail: inner },
+            }
+          : {
+              type: 'VerticalLayout',
+              options: { conditionalFields: true },
+              elements: [inner],
+            };
+      try {
+        await act(async () =>
+          root.render(
+            <JsonForms
+              schema={{ ...schema, if: { type: 'invalid' } } as any}
+              validationMode='NoValidation'
+              data={data}
+              uischema={ui}
+              renderers={renderers}
+            />,
+          ),
+        );
+        expect(
+          [...host.querySelectorAll('[role="alert"]')].filter(
+            (node) =>
+              node.textContent ===
+              'A conditional field condition could not be evaluated.',
+          ),
+        ).toHaveLength(1);
+      } finally {
+        act(() => root.unmount());
+      }
+    },
+  );
+  it('keeps identical diagnostics for independent object paths', async () => {
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    const invalid: any = { ...schema, if: { type: 'invalid' } };
+    const child = { type: 'VerticalLayout', elements: [fields[1]] };
+    try {
+      await act(async () =>
+        root.render(
+          <JsonForms
+            schema={{
+              type: 'object',
+              properties: { left: invalid, right: invalid },
+            }}
+            data={{ left: data, right: data }}
+            validationMode='NoValidation'
+            uischema={
+              {
+                type: 'VerticalLayout',
+                elements: ['left', 'right'].map((key) => ({
+                  type: 'Control',
+                  scope: `#/properties/${key}`,
+                  options: { conditionalFields: true, detail: child },
+                })),
+              } as any
+            }
+            renderers={renderers}
+          />,
+        ),
+      );
+      expect(
+        [...host.querySelectorAll('[role="alert"]')].filter(
+          (node) =>
+            node.textContent ===
+            'A conditional field condition could not be evaluated.',
+        ),
+      ).toHaveLength(2);
+    } finally {
+      act(() => root.unmount());
+    }
+  });
 }
 
 export function conditionalSplitterTests(
