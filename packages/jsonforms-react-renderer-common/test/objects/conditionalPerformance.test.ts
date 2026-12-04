@@ -1,3 +1,5 @@
+import { collectBoundPaths, groupHasData } from '../../src/layout/groupState';
+import { labelDetailErrorPaths } from '../../src/validation/errorSummary';
 import { expect, it } from 'vite-plus/test';
 import { createAjv } from '@jsonforms/core';
 import {
@@ -5,7 +7,10 @@ import {
   conditionalLayout,
   createConditionalProjector,
 } from '../../src/objects/conditionalFields';
-import { layoutChildKey } from '../../src/layout/layoutIdentity';
+import {
+  isOmittedTemplateChild,
+  layoutChildKey,
+} from '../../src/layout/layoutIdentity';
 
 it('caches completed schema searches and invalidates by immutable schema identity', () => {
   let reads = 0;
@@ -130,4 +135,45 @@ it('discovers referenced branches and allOf fields using the original reference 
   const cycle: any = { allOf: [] };
   cycle.allOf.push(cycle);
   expect(hasConditionalFields(cycle)).toBe(false);
+});
+
+it('keeps authored template addresses while omitting field rendering without mutating input', () => {
+  const vat: any = { type: 'Control', scope: '#/properties/vat', name: '1' };
+  const notes: any = { type: 'Control', scope: '#/properties/notes' };
+  const ui: any = { type: 'TemplateLayout', elements: [vat, notes] };
+  const before = JSON.stringify(ui);
+  const known = new Set(['vat', 'notes']);
+  const inactive: any = conditionalLayout(
+    ui,
+    { properties: { notes: { type: 'string' } } } as any,
+    known,
+  );
+  expect(collectBoundPaths(inactive).map((path) => path.relative)).toEqual([
+    'notes',
+  ]);
+  expect(groupHasData(inactive, { vat: 'Retained', notes: '' })).toBe(false);
+  expect(
+    labelDetailErrorPaths('', { summary: { type: 'Label' }, detail: inactive }),
+  ).toEqual(['notes']);
+  expect(inactive.elements).toHaveLength(2);
+  expect(isOmittedTemplateChild(inactive.elements[0])).toBe(true);
+  expect(isOmittedTemplateChild(inactive.elements[1])).toBe(false);
+  expect(inactive.elements[1]).toBe(notes);
+  expect(layoutChildKey(inactive.elements, 1)).toBe(1);
+  expect(JSON.stringify(ui)).toBe(before);
+  const active: any = conditionalLayout(
+    ui,
+    {
+      properties: { vat: { type: 'string' }, notes: { type: 'string' } },
+    } as any,
+    known,
+  );
+  expect(active).toBe(ui);
+  expect(isOmittedTemplateChild(active.elements[0])).toBe(false);
+  const again: any = conditionalLayout(
+    ui,
+    { properties: { notes: { type: 'string' } } } as any,
+    known,
+  );
+  expect(again.elements[0]).toBe(inactive.elements[0]);
 });

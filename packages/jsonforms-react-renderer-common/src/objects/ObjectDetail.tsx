@@ -39,6 +39,7 @@ export function useObjectSchema({
   data,
   uischema,
   config,
+  path,
 }: ControlProps) {
   const jsonforms = useJsonForms();
   const uischemas = useMemo(
@@ -51,6 +52,7 @@ export function useObjectSchema({
     data,
     uischema,
     config,
+    path,
   );
   const schema = conditional.schema;
   const additionalSchema = useMemo(
@@ -92,6 +94,7 @@ export function ObjectDetail({
   const inherited = useMemo(
     () => ({
       form: context.dispatch,
+      path: props.path ?? '',
       source: authoredConditionalSchema(schema),
       projection: conditional ?? {
         schema,
@@ -99,7 +102,7 @@ export function ObjectDetail({
         diagnostics: [] as string[],
       },
     }),
-    [context.dispatch, schema, conditional],
+    [context.dispatch, props.path, schema, conditional],
   );
   const elements = (uischema as { elements?: unknown[] }).elements;
   const showContent =

@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from './layoutIdentity';
 import { useTranslator } from '../locale/translate';
 import { useDynamicTreeResolver } from '../dynamic/DynamicUiProvider';
 import { Resolve, toDataPathSegments, UISchemaElement } from '@jsonforms/core';
@@ -50,6 +51,7 @@ export const collectBoundPaths = (element: UISchemaElement): BoundPath[] => {
   }
   const paths: BoundPath[] = [];
   const walk = (node: UISchemaElement) => {
+    if (isOmittedTemplateChild(node)) return;
     const candidate = node as UISchemaElement & {
       scope?: string;
       elements?: UISchemaElement[];

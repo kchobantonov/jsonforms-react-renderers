@@ -1,9 +1,12 @@
-import { retainLayoutPositions } from '../layout/layoutIdentity';
+import {
+  retainLayoutPositions,
+  omitTemplateChild,
+} from '../layout/layoutIdentity';
 import { retainDynamicPresentation } from '../dynamic/dynamicTree';
 import { JsonSchema, Resolve, UISchemaElement } from '@jsonforms/core';
 import type Ajv from 'ajv';
 import cloneDeep from 'lodash/cloneDeep';
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useMemo, type ContextType } from 'react';
 import { useJsonForms } from '@jsonforms/react';
 import { literalPropertySchema } from './literalPropertySchema';
 
@@ -21,13 +24,33 @@ type Schema = {
   else?: Schema;
   dependencies?: Record<string, Schema | string[]>;
 };
+function isUnseenSchema(input: unknown, seen: Set<object>): input is Schema {
+  return Boolean(input && typeof input === 'object' && !seen.has(input));
+}
+function referenceHasFields(
+  schema: Schema,
+  root: JsonSchema,
+  scan: (input: unknown) => boolean,
+): boolean {
+  if (!schema.$ref) return false;
+  try {
+    const resolved = Resolve.schema(root, schema.$ref, root);
+    return resolved === undefined || scan(resolved);
+  } catch {
+    return true;
+  } // Projection owns diagnostics for missing references.
+}
+const declaresConditions = (schema: Schema): boolean =>
+  (schema.if !== undefined &&
+    (schema.then !== undefined || schema.else !== undefined)) ||
+  Object.keys(schema.dependencies ?? {}).length > 0;
 /** An opted-in allOf may declare fields even without a condition. */
 function hasAllOfFields(
   input: unknown,
   root: JsonSchema,
   seen = new Set<object>(),
 ): boolean {
-  if (!input || typeof input !== 'object' || seen.has(input)) return false;
+  if (!isUnseenSchema(input, seen)) return false;
   seen.add(input);
   const schema = input as Schema;
   if (
@@ -35,15 +58,12 @@ function hasAllOfFields(
     (schema.required?.length ?? 0) > 0
   )
     return true;
-  if (schema.$ref) {
-    try {
-      const resolved = Resolve.schema(root, schema.$ref, root);
-      if (resolved === undefined || hasAllOfFields(resolved, root, seen))
-        return true;
-    } catch {
-      return true;
-    }
-  }
+  if (
+    referenceHasFields(schema, root, (resolved) =>
+      hasAllOfFields(resolved, root, seen),
+    )
+  )
+    return true;
   return (schema.allOf ?? []).some((part) => hasAllOfFields(part, root, seen));
 }
 
@@ -52,22 +72,17 @@ function scanConditionalFields(
   seen = new Set<object>(),
   root: JsonSchema = input as JsonSchema,
 ): boolean {
-  if (!input || typeof input !== 'object' || seen.has(input)) return false;
+  if (!isUnseenSchema(input, seen)) return false;
   seen.add(input);
   const schema = input as Schema;
-  if (schema.$ref) {
-    try {
-      const resolved = Resolve.schema(root, schema.$ref, root);
-      if (resolved === undefined || scanConditionalFields(resolved, seen, root))
-        return true;
-    } catch {
-      return true; // Let projection report the unresolved reference.
-    }
-  }
+  if (
+    referenceHasFields(schema, root, (resolved) =>
+      scanConditionalFields(resolved, seen, root),
+    )
+  )
+    return true;
   return (
-    (schema.if !== undefined &&
-      (schema.then !== undefined || schema.else !== undefined)) ||
-    Object.keys(schema.dependencies ?? {}).length > 0 ||
+    declaresConditions(schema) ||
     (schema.allOf ?? []).some(
       (part) =>
         scanConditionalFields(part, seen, root) || hasAllOfFields(part, root),
@@ -126,118 +141,180 @@ type Projection = {
   known: Set<string>;
   diagnostics: string[];
 };
-/** One bounded result per mounted boundary; condition evaluation still uses current data. */
+type ConditionalVisit = readonly [Schema | string[], boolean];
+interface ConditionalDecisions {
+  visits: ConditionalVisit[];
+  diagnostics: string[];
+}
+function conditionalMatch(
+  ajv: Ajv,
+  condition: JsonSchema | boolean,
+  root: JsonSchema,
+  data: unknown,
+  diagnostics: string[],
+) {
+  try {
+    return evaluate(ajv, condition, root, data);
+  } catch {
+    diagnostics.push('A conditional field condition could not be evaluated.');
+    return undefined;
+  }
+}
+function conditionalReference(
+  current: Schema,
+  root: JsonSchema,
+  diagnostics: string[],
+): unknown {
+  if (!current.$ref) return undefined;
+  try {
+    const resolved = Resolve.schema(root, current.$ref, root);
+    if (resolved !== undefined) return resolved;
+  } catch {
+    /* Report a missing or invalid resource through the same public diagnostic. */
+  }
+  diagnostics.push('A conditional schema reference could not be resolved.');
+  return undefined;
+}
+/** Visit both active and inactive branches so authored inactive field names remain known. */
+function collectDecisions(
+  schema: JsonSchema,
+  root: JsonSchema,
+  data: unknown,
+  ajv: Ajv,
+): ConditionalDecisions {
+  const visits: ConditionalVisit[] = [];
+  const diagnostics = [] as string[];
+  const activePath = new Set<object>();
+  const present = (name: string) =>
+    data !== null &&
+    typeof data === 'object' &&
+    Object.prototype.hasOwnProperty.call(data, name);
+  const visitDependencies = (
+    current: Schema,
+    active: boolean,
+    visit: (input: unknown, active: boolean) => void,
+  ) => {
+    for (const [name, dependency] of Object.entries(
+      current.dependencies ?? {},
+    )) {
+      const enabled = active && present(name);
+      if (Array.isArray(dependency)) visits.push([dependency, enabled]);
+      else visit(dependency, enabled);
+    }
+  };
+  const visitBranches = (
+    current: Schema,
+    active: boolean,
+    visit: (input: unknown, active: boolean) => void,
+  ) => {
+    if (current.if !== undefined) {
+      const matches = active
+        ? conditionalMatch(ajv, current.if, root, data, diagnostics)
+        : undefined;
+      visit(current.then, active && matches === true);
+      visit(current.else, active && matches === false);
+    }
+  };
+  const visit = (input: unknown, active: boolean) => {
+    if (!input || typeof input !== 'object' || activePath.has(input)) return;
+    activePath.add(input);
+    const current = input as Schema;
+    visits.push([current, active]);
+    visit(conditionalReference(current, root, diagnostics), active);
+    for (const part of current.allOf ?? []) visit(part, active);
+    visitBranches(current, active, visit);
+    visitDependencies(current, active, visit);
+    activePath.delete(input);
+  };
+  visit(schema, true);
+  return { visits, diagnostics: [...diagnostics] };
+}
+function mergeProperty(
+  prior: JsonSchema | boolean | undefined,
+  value: JsonSchema | boolean,
+): JsonSchema | boolean {
+  if (prior === undefined) return value;
+  return {
+    ...(typeof prior === 'object' ? prior : {}),
+    ...(typeof value === 'object' ? value : {}),
+    allOf: [prior, value],
+  } as JsonSchema;
+}
+function buildProjection(
+  schema: JsonSchema,
+  decisions: ConditionalDecisions,
+): Projection {
+  const properties: Record<string, JsonSchema | boolean> = Object.create(null);
+  const known = new Set<string>();
+  const required = new Set<string>();
+  for (const [current, active] of decisions.visits) {
+    if (Array.isArray(current)) {
+      if (active) current.forEach((name) => required.add(name));
+      continue;
+    }
+    for (const [name, value] of Object.entries(current.properties ?? {})) {
+      known.add(name);
+      if (active) properties[name] = mergeProperty(properties[name], value);
+    }
+    if (active) current.required?.forEach((name) => required.add(name));
+  }
+  const projected = {
+    ...schema,
+    properties,
+    required: [...required],
+  } as JsonSchema & Schema;
+  for (const key of [
+    '$ref',
+    'if',
+    'then',
+    'else',
+    'dependencies',
+    'allOf',
+  ] as const)
+    delete projected[key];
+  authoredSchemas.set(projected, authoredConditionalSchema(schema));
+  return { schema: projected, known, diagnostics: decisions.diagnostics };
+}
+function sameDecisions(
+  a: ConditionalDecisions,
+  b: ConditionalDecisions,
+): boolean {
+  return (
+    a.visits.length === b.visits.length &&
+    a.visits.every(
+      ([node, active], index) =>
+        node === b.visits[index][0] && active === b.visits[index][1],
+    ) &&
+    a.diagnostics.length === b.diagnostics.length &&
+    a.diagnostics.every((message, index) => message === b.diagnostics[index])
+  );
+}
+/** One bounded result per mounted boundary; conditions use current data. */
 export function createConditionalProjector() {
   let previous:
     | {
         schema: JsonSchema;
         root: JsonSchema;
         ajv: Ajv;
-        visits: [any, boolean][];
+        decisions: ConditionalDecisions;
         result: Projection;
       }
     | undefined;
   return (
     schema: JsonSchema,
-    rootSchema: JsonSchema,
+    root: JsonSchema,
     data: unknown,
     ajv: Ajv,
   ): Projection => {
-    const visits: [any, boolean][] = [];
-    const diagnostics: string[] = [];
-    const seen = new Set<object>();
-    const visit = (input: any, active: boolean) => {
-      if (!input || typeof input !== 'object' || seen.has(input)) return;
-      seen.add(input);
-      visits.push([input, active]);
-      if (input.$ref) {
-        try {
-          const resolved = Resolve.schema(rootSchema, input.$ref, rootSchema);
-          if (resolved === undefined)
-            throw Error('Unresolved conditional reference');
-          visit(resolved, active);
-        } catch {
-          diagnostics.push(
-            'A conditional schema reference could not be resolved.',
-          );
-        }
-      }
-      for (const part of input.allOf ?? []) visit(part, active);
-      if (input.if !== undefined) {
-        let matches: boolean | undefined;
-        if (active) {
-          try {
-            matches = evaluate(ajv, input.if, rootSchema, data);
-          } catch {
-            diagnostics.push(
-              'A conditional field condition could not be evaluated.',
-            );
-          }
-        }
-        visit(input.then, active && matches === true);
-        visit(input.else, active && matches === false);
-      }
-      for (const [key, dependency] of Object.entries(
-        input.dependencies ?? {},
-      )) {
-        const present =
-          active &&
-          data !== null &&
-          typeof data === 'object' &&
-          Object.prototype.hasOwnProperty.call(data, key);
-        if (Array.isArray(dependency)) visits.push([dependency, present]);
-        else visit(dependency, present);
-      }
-      seen.delete(input);
-    };
-    visit(schema, true);
-    if (
-      previous &&
-      previous.schema === schema &&
-      previous.root === rootSchema &&
-      previous.ajv === ajv &&
-      previous.visits.length === visits.length &&
-      visits.every(
-        ([node, active], index) =>
-          previous!.visits[index][0] === node &&
-          previous!.visits[index][1] === active,
-      ) &&
-      previous.result.diagnostics.length === diagnostics.length &&
-      diagnostics.every(
-        (message, index) => previous!.result.diagnostics[index] === message,
-      )
-    )
-      return previous.result;
-    const properties: Record<string, any> = Object.create(null);
-    const known = new Set<string>();
-    const required = new Set<string>();
-    for (const [input, active] of visits) {
-      if (Array.isArray(input)) {
-        if (active) for (const name of input) required.add(name);
-        continue;
-      }
-      for (const [key, value] of Object.entries(input.properties ?? {})) {
-        known.add(key);
-        if (active) {
-          const prior = properties[key];
-          properties[key] =
-            prior === undefined
-              ? value
-              : {
-                  ...(typeof prior === 'object' ? prior : {}),
-                  ...(typeof value === 'object' ? value : {}),
-                  allOf: [prior, value],
-                };
-        }
-      }
-      if (active) for (const name of input.required ?? []) required.add(name);
-    }
-    const projected = { ...schema, properties, required: [...required] } as any;
-    for (const key of ['$ref', 'if', 'then', 'else', 'dependencies', 'allOf'])
-      delete projected[key];
-    authoredSchemas.set(projected, authoredConditionalSchema(schema));
-    const result = { schema: projected as JsonSchema, known, diagnostics };
-    previous = { schema, root: rootSchema, ajv, visits, result };
+    const decisions = collectDecisions(schema, root, data, ajv);
+    const sameContext =
+      previous?.schema === schema &&
+      previous.root === root &&
+      previous.ajv === ajv;
+    if (sameContext && sameDecisions(decisions, previous!.decisions))
+      return previous!.result;
+    const result = buildProjection(schema, decisions);
+    previous = { schema, root, ajv, decisions, result };
     return result;
   };
 }
@@ -261,11 +338,25 @@ export const ConditionalLayoutOwner = createContext<
 export const ConditionalFieldsContext = createContext<
   | {
       form: ConditionalOwner['form'];
+      path?: string;
       source: JsonSchema;
       projection: ReturnType<typeof projectConditionalFields>;
     }
   | undefined
 >(undefined);
+
+function inheritedProjectionAt(
+  inherited: ContextType<typeof ConditionalFieldsContext>,
+  form: ConditionalOwner['form'],
+  schema: JsonSchema,
+  path: string,
+) {
+  if (!inherited || inherited.form !== form || (inherited.path ?? '') !== path)
+    return undefined;
+  return inherited.projection.schema === schema || inherited.source === schema
+    ? inherited
+    : undefined;
+}
 
 export const useConditionalFields = (
   schema: JsonSchema,
@@ -273,14 +364,16 @@ export const useConditionalFields = (
   data: unknown,
   ui: any,
   config: any,
+  path = '',
 ) => {
   const context = useJsonForms();
   const inherited = useContext(ConditionalFieldsContext);
-  const parent =
-    inherited?.form === context.dispatch &&
-    (inherited?.projection.schema === schema || inherited?.source === schema)
-      ? inherited
-      : undefined;
+  const parent = inheritedProjectionAt(
+    inherited,
+    context.dispatch,
+    schema,
+    path,
+  );
   const source = parent?.source ?? schema;
   const ajv = context.core?.ajv;
   const project = useMemo(() => createConditionalProjector(), []);
@@ -316,6 +409,65 @@ export const useConditionalFields = (
   );
 };
 
+type LayoutNode = UISchemaElement & {
+  scope?: string;
+  elements?: UISchemaElement[];
+  header?: UISchemaElement[];
+  footer?: UISchemaElement[];
+  cover?: UISchemaElement;
+};
+function filterLayoutRegion(
+  children: UISchemaElement[],
+  visit: (element: LayoutNode) => LayoutNode | undefined,
+  preserveSlots: boolean,
+): UISchemaElement[] {
+  const indices: number[] = [];
+  const next = children.flatMap((child, index) => {
+    const filtered =
+      visit(child) ??
+      (preserveSlots
+        ? retainDynamicPresentation(child, omitTemplateChild(child))
+        : undefined);
+    if (!filtered) return [];
+    indices.push(index);
+    return [filtered];
+  });
+  return next.length === children.length &&
+    next.every((child, index) => child === children[index])
+    ? children
+    : retainLayoutPositions(children, next, indices);
+}
+function conditionalFieldName(element: LayoutNode): string | undefined {
+  if (element.type !== 'Control') return undefined;
+  const match = /^#\/properties\/([^/]*)(?:\/|$)/.exec(element.scope ?? '');
+  return match
+    ? match[1].replaceAll('~1', '/').replaceAll('~0', '~')
+    : undefined;
+}
+function mapLayoutRegions(
+  element: LayoutNode,
+  visit: (element: LayoutNode) => LayoutNode | undefined,
+): LayoutNode {
+  const patch: Partial<LayoutNode> = {};
+  for (const region of ['elements', 'header', 'footer'] as const) {
+    const children = element[region];
+    if (!Array.isArray(children)) continue;
+    const next = filterLayoutRegion(
+      children,
+      visit,
+      region === 'elements' &&
+        ['TemplateLayout', 'Template', 'Slot'].includes(element.type),
+    );
+    if (next !== children) patch[region] = next;
+  }
+  if (element.cover) {
+    const cover = visit(element.cover);
+    if (cover !== element.cover) patch.cover = cover;
+  }
+  return Object.keys(patch).length
+    ? retainDynamicPresentation(element, { ...element, ...patch })
+    : element;
+}
 const filteredLayouts = new WeakMap<
   UISchemaElement,
   { inactive: string; result: UISchemaElement }
@@ -336,42 +488,11 @@ export const conditionalLayout = (
   const cached = filteredLayouts.get(ui);
   if (cached?.inactive === signature) return cached.result;
   const omitted = new Set(inactive);
-  const visit = (element: any): any => {
-    const key =
-      element.type === 'Control' &&
-      /^#\/properties\/([^/]*)(?:\/|$)/.exec(element.scope ?? '');
-    const name = key?.[1]?.replace(/~1/g, '/').replace(/~0/g, '~');
+  const visit = (element: LayoutNode): LayoutNode | undefined => {
+    const name = conditionalFieldName(element);
     if (name !== undefined && omitted.has(name)) return undefined;
     if (element.type === 'Control') return element;
-    let result = element;
-    for (const region of ['elements', 'header', 'footer']) {
-      const children = element[region];
-      if (!Array.isArray(children)) continue;
-      const indices: number[] = [];
-      const next = children.flatMap((child, index) => {
-        const filtered = visit(child);
-        if (filtered === undefined) return [];
-        indices.push(index);
-        return [filtered];
-      });
-      if (
-        next.length !== children.length ||
-        next.some((child, index) => child !== children[index])
-      ) {
-        if (result === element) result = { ...element };
-        result[region] = retainLayoutPositions(children, next, indices);
-      }
-    }
-    if (element.cover) {
-      const cover = visit(element.cover);
-      if (cover !== element.cover) {
-        if (result === element) result = { ...element };
-        result.cover = cover;
-      }
-    }
-    return result === element
-      ? element
-      : retainDynamicPresentation(element, result);
+    return mapLayoutRegions(element, visit);
   };
   const result = visit(ui) ?? { type: 'VerticalLayout', elements: [] };
   filteredLayouts.set(ui, { inactive: signature, result });

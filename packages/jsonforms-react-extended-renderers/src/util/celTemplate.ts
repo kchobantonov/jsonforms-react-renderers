@@ -128,6 +128,23 @@ const display = (value: unknown): { text: string; failure?: string } => {
   }
 };
 
+function recordTextParam(
+  substitutions: TextParamSubstitution[],
+  source: string,
+  scope: Record<string, unknown>,
+  value: string,
+  start: number,
+) {
+  const name = source.trim();
+  if (
+    value &&
+    /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) &&
+    name !== 'locale' &&
+    Object.prototype.hasOwnProperty.call(scope, name)
+  )
+    substitutions.push({ name, start, end: start + value.length });
+}
+
 /**
  * Renders the segments, substituting each expression's value.
  *
@@ -169,20 +186,14 @@ export const renderTemplate = (
         failures.push(`${segment.source.trim()} ${failure}`);
       }
       const value = escape(rendered);
-      if (substitutions && value) {
-        const name = segment.source.trim();
-        if (
-          /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) &&
-          name !== 'locale' &&
-          Object.prototype.hasOwnProperty.call(scope, name)
-        ) {
-          substitutions.push({
-            name,
-            start: text.length,
-            end: text.length + value.length,
-          });
-        }
-      }
+      if (substitutions)
+        recordTextParam(
+          substitutions,
+          segment.source,
+          scope,
+          value,
+          text.length,
+        );
       text += value;
     } catch (error) {
       /*

@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import {
   useDynamicElements,
   useDynamicExternal,
@@ -162,6 +163,7 @@ const Slot = ({ name, children: fallback }: SlotProps) => {
     );
     return <>{fallback ?? null}</>;
   }
+  if (isOmittedTemplateChild(element)) return null;
   return (
     <JsonFormsDispatch
       uischema={element}

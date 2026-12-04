@@ -47,7 +47,8 @@
     "@jsonforms/core": "catalog:",
     "@jsonforms/react": "catalog:",
     "antd": "catalog:peers",
-    "react": "catalog:peers"
+    "react": "catalog:peers",
+    "react-dom": "catalog:peers"
   },
   "devDependencies": {
     "@ant-design/icons": "catalog:",

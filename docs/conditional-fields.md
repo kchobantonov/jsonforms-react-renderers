@@ -2,8 +2,8 @@
 
 Both React renderer sets support `conditionalFields` on the first layout at an
 object boundary, as well as on object Controls. VerticalLayout, HorizontalLayout,
-Group and Categorization use the same presentation projection. Categories inherit
-it, including tab, stepper and accordion variants. Category is structural content
+Group, Categorization, TemplateLayout, Template and Slot use the same presentation
+projection. Categories inherit it, including tab, stepper and accordion variants. Category is structural content
 of Categorization; it has no standalone React renderer. Extended vertical and
 horizontal splitter layouts retain their native renderer.
 
@@ -50,8 +50,9 @@ precedence, nested objects and array items, readonly state, UI rules and origina
 validation. Extended renderer tests also exercise vertical and horizontal
 splitters. Common projection tests also check group regions and detail-boundary
 filtering. These are DOM integration tests; they do not certify browser visual
-layout or arbitrary remote references, nested `$id` rebasing, Template/Slot branch
-ownership, or field discovery from `anyOf`/`oneOf` alternatives.
+layout or arbitrary remote references, nested `$id` rebasing, or field discovery
+from `anyOf`/`oneOf` alternatives. Template/Slot ownership has separate coverage
+described below.
 
 Discovery follows supported references in the original document context and
 recognizes properties/required contributed by ordinary allOf branches, even
@@ -60,3 +61,20 @@ Object-context layout entry also accepts type arrays containing object, includin
 ["object", "null"]. Nullable data remains null until explicitly changed; conditional
 presentation does not initialize an object. Native conditional-layout tests in
 both renderer families cover these cases and local opt-out.
+
+## Template child continuity
+
+TemplateLayout and named Template/Slot composition can own a projection at the
+current object boundary. Registered layouts inherit it. Template child names and
+ordered positions remain those of the authored list, including inactive fields.
+A known inactive child is an empty renderable slot: no field renderer is mounted,
+no fallback is selected, and no unknown-slot diagnostic is emitted. This applies
+to JSX expressions and component references, TSX Slot components and Ractive
+partials. Explicit numeric names cannot alias a later array member. Unknown names
+retain their normal error/fallback behavior.
+
+Native family tests cover root and object-Control detail entry, both branch
+directions, required stars, retained input identity/focus, explicit numeric names,
+registered composition, unknown names and local opt-out. Template-specific
+normative clarifications and the portable conditional-template-slots example are
+in the sibling spec source for its next release; the dependency remains 0.3.0.

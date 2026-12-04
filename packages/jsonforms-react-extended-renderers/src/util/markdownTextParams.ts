@@ -21,6 +21,70 @@ const leaves = (tokens: Tokens): Token[] =>
         : [],
   );
 
+type Boundary = { index: number; name: string; open: boolean };
+function readTrackedLeaf(
+  content: string,
+  boundaries: RegExp,
+  markers: Map<string, Boundary>,
+  initial: Boundary | undefined,
+) {
+  const spans: TextParamSubstitution[] = [];
+  let cursor = 0;
+  let text = '';
+  let active = initial;
+  const append = (fragment: string) => {
+    if (active && fragment)
+      spans.push({
+        name: active.name,
+        start: text.length,
+        end: text.length + fragment.length,
+      });
+    text += fragment;
+  };
+  for (const match of content.matchAll(boundaries)) {
+    append(content.slice(cursor, match.index));
+    const boundary = markers.get(match[0])!;
+    if (boundary.open) {
+      if (active) return undefined;
+      active = boundary;
+    } else {
+      if (active?.index !== boundary.index) return undefined;
+      active = undefined;
+    }
+    cursor = match.index + match[0].length;
+  }
+  append(content.slice(cursor));
+  return { text, spans, active };
+}
+const matchingLeaf = (
+  target: Token | undefined,
+  token: Token,
+  text: string,
+): target is Token =>
+  target !== undefined &&
+  target.type === token.type &&
+  contentOf(target) === text;
+function annotateTokens(
+  tokens: Tokens,
+  candidate: Tokens,
+  markers: Map<string, Boundary>,
+) {
+  const baseline = leaves(tokens).filter((token) => contentOf(token) !== '');
+  const annotations = new WeakMap<Token, TextParamSubstitution[]>();
+  const boundaries = new RegExp([...markers.keys()].join('|'), 'g');
+  let active: Boundary | undefined;
+  let index = 0;
+  for (const token of leaves(candidate)) {
+    const leaf = readTrackedLeaf(contentOf(token), boundaries, markers, active);
+    if (!leaf) return undefined;
+    active = leaf.active;
+    if (!leaf.text) continue;
+    const target = baseline[index++];
+    if (!matchingLeaf(target, token, leaf.text)) return undefined;
+    if (leaf.spans.length) annotations.set(target, leaf.spans);
+  }
+  return active || index !== baseline.length ? undefined : annotations;
+}
 /** Derive annotations using a second parse, but render only the original tokens.
  * Any structural or attribute difference rejects tracking for the entire Label.
  * In particular, no tracking URL is ever passed to the URL policy or renderer. */
@@ -92,43 +156,5 @@ export function markdownTextParams(
   )
     return undefined;
 
-  const baseline = leaves(tokens).filter((token) => contentOf(token) !== '');
-  const annotations = new WeakMap<Token, TextParamSubstitution[]>();
-  const boundaries = new RegExp(rawMarkers.join('|'), 'g');
-  let active: { index: number; name: string } | undefined;
-  let index = 0;
-  for (const token of leaves(candidate)) {
-    const content = contentOf(token);
-    const spans: TextParamSubstitution[] = [];
-    let cursor = 0;
-    let text = '';
-    const append = (fragment: string) => {
-      if (active && fragment)
-        spans.push({
-          name: active.name,
-          start: text.length,
-          end: text.length + fragment.length,
-        });
-      text += fragment;
-    };
-    for (const match of content.matchAll(boundaries)) {
-      append(content.slice(cursor, match.index));
-      const boundary = markers.get(match[0])!;
-      if (boundary.open) {
-        if (active) return undefined;
-        active = boundary;
-      } else {
-        if (active?.index !== boundary.index) return undefined;
-        active = undefined;
-      }
-      cursor = match.index + match[0].length;
-    }
-    append(content.slice(cursor));
-    if (!text) continue;
-    const target = baseline[index++];
-    if (!target || target.type !== token.type || contentOf(target) !== text)
-      return undefined;
-    if (spans.length) annotations.set(target, spans);
-  }
-  return active || index !== baseline.length ? undefined : annotations;
+  return annotateTokens(tokens, candidate, markers);
 }

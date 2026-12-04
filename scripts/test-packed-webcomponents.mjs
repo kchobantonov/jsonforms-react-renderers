@@ -158,6 +158,25 @@ try {
       console.log(
         `Packed ${style}: render, edit, change event, readonly passed`,
       );
+    } catch (error) {
+      const host = await page
+        .evaluate((style) => {
+          const element = document.querySelector('jsonforms-react-' + style);
+          return element
+            ? {
+                connected: element.isConnected,
+                registered: Boolean(customElements.get(element.localName)),
+                content: (
+                  element.shadowRoot?.innerHTML ?? element.innerHTML
+                ).slice(-4000),
+              }
+            : null;
+        }, style)
+        .catch(() => null);
+      throw new Error(
+        `Packed ${style} failed. Browser errors: ${JSON.stringify(errors)}. Host: ${JSON.stringify(host)}`,
+        { cause: error },
+      );
     } finally {
       await page.close();
     }

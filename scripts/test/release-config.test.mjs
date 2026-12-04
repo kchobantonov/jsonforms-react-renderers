@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { packageBuild } from '../../vite/package-build.mjs';
 
 const root = new URL('../../', import.meta.url);
 const readJson = (file) =>
@@ -60,3 +61,17 @@ for (const pkg of packages.filter((pkg) => !pkg.private)) {
     }
   });
 }
+
+test('the Ant Design portal renderer shares the host React DOM runtime', () => {
+  const name = '@chobantonov/jsonforms-react-antd-extended-renderers';
+  const manifest = packages.find((pkg) => pkg.name === name);
+  assert.equal(manifest.peerDependencies['react-dom'], 'catalog:peers');
+  const { isExternal } = packageBuild(
+    new URL(
+      '../../packages/jsonforms-react-antd-extended-renderers/vite.config.mjs',
+      import.meta.url,
+    ).href,
+  );
+  assert.equal(isExternal('react-dom'), true);
+  assert.equal(isExternal('react-dom/client'), true);
+});

@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '../layout/layoutIdentity';
 import { useDynamicTreeResolver } from '../dynamic/DynamicUiProvider';
 import { displayableErrors } from './validationIndicator';
 import React, { useState, useMemo } from 'react';
@@ -26,6 +27,7 @@ export const formatErrorSummary = (
   translateError = defaultErrorTranslator,
 ): ErrorSummaryEntry[] => {
   const findControl = (node: any, scope: string): any => {
+    if (isOmittedTemplateChild(node)) return undefined;
     if (node?.type === 'Control' && node.scope === scope) return node;
     for (const child of node?.elements ?? []) {
       const found = findControl(child, scope);
@@ -268,7 +270,12 @@ export const labelDetailErrorPaths = (
   if (options?.summary?.type !== 'Label') return undefined;
   const paths: string[] = [];
   const visit = (element: any) => {
-    if (!element || typeof element !== 'object') return;
+    if (
+      !element ||
+      typeof element !== 'object' ||
+      isOmittedTemplateChild(element)
+    )
+      return;
     if (element.type === 'Control' && typeof element.scope === 'string') {
       const relative = toDataPathSegments(element.scope).join('.');
       paths.push([path, relative].filter(Boolean).join('.'));
