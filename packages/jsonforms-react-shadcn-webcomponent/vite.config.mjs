@@ -1,3 +1,4 @@
+import { publishedSourceMaps } from '../../vite/workspace-coverage.mjs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite-plus';
 import { packageBuild } from '../../vite/package-build.mjs';
@@ -10,6 +11,7 @@ const { packageDir, isExternal } = packageBuild(import.meta.url, {
 });
 
 export default defineConfig({
+  plugins: [publishedSourceMaps()],
   oxc: { jsx: { runtime: 'automatic' } },
   resolve: {
     alias: {

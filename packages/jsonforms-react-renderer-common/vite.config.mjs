@@ -1,3 +1,4 @@
+import { publishedSourceMaps } from '../../vite/workspace-coverage.mjs';
 import { readdirSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { defineConfig } from 'vite-plus';
@@ -17,6 +18,7 @@ const entry = Object.fromEntries(
     ]),
 );
 export default defineConfig({
+  plugins: [publishedSourceMaps()],
   build: {
     // Preserve the Vite 5 browser baseline through the toolchain upgrade.
     target: ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14'],

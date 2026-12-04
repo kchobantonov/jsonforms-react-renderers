@@ -74,3 +74,12 @@ publishable package change with `pnpm changeset`; private demos do not need
 one. Merge to `master` to open or update the release pull request, then merge
 that pull request to publish. The [release guide](.changeset/README.md)
 explains the version policy and validation commands.
+
+## Coverage
+
+Build with `pnpm build:coverage`, validate tarballs with
+`node scripts/pack-release.mjs`, then run `pnpm test-cov` and `pnpm merge-report`.
+The aggregate credits public source exercised by package tests and packed/standalone
+browser checks, including shared dependencies. Demo apps, private `demo-common`
+and copied UI source are excluded. See [development checks](docs/linting-and-formatting.md)
+for package-only commands and report locations.

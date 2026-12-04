@@ -3,25 +3,25 @@
 The workspace uses Vite+ for builds, tests, linting and formatting. Use the
 Node and pnpm versions in the root `package.json` and `.node-version`.
 
-| Command                        | Purpose                                                    |
-| ------------------------------ | ---------------------------------------------------------- |
-| `vp install --frozen-lockfile` | Install the pinned workspace.                              |
-| `pnpm run lint`                | Lint packages, apps and scripts with Oxlint.               |
-| `pnpm run check-format`        | Check repository formatting with Oxfmt.                    |
-| `pnpm run format`              | Apply formatting.                                          |
-| `pnpm run check`               | Run the combined Vite+ check.                              |
-| `pnpm run test-cov`            | Run all eight public package test suites with V8 coverage. |
-| `pnpm run merge-report`        | Merge package LCOV reports into `coverage/lcov.info`.      |
-| `pnpm run test`                | Run workspace test projects.                               |
-| `pnpm run build`               | Build packages and demos.                                  |
-| `pnpm run build:libs`          | Build public libraries and Web Components.                 |
-| `pnpm run test:release`        | Check release configuration and version planning.          |
-| `pnpm run test:packed`         | Test packed Web Components in Chromium.                    |
-| `pnpm run fallow`              | Show full code health findings in the terminal.            |
-| `pnpm exec fallow dead-code`   | Inspect unused files, exports, types, and dependencies.    |
-| `pnpm exec fallow dupes`       | Inspect duplicate code groups.                             |
-| `pnpm run fallow:report`       | Write a full JSON report to `.fallow/report.json`.         |
-| `pnpm run fallow:audit`        | Check findings introduced since the Git base.              |
+| Command                        | Purpose                                                               |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `vp install --frozen-lockfile` | Install the pinned workspace.                                         |
+| `pnpm run lint`                | Lint packages, apps and scripts with Oxlint.                          |
+| `pnpm run check-format`        | Check repository formatting with Oxfmt.                               |
+| `pnpm run format`              | Apply formatting.                                                     |
+| `pnpm run check`               | Run the combined Vite+ check.                                         |
+| `pnpm run test-cov`            | Run public-package coverage and packed/standalone browser coverage.   |
+| `pnpm run merge-report`        | Merge package and integration LCOV reports into `coverage/lcov.info`. |
+| `pnpm run test`                | Run workspace test projects.                                          |
+| `pnpm run build`               | Build packages and demos.                                             |
+| `pnpm run build:libs`          | Build public libraries and Web Components.                            |
+| `pnpm run test:release`        | Check release configuration and version planning.                     |
+| `pnpm run test:packed`         | Test packed Web Components in Chromium.                               |
+| `pnpm run fallow`              | Show full code health findings in the terminal.                       |
+| `pnpm exec fallow dead-code`   | Inspect unused files, exports, types, and dependencies.               |
+| `pnpm exec fallow dupes`       | Inspect duplicate code groups.                                        |
+| `pnpm run fallow:report`       | Write a full JSON report to `.fallow/report.json`.                    |
+| `pnpm run fallow:audit`        | Check findings introduced since the Git base.                         |
 
 To run one file, pass its repository-relative path from the workspace root.
 For example, this runs the Ant Design editor theme hook tests:
@@ -39,12 +39,38 @@ To collect coverage for one package, use
 `pnpm --filter @chobantonov/jsonforms-react-renderer-common run test-cov`.
 All source TypeScript and TSX files are included, including files without tests.
 The shadcn web component's copied `src/components/ui/` files are excluded.
-Coverage includes the eight public packages.
+Coverage includes the eight public packages. Each public-package run also collects
+coverage for all public workspace source and resolves public root
+imports to original source, so consumer tests credit shared behavior. Unexecuted
+source remains in the denominator. Private demo support and demo apps are excluded.
+Each package HTML report shows all public source, including unexecuted siblings.
+This also captures registry fixtures that import sibling source directly without
+a dependency in the package manifest. Renderer-common's existing 85% thresholds
+remain scoped to its own source.
+Use the merged report for the repository-wide percentage.
+
+Before a full coverage run, build with
+`pnpm build:coverage` and validate tarballs with
+`node scripts/pack-release.mjs`. `pnpm test-cov` then runs public-package coverage
+and the existing packed and standalone browser checks. Those checks collect V8
+ranges from Chromium; `scripts/report-integration-coverage.mjs` combines ranges
+per bundle and maps them to original public source. Coverage builds explicitly
+load the published JavaScript's source maps so the final bundles retain mappings
+to TS/TSX rather than compiled `lib` files. Packed tests continue importing the
+installed tarballs. No workspace source aliases are used in that consumer build.
+Copied UI source is excluded from browser reports too.
+
+CI captures browser coverage in its existing integration steps, then runs
+`pnpm test-cov --packages-only` to avoid repeating those checks. The browser
+report is written to `scripts/coverage/`; merging normalizes package and browser
+paths into one record per original file. Coverage builds run without the task cache so cached declaration outputs cannot
+restore older bundle maps. Regular builds keep their existing
+package resolution and source-map behavior.
 Vite+ is installed once at the workspace root so package runners and
 `vite-plus/test` imports share the same Vitest runtime.
 
 CI runs these coverage suites on pushes and pull requests targeting `master`,
-then merges their LCOV reports and uploads `coverage/lcov.info` to
+then merges package and browser integration LCOV reports and uploads `coverage/lcov.info` to
 [Coveralls](https://coveralls.io/github/kchobantonov/jsonforms-react-renderers?branch=master).
 The README badge displays coverage for `master`; the Coveralls report provides
 file-level coverage and comparisons between builds. This is aggregate coverage

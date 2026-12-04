@@ -74,7 +74,9 @@ jobs:
         run: vp run test:release
 
       - name: Build workspace
-        run: vp run build
+        run: pnpm run build:coverage
+        env:
+          VITE_JSONFORMS_BUILD_COVERAGE: 'true'
 
       - name: Validate release tarballs
         run: node scripts/pack-release.mjs
@@ -83,16 +85,24 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Test packed web components
-        run: vp run test:packed
+        run: pnpm run test:packed
+        env:
+          VITE_JSONFORMS_BUILD_COVERAGE: 'true'
+          JSONFORMS_INTEGRATION_COVERAGE: 'true'
 
       - name: Test standalone web components
         run: pnpm run test:standalone
+        env:
+          JSONFORMS_INTEGRATION_COVERAGE: 'true'
 
       - name: Run public package tests with coverage
-        run: pnpm run test-cov
+        run: pnpm run test-cov --packages-only
 
       - name: Run demo support tests
         run: pnpm --filter jsonforms-react-demo-common test
+
+      - name: Report integration browser coverage
+        run: node scripts/report-integration-coverage.mjs
 
       - name: Merge coverage reports
         run: pnpm run merge-report
@@ -104,6 +114,8 @@ jobs:
           path: |
             coverage/lcov.info
             packages/*/coverage/
+            scripts/coverage/lcov.info
+            scripts/coverage/coverage-final.json
           if-no-files-found: error
           retention-days: 14
 

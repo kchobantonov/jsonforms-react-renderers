@@ -1,3 +1,7 @@
+import {
+  startIntegrationCoverage,
+  stopIntegrationCoverage,
+} from './browser-coverage.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -69,6 +73,7 @@ try {
     const { server, tag } = await serve(style);
     try {
       const page = await browser.newPage();
+      await startIntegrationCoverage(page);
       const pageErrors = [];
       page.on('pageerror', (error) => pageErrors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
@@ -78,6 +83,7 @@ try {
       await input.fill('Grace');
       await page.waitForFunction(() => window.lastChange?.name === 'Grace');
       assert.deepEqual(pageErrors, []);
+      await stopIntegrationCoverage(page);
       await page.close();
       console.log(`${tag}: standalone render and change event passed`);
     } finally {

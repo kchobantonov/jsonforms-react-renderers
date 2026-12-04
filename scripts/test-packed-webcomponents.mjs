@@ -1,3 +1,8 @@
+import { publishedSourceMaps } from '../vite/workspace-coverage.mjs';
+import {
+  startIntegrationCoverage,
+  stopIntegrationCoverage,
+} from './browser-coverage.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
@@ -115,8 +120,13 @@ try {
   await build({
     configFile: false,
     root: staging,
+    plugins: [publishedSourceMaps()],
     resolve: { dedupe: ['react', 'react-dom'] },
-    build: { target: 'esnext', minify: false },
+    build: {
+      target: 'esnext',
+      minify: false,
+      sourcemap: process.env.VITE_JSONFORMS_BUILD_COVERAGE === 'true',
+    },
     logLevel: 'warn',
   });
   server = await preview({
@@ -136,6 +146,7 @@ try {
         errors.push(`${response.status()} ${response.url()}`);
     });
     try {
+      await startIntegrationCoverage(page);
       await page.goto(`http://127.0.0.1:${address.port}/?style=${style}`);
       const input = page.getByRole('textbox');
       await input.waitFor();
@@ -178,7 +189,11 @@ try {
         { cause: error },
       );
     } finally {
-      await page.close();
+      try {
+        await stopIntegrationCoverage(page);
+      } finally {
+        await page.close();
+      }
     }
   }
 } finally {
