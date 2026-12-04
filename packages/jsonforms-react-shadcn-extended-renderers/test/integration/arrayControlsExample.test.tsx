@@ -1,5 +1,5 @@
 import React, { act } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, vi, expect, it } from 'vite-plus/test';
 import { JsonForms } from '@jsonforms/react';
 import { createAjv, createDefaultValue } from '@jsonforms/core';
@@ -12,7 +12,7 @@ import { flushUntil } from '../../../jsonforms-react-extended-renderers/test/sup
 import config from '@chobantonov/jsonforms-extended-spec/examples/array-controls/config.json';
 import data from '@chobantonov/jsonforms-extended-spec/examples/array-controls/data.json';
 import schema from '@chobantonov/jsonforms-extended-spec/examples/array-controls/schema.json';
-import uischema from '@chobantonov/jsonforms-extended-spec/examples/array-controls/uischema.json';
+import { arrayControlsUiSchema } from '../../../jsonforms-react-extended-renderers/test/support/arrayControlsExample';
 
 /*
   Every array presentation, on one schema.
@@ -38,7 +38,12 @@ import uischema from '@chobantonov/jsonforms-extended-spec/examples/array-contro
   };
 
 vi.setConfig({ testTimeout: 15000 });
+const roots = new Set<Root>();
 afterEach(() => {
+  act(() => {
+    for (const root of roots) root.unmount();
+  });
+  roots.clear();
   document.body.innerHTML = '';
 });
 
@@ -48,10 +53,12 @@ const settle = async (ms = 200) => {
   });
 };
 
-const draw = (override?: any) => {
+const draw = (override?: any, initial?: string) => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
+  roots.add(root);
+  const formUiSchema = arrayControlsUiSchema(initial);
   let current: any = { ...data, ...override };
   const paint = () =>
     act(() =>
@@ -60,7 +67,7 @@ const draw = (override?: any) => {
           <JsonForms
             data={current}
             schema={schema as any}
-            uischema={uischema as any}
+            uischema={formUiSchema}
             config={config}
             renderers={[...shadcnRenderers, ...shadcnExtendedRenderers]}
             cells={shadcnCells}
@@ -127,7 +134,10 @@ const draw = (override?: any) => {
         frame?.querySelectorAll<HTMLButtonElement>('button') ?? [],
       ).filter((button) => button.getAttribute('aria-label') === nativeLabel);
     },
-    unmount: () => act(() => root.unmount()),
+    unmount: () => {
+      roots.delete(root);
+      act(() => root.unmount());
+    },
   };
 };
 
@@ -155,8 +165,7 @@ describe('the array example', () => {
 
 describe('the scalar and composite cells tab', () => {
   it('renders both views and paginates the grid without dropping stored rows', async () => {
-    const view = draw();
-    await view.selectTab('Scalar and composite cells');
+    const view = draw(undefined, 'cells');
     await flushUntil(
       () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
     );
@@ -275,11 +284,8 @@ describe('the grid tab', () => {
     `holder`, and `variant: "ag-grid"` is what settles it.
   */
   it('is selected by variant, despite the nested item property', async () => {
-    const view = draw();
-    await view.selectTab('AG Grid');
-    await flushUntil(
-      () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
-    );
+    const view = draw(undefined, 'grid');
+    await flushUntil(() => Boolean(view.active()?.querySelector('.ag-root')));
     expect(view.active()?.querySelector('.ag-root')).toBeTruthy();
     expect(
       view.active()?.querySelector('.shadcn-jsonforms-array-item'),
@@ -293,8 +299,7 @@ describe('the grid tab', () => {
     finds nothing, which is what made the first version of this test fail.
   */
   it('dispatches a JSON Forms cell into a scalar column', async () => {
-    const view = draw();
-    await view.selectTab('AG Grid');
+    const view = draw(undefined, 'grid');
     await flushUntil(
       () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
     );
@@ -308,8 +313,7 @@ describe('the grid tab', () => {
 
   /* And a composite column summarises rather than inlining its detail form. */
   it('summarises the composite column', async () => {
-    const view = draw();
-    await view.selectTab('AG Grid');
+    const view = draw(undefined, 'grid');
     await flushUntil(
       () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
     );

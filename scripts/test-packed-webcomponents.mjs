@@ -101,12 +101,25 @@ try {
         )}: () => import('@chobantonov/jsonforms-react-${style}-webcomponent/dist/register.js')`,
     )
     .join(',\n');
+  const manualLoaders = styles
+    .map(
+      (style) =>
+        `${JSON.stringify(style)}: () => import('@chobantonov/jsonforms-react-${style}-webcomponent/define')`,
+    )
+    .join(',\n');
   writeFileSync(
     path.join(staging, 'main.js'),
     `
     const style = new URLSearchParams(location.search).get('style');
-    await ({ ${loaders} })[style]();
-    const form = document.createElement('jsonforms-react-' + style);
+    const manual = new URLSearchParams(location.search).get('manual') === 'true';
+    const defaultTag = 'jsonforms-react-' + style;
+    const tagName = manual ? 'json-forms-' + style : defaultTag;
+    const module = await (manual ? ({ ${manualLoaders} }) : ({ ${loaders} }))[style]();
+    if (manual) {
+      if (customElements.get(defaultTag)) throw new Error('Manual entry registered the default tag');
+      module[style === 'antd' ? 'registerJsonFormsAntd' : 'registerJsonFormsShadcn'](tagName, { defaults: { locale: 'bg' } });
+    }
+    const form = document.createElement(tagName);
     form.schema = { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] };
     form.uischema = { type: 'Control', scope: '#/properties/name' };
     form.data = { name: 'Ada' };
@@ -136,7 +149,11 @@ try {
   });
   const address = server.httpServer.address();
   browser = await chromium.launch();
-  for (const style of styles) {
+  for (const { style, manual } of styles.flatMap((style) => [
+    { style, manual: false },
+    { style, manual: true },
+  ])) {
+    const tagName = manual ? `json-forms-${style}` : `jsonforms-react-${style}`;
     const page = await browser.newPage();
     page.setDefaultTimeout(30000);
     const errors = [];
@@ -147,7 +164,9 @@ try {
     });
     try {
       await startIntegrationCoverage(page);
-      await page.goto(`http://127.0.0.1:${address.port}/?style=${style}`);
+      await page.goto(
+        `http://127.0.0.1:${address.port}/?style=${style}&manual=${manual}`,
+      );
       const input = page.getByRole('textbox');
       await input.waitFor();
       assert.equal(await input.inputValue(), 'Ada', `${style}: initial data`);
@@ -155,24 +174,23 @@ try {
       await page.waitForFunction(
         () => window.formChange?.data?.name === 'Grace',
       );
-      await page.evaluate((style) => {
-        document.querySelector('jsonforms-react-' + style).readonly = true;
-      }, style);
+      await page.evaluate((tagName) => {
+        document.querySelector(tagName).readonly = true;
+      }, tagName);
       await page.waitForFunction(
-        (style) =>
-          document
-            .querySelector('jsonforms-react-' + style)
-            .shadowRoot.querySelector('input')?.disabled === true,
-        style,
+        (tagName) =>
+          document.querySelector(tagName).shadowRoot.querySelector('input')
+            ?.disabled === true,
+        tagName,
       );
       assert.deepEqual(errors, [], `${style}: browser runtime errors`);
       console.log(
-        `Packed ${style}: render, edit, change event, readonly passed`,
+        `Packed ${style} (${manual ? 'manual' : 'automatic'}): render, edit, change event, readonly passed`,
       );
     } catch (error) {
       const host = await page
-        .evaluate((style) => {
-          const element = document.querySelector('jsonforms-react-' + style);
+        .evaluate((tagName) => {
+          const element = document.querySelector(tagName);
           return element
             ? {
                 connected: element.isConnected,
@@ -182,7 +200,7 @@ try {
                 ).slice(-4000),
               }
             : null;
-        }, style)
+        }, tagName)
         .catch(() => null);
       throw new Error(
         `Packed ${style} failed. Browser errors: ${JSON.stringify(errors)}. Host: ${JSON.stringify(host)}`,

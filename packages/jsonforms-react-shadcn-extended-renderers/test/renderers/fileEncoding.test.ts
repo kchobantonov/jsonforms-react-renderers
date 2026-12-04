@@ -22,9 +22,8 @@ it('retains the distinct filename-bearing and raw base64 encodings', async () =>
   expect(await readFile(file, { type: 'string', format: 'binary' })).toBe(
     'data:image/png;filename=my%20logo.png;base64,bG9nbw==',
   );
-  expect(
-    await readFile(file, { type: 'string', contentEncoding: 'base64' }),
-  ).toBe('bG9nbw==');
+  const base64Schema = { type: 'string', contentEncoding: 'base64' } as const;
+  expect(await readFile(file, base64Schema)).toBe('bG9nbw==');
   expect(await readFile(file, { type: 'string', format: 'byte' })).toBe(
     'bG9nbw==',
   );

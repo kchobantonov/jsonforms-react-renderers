@@ -1,3 +1,4 @@
+import { standaloneWebcomponentBuild } from '../../vite/standalone-webcomponent-build.mjs';
 import { publishedSourceMaps } from '../../vite/workspace-coverage.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,15 +18,5 @@ export default defineConfig({
       '@jsonforms-react-shadcn-ui': resolve(packageDir, 'src/components/ui'),
     },
   },
-  build: {
-    lib: {
-      entry: resolve(packageDir, 'src/register.ts'),
-      formats: ['es'],
-      fileName: () => 'index.js',
-    },
-    outDir: 'dist/standalone',
-    emptyOutDir: true,
-    sourcemap: true,
-    target: 'es2015',
-  },
+  build: standaloneWebcomponentBuild(packageDir),
 });

@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "minimumVersion": "3.49.0",
-  "entry": ["packages/jsonforms-react-shadcn-webcomponent/src/register.ts"],
   "ignoreDependencies": ["@chobantonov/jsonforms-extended-spec"],
   "ignoreExports": [
     {

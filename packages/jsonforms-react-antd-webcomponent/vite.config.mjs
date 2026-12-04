@@ -10,12 +10,12 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
-        index: resolve(packageDir, 'src/index.tsx'),
+        define: resolve(packageDir, 'src/index.tsx'),
         register: resolve(packageDir, 'src/register.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) =>
-        entryName === 'index' ? 'jsonforms-react-antd.js' : 'register.js',
+        entryName === 'define' ? 'jsonforms-react-antd.js' : 'register.js',
     },
     outDir: 'dist',
     emptyOutDir: true,
