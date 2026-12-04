@@ -110,6 +110,8 @@ try {
   writeFileSync(
     path.join(staging, 'main.js'),
     `
+    import { buildEnvironment } from '@chobantonov/jsonforms-react-extended-renderers';
+    if (buildEnvironment('en').evaluate('number(1234, 2)') !== '1,234.00') throw new Error('Packed CEL factory export failed');
     const style = new URLSearchParams(location.search).get('style');
     const manual = new URLSearchParams(location.search).get('manual') === 'true';
     const defaultTag = 'jsonforms-react-' + style;

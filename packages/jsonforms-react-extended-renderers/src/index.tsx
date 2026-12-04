@@ -194,3 +194,5 @@ export * from './renderers/MonacoControlRenderer';
 export * from './renderers/AgGridControlRenderer';
 
 export { TRUST_DYNAMIC_FUNCTIONS } from '@chobantonov/jsonforms-react-renderer-common/dynamic/dynamicConfig';
+
+export { buildEnvironment } from './util/celEnvironment';

@@ -26,10 +26,17 @@ export async function checkCustomRegistration(page, options) {
         readonly: true,
         data: { name: 'Ada' },
         schema: { type: 'object', properties: { name: { type: 'string' } } },
+        config: { jsonformsExtended: { dynamicValues: { enabled: true } } },
         uischema: {
-          type: 'Control',
-          scope: '#/properties/name',
-          i18n: 'person',
+          type: 'VerticalLayout',
+          elements: [
+            { type: 'Control', scope: '#/properties/name', i18n: 'person' },
+            {
+              type: 'Label',
+              text: 'Formatting: {number(1234, 2)} | {percent(1)} | {dateTime(timestamp("2026-10-01T12:30:00Z"))}',
+              options: { interpolate: true },
+            },
+          ],
         },
         translations: {
           en: { 'person.label': 'Name' },
@@ -84,6 +91,13 @@ export async function checkCustomRegistration(page, options) {
   }, options);
   await input.waitFor();
   assert.equal(await input.inputValue(), 'Ada');
+  const formatted = await page.evaluate(
+    (locale) =>
+      `Formatting: ${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1234)} | ${new Intl.NumberFormat(locale, { style: 'percent' }).format(1)} | ${new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date('2026-10-01T12:30:00Z'))}`,
+    'bg',
+  );
+  await form.getByText(formatted, { exact: true }).waitFor();
+
   assert.equal(await input.isDisabled(), false);
   await form.getByText('Registration header').waitFor();
   await input.fill('Grace');
