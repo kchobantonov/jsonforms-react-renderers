@@ -45,7 +45,12 @@ const TableToolbar = React.memo(function TableToolbar({
   uischema,
   config,
 }: TableToolbarProps) {
-  const arrayErrors = usePathErrorIndicator(path, options ?? uischema.options);
+  const applied = { ...config, ...(options ?? uischema.options) };
+  const arrayErrors = usePathErrorIndicator(
+    path,
+    applied,
+    !applied.hideArraySummaryValidation,
+  );
   return (
     <ArrayPanel
       options={options ?? uischema.options}

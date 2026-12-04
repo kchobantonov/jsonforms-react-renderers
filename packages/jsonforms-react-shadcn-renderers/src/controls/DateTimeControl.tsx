@@ -1,5 +1,6 @@
-import { useJsonForms } from '@jsonforms/react';
-import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import { TemporalTrigger, TemporalClear } from '../components/TemporalButtons';
+import { TemporalInput } from '../components/TemporalInput';
+import { TemporalActions } from '../components/TemporalActions';
 import { useTemporalControl } from '../util/useTemporalControl';
 import {
   ControlProps,
@@ -7,39 +8,16 @@ import {
   RankedTester,
   rankWith,
 } from '@jsonforms/core';
-import { CalendarClock, X } from 'lucide-react';
 import React from 'react';
 import { TimePicker } from '../components/TimePicker';
-import { Button } from '@jsonforms-react-shadcn-ui/button';
 import { Calendar } from '@jsonforms-react-shadcn-ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@jsonforms-react-shadcn-ui/popover';
-import {
-  TimeValue,
-  formatDisplayDateTime,
-  formatTimeValue,
-  parseTimeValue,
-} from '../util/dateTime';
+import { Popover, PopoverContent } from '@jsonforms-react-shadcn-ui/popover';
+import { TimeValue, formatTimeValue, parseTimeValue } from '../util/dateTime';
 import { InputShell, makeId } from './InputControl';
 
 export const ShadcnDateTimeControl = (props: ControlProps) => {
-  const text = useI18n();
-  const locale = useJsonForms().i18n?.locale;
-  const {
-    data,
-    description,
-    enabled,
-    errors,
-    handleChange,
-    label,
-    path,
-    required,
-    uischema,
-    visible,
-  } = props;
+  const { data, description, enabled, errors, label, path, required, visible } =
+    props;
   const temporal = useTemporalControl(props, 'dateTime');
   const [open, setOpen] = React.useState(false);
   const [calendarYear] = React.useState(() => new Date().getFullYear());
@@ -50,13 +28,13 @@ export const ShadcnDateTimeControl = (props: ControlProps) => {
 
   const id = makeId(path, label);
   const selectedDate = temporal.selected?.toDate();
-  const { selectedTime, ampm, useSeconds, placeholder } = temporal;
+  const { selectedTime, ampm, useSeconds } = temporal;
 
   const updateValue = (date: Date | undefined, time: TimeValue | undefined) => {
     if (date && time) {
       const value = new Date(date);
       value.setHours(time.hours, time.minutes, time.seconds, 0);
-      temporal.commit(value);
+      temporal.stage(value);
     }
   };
 
@@ -67,12 +45,13 @@ export const ShadcnDateTimeControl = (props: ControlProps) => {
       label={label}
       required={required}
       description={description}
-      errors={errors}
+      errors={[errors, temporal.error].filter(Boolean).join('\n')}
     >
       <div className='group relative w-full'>
         <Popover
           open={open}
           onOpenChange={(nextOpen) => {
+            if (!nextOpen) temporal.cancel();
             setOpen(nextOpen);
             if (nextOpen) {
               setDraftDate(selectedDate);
@@ -80,32 +59,8 @@ export const ShadcnDateTimeControl = (props: ControlProps) => {
             }
           }}
         >
-          <PopoverTrigger asChild>
-            <Button
-              id={id}
-              type='button'
-              variant='outline'
-              disabled={!enabled || props.readonly}
-              autoFocus={uischema.options?.focus === true}
-              aria-invalid={!!errors}
-              className='w-full justify-start pr-10 text-left font-normal data-[empty=true]:text-muted-foreground'
-              data-empty={!selectedDate || !selectedTime}
-            >
-              <CalendarClock className='h-4 w-4' />
-              {selectedDate && selectedTime
-                ? typeof temporal.options.dateTimeFormat === 'string'
-                  ? temporal.displayText
-                  : formatDisplayDateTime(
-                      selectedDate,
-                      selectedTime,
-                      ampm,
-                      locale,
-                    )
-                : typeof data === 'string' && data
-                  ? data
-                  : placeholder}
-            </Button>
-          </PopoverTrigger>
+          <TemporalInput props={props} temporal={temporal} id={id} />
+          <TemporalTrigger props={props} temporal={temporal} time={false} />
           <PopoverContent align='start' className='w-auto p-2'>
             <Calendar
               mode='single'
@@ -153,29 +108,14 @@ export const ShadcnDateTimeControl = (props: ControlProps) => {
                 }}
               />
             </div>
-            <div className='flex justify-end p-2 pt-0'>
-              <Button type='button' size='sm' onClick={() => setOpen(false)}>
-                {text('control.done')}
-              </Button>
-            </div>
+            <TemporalActions
+              done
+              temporal={temporal}
+              close={() => setOpen(false)}
+            />
           </PopoverContent>
         </Popover>
-        {selectedDate &&
-        enabled &&
-        !props.readonly &&
-        (uischema.options?.clearable ?? props.config?.clearable ?? true) ? (
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon'
-            className='absolute end-1 top-1 h-8 w-8 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100'
-            aria-label={text('temporal.clearDateTime')}
-            title={text('temporal.clearDateTime')}
-            onClick={() => handleChange(path, undefined)}
-          >
-            <X className='h-4 w-4' />
-          </Button>
-        ) : null}
+        <TemporalClear props={props} cancel={temporal.cancel} />
       </div>
     </InputShell>
   );

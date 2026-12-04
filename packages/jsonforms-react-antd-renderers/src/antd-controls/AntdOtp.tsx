@@ -1,6 +1,7 @@
+import { guardedControlChange } from '@chobantonov/jsonforms-react-renderer-common/controls/mutation';
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { CellProps, JsonSchema, WithClassname } from '@jsonforms/core';
 import { Flex, Input } from 'antd';
-import merge from 'lodash/merge';
 import React, { useState } from 'react';
 import { AntdClearableInput } from './AntdClearableInput';
 import { AntdRevealButton } from './AntdRevealButton';
@@ -55,11 +56,11 @@ export const AntdOtp = React.memo(function AntdOtp(
     enabled,
     uischema,
     path,
-    handleChange,
     schema,
     label,
   } = props;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const handleChange = guardedControlChange(props);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const [revealed, setRevealed] = useState(false);
   const length = otpLength(schema) ?? 6;
   const value = typeof data === 'string' ? data : '';
@@ -68,7 +69,7 @@ export const AntdOtp = React.memo(function AntdOtp(
     <AntdClearableInput
       clearable={appliedUiSchemaOptions.clearable !== false}
       data={data}
-      enabled={enabled}
+      enabled={enabled && !props.readonly}
       onClear={() => handleChange(path, undefined)}
     >
       {(clear) => (
@@ -105,7 +106,7 @@ export const AntdOtp = React.memo(function AntdOtp(
             type={revealed ? 'text' : 'password'}
             value={value}
             length={length}
-            disabled={!enabled}
+            disabled={!enabled || props.readonly}
             autoComplete='one-time-code'
             className={className}
             /*
@@ -122,7 +123,7 @@ export const AntdOtp = React.memo(function AntdOtp(
           <AntdRevealButton
             revealed={revealed}
             onToggle={() => setRevealed((shown) => !shown)}
-            disabled={!enabled}
+            disabled={!enabled || props.readonly}
           />
           {clear}
         </Flex>

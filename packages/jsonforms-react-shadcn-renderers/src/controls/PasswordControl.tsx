@@ -1,3 +1,4 @@
+import { useTextInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useTextInput';
 import {
   and,
   ControlProps,
@@ -48,39 +49,34 @@ export const ShadcnPasswordControl = (
   const [revealed, setRevealed] = useState(false);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const t = useI18n();
+  const textInput = useTextInput(props);
   if (!props.visible) return null;
-  const {
-    data,
-    path,
-    label,
-    schema,
-    enabled,
-    readonly,
-    errors,
-    handleChange,
-    uischema,
-    config,
-  } = props;
+  const { path, label, schema, enabled, readonly, errors, uischema, config } =
+    props;
   const id = makeId(path, label);
   const disabled = !enabled || readonly;
-  const value = typeof data === 'string' ? data : '';
+  const value = String(textInput.value);
+  const characters = Array.from(value);
   const length = props.segmented ? schema.maxLength! : 1;
   const revealLabel = t(revealed ? 'password.hide' : 'password.show');
-  const commit = (next: string) => handleChange(path, next || undefined);
+  const commit = textInput.change;
   const focus = (index: number) => {
     const input = inputs.current[Math.max(0, Math.min(length - 1, index))];
     input?.focus();
     input?.select();
   };
   const replace = (index: number, text: string) => {
-    const start = Math.min(index, value.length);
-    const next = (
-      value.slice(0, start) +
-      text +
-      value.slice(start + text.length)
-    ).slice(0, length);
+    const start = Math.min(index, characters.length);
+    const incoming = Array.from(text);
+    const next = [
+      ...characters.slice(0, start),
+      ...incoming,
+      ...characters.slice(start + incoming.length),
+    ]
+      .slice(0, length)
+      .join('');
     commit(next);
-    focus(start + text.length);
+    focus(start + incoming.length);
   };
   return (
     <InputShell {...props} id={id}>
@@ -122,7 +118,7 @@ export const ShadcnPasswordControl = (
               autoComplete={
                 props.segmented ? 'one-time-code' : 'current-password'
               }
-              value={props.segmented ? (value[index] ?? '') : value}
+              value={props.segmented ? (characters[index] ?? '') : value}
               onFocus={(event) => {
                 if (props.segmented) event.currentTarget.select();
               }}
@@ -130,8 +126,18 @@ export const ShadcnPasswordControl = (
                 const text = event.currentTarget.value;
                 if (!props.segmented) commit(text);
                 else if (text) replace(index, text);
-                else commit(value.slice(0, index) + value.slice(index + 1));
+                else
+                  commit(
+                    [
+                      ...characters.slice(0, index),
+                      ...characters.slice(index + 1),
+                    ].join(''),
+                  );
               }}
+              onCompositionStart={textInput.compositionStart}
+              onCompositionEnd={(event) =>
+                textInput.compositionEnd(event.currentTarget.value)
+              }
               onPaste={
                 props.segmented
                   ? (event) => {
@@ -151,7 +157,7 @@ export const ShadcnPasswordControl = (
                         focus(index + (event.key === 'ArrowLeft' ? -1 : 1));
                       } else if (
                         event.key === 'Backspace' &&
-                        !value[index] &&
+                        !characters[index] &&
                         index > 0
                       ) {
                         event.preventDefault();
@@ -201,7 +207,7 @@ export const ShadcnPasswordControl = (
           <ClearValueButton
             adornmentAware={false}
             clearable={uischema.options?.clearable ?? config?.clearable ?? true}
-            data={data}
+            data={props.data}
             enabled={enabled}
             readonly={readonly}
             onClear={() => commit('')}

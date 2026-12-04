@@ -1,3 +1,4 @@
+import { TemporalDraftFeedback } from './TemporalDraftFeedback';
 import type { Dayjs } from 'dayjs';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { DatePicker } from 'antd';
@@ -11,16 +12,27 @@ export const AntdDatePicker = React.memo(function AntdDatePicker(
       inputProps?: React.ComponentProps<typeof DatePicker<Dayjs>>;
     },
 ) {
-  const { pickerProps, options, disabledDate, saveFormat } = useTemporalPicker(
-    props,
-    'date',
-  );
+  const {
+    pickerProps,
+    options,
+    disabledDate,
+    saveFormat,
+    draftProps,
+    feedback,
+  } = useTemporalPicker(props, 'date');
   return (
-    <DatePicker<Dayjs>
-      {...pickerProps}
-      picker={datePickerMode(options.views, saveFormat)}
-      disabledDate={disabledDate}
-      {...props.inputProps}
-    />
+    <>
+      <DatePicker<Dayjs>
+        {...pickerProps}
+        picker={datePickerMode(options.views, saveFormat)}
+        disabledDate={disabledDate}
+        {...props.inputProps}
+        {...draftProps}
+      />
+      <TemporalDraftFeedback
+        message={feedback}
+        id={`${props.id}-draft-error`}
+      />
+    </>
   );
 });

@@ -23,11 +23,9 @@ import { translatorFor } from '../../../jsonforms-react-demo-common/src/locale/i
   `options.detail`, or the UI-schema registry - and that nesting keeps working
   at depth.
 
-  The last group is the uncomfortable half: three of the fixture's five errors
-  belong to an object rather than to any field, and what becomes of them
-  depends on where core maps each one - one lands on a control, two have
-  nowhere to go. Those tests assert today's behaviour, so the gap is recorded
-  rather than merely described.
+  The final group checks object-owned validation independently of field errors.
+  Rejected keys and minProperties messages remain discoverable at their owning
+  boundary without marking unrelated controls invalid.
 */
 
 class ResizeObserverStub {
@@ -292,37 +290,21 @@ describe('errors that belong to the object itself', () => {
     view.unmount();
   });
 
-  /*
-    **This is the gap**, and it is exactly the case the specification uses to
-    describe it: "Core's web error-path mapping associates that failure with
-    the offending property, but that association alone does not create a place
-    to display it."
-
-    `additionalProperties` is mapped onto `routing.legacyZone`. That key is
-    even rendered, by the dynamic-property editor - but that editor does not
-    display errors, so the message has a path and still no home.
-  */
-  it('does not show the undeclared-property failure, though the key is rendered', async () => {
+  // Core associates additionalProperties with a rejected key; the object owns
+  // discoverable feedback even when no ordinary editor can display that error.
+  it('shows rejected-property feedback at the owning object', async () => {
     const view = draw();
     await settle();
     expect(view.text()).toContain('legacyZone');
-    expect(view.text()).not.toContain('does not allow that property');
+    expect(view.text()).toContain('does not allow that property');
     view.unmount();
   });
 
-  /*
-    The other half of the gap, and the specification's own example:
-    `minProperties` fails on the object, where no control exists at all.
-    `ObjectRenderer` dispatches a nested form and the dynamic-property editor
-    and renders no `errors` of its own, so there is nowhere for it to go.
-
-    Recorded under 6.1 in the gaps document. When it is implemented, this is
-    the test to change.
-  */
-  it('does not show the object-level failure at all', async () => {
+  // minProperties belongs to the object, not any individual child control.
+  it('shows direct object errors without blaming unrelated fields', async () => {
     const view = draw();
     await settle();
-    expect(view.text()).not.toContain('Fill in at least one preference');
+    expect(view.text()).toContain('Fill in at least one preference');
     // Neither field is blamed for it, which is the part that matters most.
     expect(view.hasError('Language')).toBe(false);
     expect(view.hasError('Timezone')).toBe(false);

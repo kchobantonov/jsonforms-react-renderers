@@ -1,4 +1,10 @@
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  useId,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useJsonForms } from '@jsonforms/react';
 
 export type InputAdornment =
@@ -201,6 +207,16 @@ export function InputAdornments({
     ? normalizeInputAdornments(applied.startAdornment)
     : [];
   const end = eligible ? normalizeInputAdornments(applied.endAdornment) : [];
+  useEffect(() => {
+    if (
+      !eligible &&
+      (applied.startAdornment !== undefined ||
+        applied.endAdornment !== undefined)
+    )
+      console.warn(
+        'adornment.unsupportedVariant: this control has no supported input adornment boundary',
+      );
+  }, [eligible, applied.startAdornment, applied.endAdornment]);
   const hasAdornments = start.length > 0 || end.length > 0;
   const controlRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<HTMLDivElement>(null);

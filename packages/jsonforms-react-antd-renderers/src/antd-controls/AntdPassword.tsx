@@ -1,13 +1,10 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { Input } from 'antd';
-import merge from 'lodash/merge';
 import React, { useState } from 'react';
-import { useDebouncedChange } from '../util';
+import { useTextInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useTextInput';
 import { AntdClearableInput } from './AntdClearableInput';
 import { AntdRevealButton } from './AntdRevealButton';
-
-const eventToValue = (ev: any) =>
-  ev.target.value === '' ? undefined : ev.target.value;
 
 export const AntdPassword = React.memo(function AntdPassword(
   props: CellProps &
@@ -15,26 +12,9 @@ export const AntdPassword = React.memo(function AntdPassword(
       inputProps?: React.ComponentProps<typeof Input>;
     },
 ) {
-  const {
-    data,
-    config,
-    className,
-    id,
-    enabled,
-    uischema,
-    path,
-    handleChange,
-    schema,
-    inputProps,
-  } = props;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
-  const [inputText, onChange, onClear] = useDebouncedChange(
-    handleChange,
-    '',
-    data,
-    path,
-    eventToValue,
-  );
+  const { data, config, className, id, enabled, uischema, inputProps } = props;
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
+  const text = useTextInput(props, 300);
   /*
     Reveal state is local runtime state. The specification is explicit that
     toggling "must not write form data, trigger a value-change event, alter
@@ -47,8 +27,8 @@ export const AntdPassword = React.memo(function AntdPassword(
     <AntdClearableInput
       clearable={appliedUiSchemaOptions.clearable !== false}
       data={data}
-      enabled={enabled}
-      onClear={onClear}
+      enabled={enabled && !props.readonly}
+      onClear={text.clear}
     >
       {/*
         The clear and reveal controls both go in antd's `suffix` slot. An
@@ -90,15 +70,23 @@ export const AntdPassword = React.memo(function AntdPassword(
               />
             </>
           }
-          value={inputText}
-          onChange={onChange}
+          value={text.value}
+          onChange={(event) => text.change(event.currentTarget.value)}
           className={className}
           id={id}
           disabled={!enabled}
+          readOnly={props.readonly}
           autoFocus={appliedUiSchemaOptions.focus}
-          maxLength={schema.maxLength}
           placeholder={appliedUiSchemaOptions.placeholder}
           {...inputProps}
+          onBlur={(event) => {
+            text.blur();
+            inputProps?.onBlur?.(event);
+          }}
+          onCompositionStart={text.compositionStart}
+          onCompositionEnd={(event) =>
+            text.compositionEnd(event.currentTarget.value)
+          }
         />
       )}
     </AntdClearableInput>

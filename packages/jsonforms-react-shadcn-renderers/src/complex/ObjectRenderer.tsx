@@ -22,14 +22,6 @@ const ObjectFrame = ({
           {errors && <ErrorIndicator local errors={errors} />}
         </div>
       )}
-      {!title && errors && (
-        <div
-          role='alert'
-          className='text-sm text-destructive whitespace-pre-line'
-        >
-          {errors}
-        </div>
-      )}
       {detail}
       {additional}
     </div>

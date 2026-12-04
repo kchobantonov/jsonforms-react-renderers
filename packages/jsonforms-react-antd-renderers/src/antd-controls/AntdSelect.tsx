@@ -1,8 +1,9 @@
+import { guardedControlChange } from '@chobantonov/jsonforms-react-renderer-common/controls/mutation';
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React, { useMemo } from 'react';
 import { EnumCellProps, WithClassname } from '@jsonforms/core';
 
 import { Select } from 'antd';
-import merge from 'lodash/merge';
 import isEqual from 'lodash/isEqual';
 import { useI18nDefault } from '../util';
 import { TranslateProps } from '@jsonforms/react';
@@ -20,13 +21,13 @@ export const AntdSelect = (
     schema,
     uischema,
     path,
-    handleChange,
     options = [],
     config,
     inputProps,
     t,
   } = props;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const handleChange = guardedControlChange(props);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   /*
     The default message carries the locale bundle (§6.5), so it must not be
     read straight out of the English table.
@@ -59,7 +60,7 @@ export const AntdSelect = (
     <Select
       className={className}
       id={id}
-      disabled={!enabled}
+      disabled={!enabled || props.readonly}
       autoFocus={appliedUiSchemaOptions.focus}
       value={selectedIndex < 0 ? undefined : selectedIndex}
       onChange={(index) => {

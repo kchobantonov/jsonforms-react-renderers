@@ -67,13 +67,12 @@ export const AntdDurationControl = (props: ControlProps) => {
   const t = useExtendedTranslator();
   const label = useI18n();
   const state = useDurationControl(props);
-  const { open, draft: parts } = state;
+  const { open } = state;
   // hooks run before the visibility guard
   const { allowClear, affordanceProps } = useClearAffordance(
     Boolean(state.value),
   );
   if (!props.visible) return null;
-  const value = state.value;
   const localError = state.error;
   /*
     Only the units in play, and weeks as a mode rather than a row.
@@ -144,8 +143,11 @@ export const AntdDurationControl = (props: ControlProps) => {
               max={durationFieldMax}
               disabled={state.disabled}
               aria-label={label(fieldLabelKeys[field])}
-              onChange={(next) => state.changePart(field, Number(next ?? 0))}
-              value={parts[field]}
+              stringMode
+              parser={(value) => value ?? ''}
+              onInput={(text) => state.changePartText(field, text)}
+              onStep={(value) => state.changePart(field, Number(value))}
+              value={state.partValue(field)}
             />
             <Space.Addon
               disabled={state.disabled}
@@ -236,14 +238,12 @@ export const AntdDurationControl = (props: ControlProps) => {
         allowClear={allowClear}
         {...affordanceProps}
         disabled={state.disabled}
-        onChange={(event) =>
-          props.handleChange(props.path, event.currentTarget.value || undefined)
-        }
+        onChange={(event) => state.changeText(event.currentTarget.value)}
         onBlur={onBlurTouch}
         placeholder={state.options.placeholder ?? 'P1DT2H'}
         autoFocus={state.options.focus}
         status={localError || filteredErrors ? 'error' : undefined}
-        value={value ?? ''}
+        value={state.value}
         styles={{
           prefix: { lineHeight: 0, display: 'flex', alignItems: 'center' },
         }}

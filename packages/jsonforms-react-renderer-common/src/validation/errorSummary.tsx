@@ -1,3 +1,4 @@
+import { dataPathToPointer } from '../core/dataPointer';
 import { isOmittedTemplateChild } from '../layout/layoutIdentity';
 import { useDynamicTreeResolver } from '../dynamic/DynamicUiProvider';
 import { displayableErrors } from './validationIndicator';
@@ -36,7 +37,11 @@ export const formatErrorSummary = (
     return undefined;
   };
   return errors.map((error) => {
-    const path = getControlPath(error);
+    const path = getControlPath(
+      error.keyword === 'additionalProperties'
+        ? { ...error, params: {} }
+        : error,
+    );
     // Walk data segments, preserving one-based row numbers in the label.
     let schema: any = rootSchema;
     let scope = '#';
@@ -146,6 +151,7 @@ export const usePathErrorIndicator = (
   path: string,
   options?: Record<string, any>,
   includeChildren = true,
+  objectBoundary = false,
 ) => {
   const context = useJsonForms();
   const resolveTree = useDynamicTreeResolver();
@@ -161,11 +167,14 @@ export const usePathErrorIndicator = (
     () =>
       errors.filter(
         (error) =>
-          getControlPath(error) === path &&
+          (getControlPath(error) === path ||
+            (objectBoundary &&
+              error.keyword === 'additionalProperties' &&
+              error.instancePath === dataPathToPointer(path))) &&
           error.keyword !== 'propertyNames' &&
           (error as any).propertyName === undefined,
       ),
-    [errors, path],
+    [errors, path, objectBoundary],
   );
   const children = errors.length - own.length;
   const showCount =

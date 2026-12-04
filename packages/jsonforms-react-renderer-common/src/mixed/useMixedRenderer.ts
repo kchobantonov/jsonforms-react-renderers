@@ -265,7 +265,7 @@ export const useMixedRenderer = (
     renameNode,
     selectorProps,
     navigation,
-    nodeEditorProps: { rootSchema, handleChange },
+    nodeEditorProps: { rootSchema, handleChange, data },
     detailProps: {
       path,
       enabled,

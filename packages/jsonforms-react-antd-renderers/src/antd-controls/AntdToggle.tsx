@@ -1,7 +1,8 @@
+import { guardedControlChange } from '@chobantonov/jsonforms-react-renderer-common/controls/mutation';
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React from 'react';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { Switch } from 'antd';
-import merge from 'lodash/merge';
 import { useI18n } from '../util/translate';
 import { visuallyHidden } from '../util/visuallyHidden';
 
@@ -11,18 +12,10 @@ export const AntdToggle = React.memo(function AntdToggle(
       inputProps?: React.ComponentProps<typeof Switch> & React.AriaAttributes;
     },
 ) {
-  const {
-    data,
-    id,
-    className,
-    enabled,
-    uischema,
-    path,
-    handleChange,
-    config,
-    inputProps,
-  } = props;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const { data, id, className, enabled, uischema, path, config, inputProps } =
+    props;
+  const handleChange = guardedControlChange(props);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const t = useI18n();
   /*
     A switch cannot show an indeterminate state, so the specification asks for
@@ -51,7 +44,7 @@ export const AntdToggle = React.memo(function AntdToggle(
         checked={data === true}
         onChange={(isChecked) => handleChange(path, isChecked)}
         className={className}
-        disabled={!enabled}
+        disabled={!enabled || props.readonly}
         autoFocus={!!appliedUiSchemaOptions.focus}
         {...inputProps}
         aria-describedby={describedBy}

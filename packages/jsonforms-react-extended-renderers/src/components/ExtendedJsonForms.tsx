@@ -1,4 +1,13 @@
 import {
+  CombinedValidity,
+  type JsonFormsValidityEvent,
+} from './CombinedValidity';
+export type { JsonFormsValidityEvent } from './CombinedValidity';
+import {
+  PendingChangesProvider,
+  type PendingChange,
+} from '@chobantonov/jsonforms-react-renderer-common/interaction/pendingChanges';
+import {
   DynamicUiProvider,
   withDynamicRenderers,
   withDynamicCells,
@@ -145,6 +154,8 @@ export interface ExtendedJsonFormsProps
    * replaces it.
    */
   onAction?: HandleAction;
+  /** Combined schema/additional errors and tracked pending edits, independent of onChange. */
+  onValidityChange?: (event: JsonFormsValidityEvent) => void;
 }
 
 /**
@@ -206,6 +217,7 @@ export const ExtendedJsonForms = ({
   external,
   store,
   onAction,
+  onValidityChange,
   ajv,
   data,
   schema,
@@ -226,6 +238,7 @@ export const ExtendedJsonForms = ({
     published against, and a new one each render would lose them.
   */
   const [fallback] = useState(createAdditionalErrorStore);
+  const pendingChanges = useMemo(() => new Set<PendingChange>(), []);
   const inherited = useAdditionalErrorStore();
   const outerAction = useHandleAction();
   const effective = store ?? (inherited.inert ? fallback : inherited);
@@ -296,20 +309,23 @@ export const ExtendedJsonForms = ({
       middleware={combinedMiddleware}
     >
       <AdditionalErrorsBridge store={effective} />
+      {onValidityChange && <CombinedValidity onChange={onValidityChange} />}
       <JsonFormsDispatch />
     </JsonFormsStateProvider>
   );
 
   const wrapped = (
     <AdditionalErrorStoreProvider store={effective}>
-      <DynamicUiProvider
-        config={config}
-        external={external}
-        locale={i18n?.locale}
-        translate={i18n?.translate}
-      >
-        {form}
-      </DynamicUiProvider>
+      <PendingChangesProvider changes={pendingChanges} independent>
+        <DynamicUiProvider
+          config={config}
+          external={external}
+          locale={i18n?.locale}
+          translate={i18n?.translate}
+        >
+          {form}
+        </DynamicUiProvider>
+      </PendingChangesProvider>
     </AdditionalErrorStoreProvider>
   );
 

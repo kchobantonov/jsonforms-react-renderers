@@ -1,7 +1,15 @@
+import {
+  useFileOperation,
+  fileSizeIssues,
+  fileSizeMessage,
+  resolveFileAccept,
+  useFileCancel,
+} from '@chobantonov/jsonforms-react-renderer-common/controls/fileOperations';
 import { FileFeedback } from './FileFeedback';
 import { AntdClearableInput } from './AntdClearableInput';
 import {
   FileArrayInput,
+  encodeFile,
   fileItemSchema,
   attachmentName,
 } from '@chobantonov/jsonforms-react-renderer-common/controls/FileArrayInput';
@@ -44,10 +52,6 @@ const FilePill = ({
   );
 };
 
-interface UploadProgressEvent extends Partial<ProgressEvent> {
-  percent?: number;
-}
-
 const formatBytes = (bytes: number, byteUnit: string, decimals = 2) => {
   if (bytes === 0) return `0 ${byteUnit}`;
 
@@ -62,7 +66,9 @@ const formatBytes = (bytes: number, byteUnit: string, decimals = 2) => {
 
 const toNonNegativeNumber = (param: any): number | undefined => {
   const result = param !== undefined ? toNumber(param) : undefined;
-  return result && result >= 0 ? result : undefined;
+  return result !== undefined && Number.isFinite(result) && result >= 0
+    ? result
+    : undefined;
 };
 
 const getFileSize = (
@@ -131,35 +137,6 @@ const getFileSize = (
 
   return [fileSize, exclusive];
 };
-
-const toBase64 = (
-  file: File,
-  reader: FileReader,
-  onProgress: (event: UploadProgressEvent) => void,
-  schemaFormat?: string,
-) =>
-  new Promise((resolve, reject) => {
-    reader.onload = () => {
-      const dataurl = reader.result as string;
-      if (schemaFormat === 'uri') {
-        resolve(dataurl);
-      } else if (schemaFormat === 'binary') {
-        //special handling to encode the filename
-        const insertIndex = dataurl.indexOf(';base64,');
-        resolve(
-          dataurl.substring(0, insertIndex) +
-            `;filename=${encodeURIComponent(file.name)}` +
-            dataurl.substring(insertIndex),
-        );
-      } else {
-        resolve(dataurl.substring(dataurl.indexOf(',') + 1));
-      }
-    };
-    reader.onabort = (error) => reject(error);
-    reader.onerror = (error) => reject(error);
-    reader.onprogress = onProgress;
-    reader.readAsDataURL(file);
-  });
 
 export const AntdFile = React.memo(function AntdFile(
   props: CellProps &
@@ -281,27 +258,49 @@ export const AntdFile = React.memo(function AntdFile(
    * `undefined` to the form first, so choosing an oversized file destroyed a
    * perfectly good attachment.
    */
+  const operation = useFileOperation(props);
+  const options = { ...props.config, ...props.uischema.options };
+  const clearFile = () => {
+    if (!enabled || (props as CellProps & { readonly?: boolean }).readonly)
+      return;
+    operation.invalidate();
+    setRejection(undefined);
+    setAttachment(undefined);
+    handleChange(path, undefined);
+  };
+  const cancelRef = useFileCancel(clearFile);
   const beforeUpload = (file: { size: number; name?: string }) => {
+    if (!enabled || (props as CellProps & { readonly?: boolean }).readonly)
+      return Upload.LIST_IGNORE;
     setSeverity('warning');
-    const message = rejectionMessage(file);
+    const issues = fileSizeIssues(file, schema, options);
+    const message = issues.length
+      ? (rejectionMessage(file) ?? fileSizeMessage(file, issues[0], text))
+      : undefined;
     setRejection(message);
-    return message ? Upload.LIST_IGNORE : true;
+    return message && options.restrict !== false ? Upload.LIST_IGNORE : true;
   };
 
-  const uploadImage = async (options: any) => {
-    const { onSuccess, onError, file, onProgress } = options;
+  const uploadImage = async (requestOptions: any) => {
+    const { onSuccess, onError, file, onProgress } = requestOptions;
+    const valid = operation.begin();
     try {
-      const base64 = await toBase64(
+      const base64 = await encodeFile(file, schema, valid.signal);
+      if (!valid()) return;
+      const issues = operation.issue(
         file,
-        new FileReader(),
-        onProgress,
-        schema.format,
+        schema,
+        options,
+        () => rejectionMessage(file) ?? '',
       );
+      operation.publish(base64, issues);
       setRejection(undefined);
       setAttachment({ value: base64, name: file.name });
       handleChange(path, base64);
-      onSuccess('Ok');
+      onProgress?.({ percent: 100 });
+      onSuccess?.('Ok');
     } catch {
+      if (!valid()) return;
       // A failed read of a *new* file is not a reason to discard the value
       // that is already committed, for the same reason a size rejection is
       // not. Report it and leave the form data untouched.
@@ -309,6 +308,8 @@ export const AntdFile = React.memo(function AntdFile(
       const message = t('file.readFailed', d('file.readFailed'));
       setRejection(message);
       onError({ message });
+    } finally {
+      valid.finish();
     }
   };
 
@@ -323,22 +324,18 @@ export const AntdFile = React.memo(function AntdFile(
       />
     );
   }
-  const name = props.data
-    ? (attachmentName(props.data) ??
-      (attachment && attachment.value === props.data
-        ? attachment.name
-        : t('file.attached', d('file.attached'))))
-    : '';
+  const name = fileDisplayName(
+    props.data,
+    attachment,
+    t('file.attached', d('file.attached')),
+  );
   return (
-    <div style={{ minWidth: 0, width: '100%' }}>
+    <div style={{ minWidth: 0, width: '100%' }} ref={cancelRef}>
       <AntdClearableInput
         data={props.data}
         enabled={enabled}
         clearable={props.uischema.options?.clearable !== false}
-        onClear={() => {
-          setRejection(undefined);
-          handleChange(path, undefined);
-        }}
+        onClear={clearFile}
       >
         {(clear) => (
           <Input
@@ -352,17 +349,16 @@ export const AntdFile = React.memo(function AntdFile(
             prefix={
               <Upload
                 disabled={!enabled}
-                accept={(props.schema as any).contentMediaType}
+                accept={resolveFileAccept(
+                  options.accept,
+                  (props.schema as any).contentMediaType,
+                )}
                 beforeUpload={beforeUpload}
                 customRequest={uploadImage}
                 listType='text'
                 showUploadList={false}
                 maxCount={1}
-                onRemove={() => {
-                  // An explicit removal is the one case that should clear the value.
-                  setRejection(undefined);
-                  handleChange(path, undefined);
-                }}
+                onRemove={clearFile}
                 {...inputProps}
               >
                 <Tooltip title={t('file.select', d('file.select'))}>
@@ -387,9 +383,24 @@ export const AntdFile = React.memo(function AntdFile(
           />
         )}
       </AntdClearableInput>
+      {operation.busy && (
+        <span role='status'>{t('file.reading', d('file.reading'))}</span>
+      )}
       {rejection && !cell && (
         <FileFeedback message={rejection} severity={severity} />
       )}
     </div>
   );
 });
+
+function fileDisplayName(
+  data: unknown,
+  attachment: { value: unknown; name: string } | undefined,
+  fallback: string,
+) {
+  if (!data) return '';
+  return (
+    attachmentName(data) ??
+    (attachment?.value === data ? attachment.name : fallback)
+  );
+}

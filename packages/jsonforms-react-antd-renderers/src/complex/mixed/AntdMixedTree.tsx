@@ -55,7 +55,7 @@ export const AntdMixedTree = ({
   const normalizedSearch = search.trim().toLowerCase();
   const nodeMap = new Map<string, MixedTreeNode>();
   const renameError = renamingNode
-    ? validateRename(renamingNode, renameValue.trim())
+    ? validateRename(renamingNode, renameValue)
     : undefined;
   const searchExpandedKeys = useMemo(() => {
     if (!normalizedSearch) return [];
@@ -259,8 +259,8 @@ export const AntdMixedTree = ({
         disabled={
           !renamingNode ||
           Boolean(renameError) ||
-          !renameValue.trim() ||
-          renameValue.trim() ===
+          !renameValue ||
+          renameValue ===
             (domainTree
               ? renamingNode.label
               : String(renamingNode.path[renamingNode.path.length - 1]))
@@ -277,7 +277,7 @@ export const AntdMixedTree = ({
         onChange={setRenameValue}
         onRename={() => {
           if (!renamingNode || renameError) return;
-          onRename(renamingNode, renameValue.trim());
+          onRename(renamingNode, renameValue);
           closeRename();
         }}
         value={renameValue}

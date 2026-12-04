@@ -100,7 +100,7 @@ it('renders the published named-template example with fallback and inherited ove
   }
 });
 
-it('uses exact model names and the first match; missing templates and empty slots render nothing', async () => {
+it('uses exact model names and the first match; missing templates report feedback and empty slots remain empty', async () => {
   const host = document.createElement('div');
   const root = createRoot(host);
   try {
@@ -142,8 +142,88 @@ it('uses exact model names and the first match; missing templates and empty slot
         />,
       ),
     );
-    expect(host.textContent).toBe('First model');
+    expect(host.textContent).toContain('First model');
+    expect(
+      host.querySelector('[data-template-diagnostic="template.missing"]'),
+    ).not.toBeNull();
   } finally {
     act(() => root.unmount());
+  }
+});
+
+it('diagnoses duplicate caller slots and uses the later literal own-name content', async () => {
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await act(async () =>
+      root.render(
+        <JsonForms
+          schema={schema}
+          data={data}
+          renderers={renderers}
+          uischema={
+            {
+              type: 'Template',
+              name: 'card',
+              elements: [
+                { type: 'Label', name: 'constructor', text: 'Earlier' },
+                { type: 'Label', name: 'constructor', text: 'Later' },
+              ],
+            } as any
+          }
+          uischemas={[
+            {
+              tester: () => -1,
+              uischema: {
+                type: 'VerticalLayout',
+                name: 'card',
+                elements: [{ type: 'Slot', name: 'constructor' }],
+              } as any,
+            },
+          ]}
+        />,
+      ),
+    );
+    expect(host.textContent).toBe('Later');
+    expect(
+      warning.mock.calls.some(([message]) =>
+        String(message).includes('template.duplicateChildName'),
+      ),
+    ).toBe(true);
+  } finally {
+    act(() => root.unmount());
+    warning.mockRestore();
+  }
+});
+it('terminates indirect named-template cycles at the same form and data path', async () => {
+  const host = document.createElement('div');
+  const root = createRoot(host);
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await act(async () =>
+      root.render(
+        <JsonForms
+          schema={schema}
+          data={data}
+          renderers={renderers}
+          uischema={{ type: 'Template', name: 'a' } as any}
+          uischemas={['a', 'b'].map((name) => ({
+            tester: () => -1,
+            uischema: {
+              type: 'VerticalLayout',
+              name,
+              elements: [{ type: 'Template', name: name === 'a' ? 'b' : 'a' }],
+            } as any,
+          }))}
+        />,
+      ),
+    );
+    expect(
+      host.querySelectorAll('[data-template-diagnostic="template.cycle"]'),
+    ).toHaveLength(1);
+  } finally {
+    act(() => root.unmount());
+    warning.mockRestore();
   }
 });

@@ -1,9 +1,17 @@
+export { encodeFile as readFile } from '@chobantonov/jsonforms-react-renderer-common/controls/FileArrayInput';
+import {
+  fileSizeMessage,
+  useFileOperation,
+  resolveFileAccept,
+  useFileCancel,
+} from '@chobantonov/jsonforms-react-renderer-common/controls/fileOperations';
 import { FileFeedback } from '../components/FileFeedback';
 import { File as FileIcon } from 'lucide-react';
 import { Button } from '@jsonforms-react-shadcn-ui/button';
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   FileArrayInput,
+  encodeFile,
   fileArrayTester,
   fileItemSchema,
   attachmentName,
@@ -61,41 +69,6 @@ export const fileControlTester: RankedTester = (ui, schema, context) =>
     fileArrayTester(ui, schema, context),
   );
 
-const optionNumber = (value: unknown): number | undefined => {
-  const result = Number(value);
-  return value !== undefined && Number.isFinite(result) && result >= 0
-    ? result
-    : undefined;
-};
-
-export const readFile = (
-  file: File,
-  schema: JsonSchemaWithContent,
-): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () =>
-      reject(reader.error ?? new Error('Failed to read file'));
-    reader.onload = () => {
-      const dataUrl = String(reader.result ?? '');
-      if (schema.format === 'uri') {
-        resolve(dataUrl);
-      } else if (schema.format === 'binary') {
-        const marker = dataUrl.indexOf(';base64,');
-        resolve(
-          marker < 0
-            ? dataUrl
-            : `${dataUrl.slice(0, marker)};filename=${encodeURIComponent(
-                file.name,
-              )}${dataUrl.slice(marker)}`,
-        );
-      } else {
-        resolve(dataUrl.slice(dataUrl.indexOf(',') + 1));
-      }
-    };
-    reader.readAsDataURL(file);
-  });
-
 const ShadcnSingleFileControl = (props: ControlProps) => {
   const fileInput = React.useRef<HTMLInputElement>(null);
   const t = useI18n();
@@ -103,7 +76,14 @@ const ShadcnSingleFileControl = (props: ControlProps) => {
     value: string;
     name: string;
   }>();
-  const [busy, setBusy] = React.useState(false);
+  const operation = useFileOperation(props);
+  const busy = operation.busy;
+  const cancelRef = useFileCancel(() => {
+    if (props.enabled && !props.readonly) {
+      operation.invalidate();
+      props.handleChange(props.path, undefined);
+    }
+  });
   const cell = React.useContext(ShadcnCellMode);
   const [severity, setSeverity] = React.useState<'warning' | 'error'>(
     'warning',
@@ -120,27 +100,6 @@ const ShadcnSingleFileControl = (props: ControlProps) => {
   const schema = props.schema as JsonSchemaWithContent;
   const options = { ...props.config, ...props.uischema.options };
   const id = makeId(props.path, props.label);
-  const minimum = optionNumber(
-    schema.formatMinimum ??
-      schema.formatExclusiveMinimum ??
-      options.formatMinimum ??
-      options.formatExclusiveMinimum,
-  );
-  const maximum = optionNumber(
-    schema.formatMaximum ??
-      schema.formatExclusiveMaximum ??
-      options.formatMaximum ??
-      options.formatExclusiveMaximum,
-  );
-  const exclusiveMin =
-    schema.formatMinimum === undefined &&
-    (schema.formatExclusiveMinimum !== undefined ||
-      options.formatExclusiveMinimum !== undefined);
-  const exclusiveMax =
-    schema.formatMaximum === undefined &&
-    (schema.formatExclusiveMaximum !== undefined ||
-      options.formatExclusiveMaximum !== undefined);
-
   const displayName = props.data
     ? (attachmentName(props.data) ??
       (attachment && attachment.value === props.data
@@ -156,67 +115,54 @@ const ShadcnSingleFileControl = (props: ControlProps) => {
       description={props.description}
       errors={props.errors}
     >
-      <div className='shadcn-jsonforms-file-control group relative flex items-center min-w-0 w-full'>
+      <div
+        className='shadcn-jsonforms-file-control group relative flex items-center min-w-0 w-full'
+        ref={cancelRef}
+      >
         <Input
           ref={fileInput}
           style={{ display: 'none' }}
           id={id}
           type='file'
-          accept={
-            schema.contentMediaType ||
-            (typeof options.accept === 'string' ? options.accept : undefined)
-          }
+          accept={resolveFileAccept(options.accept, schema.contentMediaType)}
           required={props.required}
           disabled={!props.enabled || props.readonly || busy}
           onChange={async (event) => {
             const file = event.currentTarget.files?.[0];
-            if (!file) return;
+            if (!props.enabled || props.readonly) return;
+            if (!file) {
+              operation.invalidate();
+              props.handleChange(props.path, undefined);
+              return;
+            }
             setSeverity('warning');
-            if (
-              minimum !== undefined &&
-              (exclusiveMin ? file.size <= minimum : file.size < minimum)
-            ) {
+            const issues = operation.issue(file, schema, options, (issue) =>
+              fileSizeMessage(file, issue, t),
+            );
+            if (issues.length && options.restrict !== false) {
               setLocalError(
                 t('file.rejected', {
                   name: file.name,
-                  reason: t('file.sizeBound', {
-                    name: file.name,
-                    bound: t(exclusiveMin ? 'file.moreThan' : 'file.atLeast'),
-                    limit: minimum,
-                  }),
+                  reason: issues[0].message,
                 }),
               );
               event.currentTarget.value = '';
               return;
             }
-            if (
-              maximum !== undefined &&
-              (exclusiveMax ? file.size >= maximum : file.size > maximum)
-            ) {
-              setLocalError(
-                t('file.rejected', {
-                  name: file.name,
-                  reason: t('file.sizeBound', {
-                    name: file.name,
-                    bound: t(exclusiveMax ? 'file.lessThan' : 'file.atMost'),
-                    limit: maximum,
-                  }),
-                }),
-              );
-              event.currentTarget.value = '';
-              return;
-            }
-            setBusy(true);
+            const valid = operation.begin();
             setLocalError('');
             try {
-              const value = await readFile(file, schema);
+              const value = await encodeFile(file, schema, valid.signal);
+              if (!valid()) return;
+              operation.publish(value, issues);
               props.handleChange(props.path, value);
               setAttachment({ value, name: file.name });
             } catch {
+              if (!valid()) return;
               setSeverity('error');
               setLocalError(t('file.readFailed'));
             } finally {
-              setBusy(false);
+              valid.finish();
             }
           }}
         />
@@ -255,6 +201,7 @@ const ShadcnSingleFileControl = (props: ControlProps) => {
           readonly={props.readonly}
           clearable={options.clearable !== false}
           onClear={() => {
+            operation.invalidate();
             props.handleChange(props.path, undefined);
             setAttachment(undefined);
             setLocalError('');

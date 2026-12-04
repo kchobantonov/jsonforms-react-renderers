@@ -5,6 +5,7 @@ import { Button } from '@jsonforms-react-shadcn-ui/button';
 
 export interface ClearValueButtonProps {
   clearable?: boolean;
+  label?: string;
   adornmentAware?: boolean;
   trailingControlSpace?: number;
   data: unknown;
@@ -18,6 +19,7 @@ export const hasClearableValue = (data: unknown) =>
 
 export const ClearValueButton = ({
   clearable = true,
+  label,
   adornmentAware = true,
   trailingControlSpace = 0,
   data,
@@ -32,7 +34,7 @@ export const ClearValueButton = ({
 
   return (
     <Button
-      aria-label={t('control.clearValue')}
+      aria-label={label ?? t('control.clearValue')}
       className='absolute top-1/2 h-8 w-8 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100'
       style={{
         insetInlineEnd: adornmentAware
@@ -46,7 +48,7 @@ export const ClearValueButton = ({
       onMouseDown={(event) => event.preventDefault()}
       onPointerDown={(event) => event.preventDefault()}
       size='icon'
-      title={t('control.clearValue')}
+      title={label ?? t('control.clearValue')}
       type='button'
       variant='ghost'
     >

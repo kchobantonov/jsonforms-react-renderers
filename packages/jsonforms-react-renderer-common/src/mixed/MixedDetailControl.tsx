@@ -1,3 +1,7 @@
+import { IsolatedPropertyEditor } from '../objects/IsolatedPropertyEditor';
+import { literalPropertySchema } from '../objects/literalPropertySchema';
+import { needsIsolatedEditor } from '../objects/additionalPropertyName';
+import { replaceMixedTreeNode } from './mixedTree';
 import { useI18n } from '../locale/translate';
 import React from 'react';
 import { type ControlProps } from '@jsonforms/core';
@@ -45,10 +49,11 @@ export function MixedNodeControl({
   withoutControlLabel,
   rootSchema,
   handleChange,
+  data,
   MixedTypeSelector,
   wrapStructured,
 }: MixedDetailProps &
-  Pick<ControlProps, 'rootSchema' | 'handleChange'> & {
+  Pick<ControlProps, 'rootSchema' | 'handleChange' | 'data'> & {
     node?: MixedTreeNode;
     MixedTypeSelector: React.ComponentType<{
       clearable: boolean;
@@ -60,6 +65,25 @@ export function MixedNodeControl({
     wrapStructured: (children: React.ReactNode) => React.ReactElement;
   }) {
   if (!node) return null;
+  if (
+    node.path.some(
+      (segment) => typeof segment === 'string' && needsIsolatedEditor(segment),
+    )
+  ) {
+    return (
+      <LiteralMixedNode
+        node={node}
+        data={data}
+        rootSchema={rootSchema}
+        path={path}
+        enabled={enabled}
+        readonly={readonly}
+        renderers={renderers}
+        cells={cells}
+        handleChange={handleChange}
+      />
+    );
+  }
   const { isNestedPrimitive, nodeSchema, nodePath, nodeTypes, nodeType } =
     resolveMixedNodeEditor(node, path, rootSchema);
   const nodeSelector =
@@ -178,5 +202,55 @@ export function MixedCodeControl({
       renderers={renderers}
       cells={cells}
     />
+  );
+}
+
+function LiteralMixedNode({
+  node,
+  data,
+  rootSchema,
+  path,
+  enabled,
+  readonly,
+  renderers,
+  cells,
+  handleChange,
+}: Pick<
+  ControlProps,
+  | 'data'
+  | 'rootSchema'
+  | 'path'
+  | 'enabled'
+  | 'readonly'
+  | 'renderers'
+  | 'cells'
+  | 'handleChange'
+> & { node: MixedTreeNode }) {
+  const schema = React.useMemo(
+    () => literalPropertySchema(node.schema, rootSchema),
+    [node.schema, rootSchema],
+  );
+  return (
+    <div className='jsonforms-mixed-renderer-detail-control'>
+      <IsolatedPropertyEditor
+        key={JSON.stringify(node.path)}
+        value={node.data}
+        schema={schema}
+        uischema={{
+          type: 'Control',
+          scope: '#',
+          label: false,
+          options: { structuredLayout: 'nested' },
+        }}
+        enabled={Boolean(enabled)}
+        readonly={readonly}
+        renderers={renderers}
+        cells={cells}
+        onChange={(value) => {
+          if (enabled && !readonly)
+            handleChange(path, replaceMixedTreeNode(data, node.path, value));
+        }}
+      />
+    </div>
   );
 }

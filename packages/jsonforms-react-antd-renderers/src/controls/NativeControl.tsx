@@ -1,3 +1,4 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { getControlHelp } from '@chobantonov/jsonforms-react-renderer-common/controls/controlHelp';
 import { ControlFormItem, useDebouncedChange } from '../util';
 import { usePreTouchErrors } from '../util/preTouchErrors';
@@ -11,7 +12,6 @@ import {
   rankWith,
 } from '@jsonforms/core';
 import { withJsonFormsControlProps } from '@jsonforms/react';
-import merge from 'lodash/merge';
 import { Input } from 'antd';
 
 export const NativeControl = (props: ControlProps) => {
@@ -30,8 +30,11 @@ export const NativeControl = (props: ControlProps) => {
   // See `usePreTouchErrors`; with filtering off this is `props.errors`.
   const { errors, focused, onFocus, onBlur } = usePreTouchErrors(props);
   const isValid = errors.length === 0;
-  const appliedUiSchemaOptions = merge({}, config, props.uischema.options);
-  const [inputValue, onChange] = useDebouncedChange(
+  const appliedUiSchemaOptions = mergeRendererOptions(
+    config,
+    props.uischema.options,
+  );
+  const [inputValue, onChange, , flush] = useDebouncedChange(
     handleChange,
     '',
     data,
@@ -63,7 +66,10 @@ export const NativeControl = (props: ControlProps) => {
         disabled={!enabled}
         style={inputStyle}
         onFocus={onFocus}
-        onBlur={onBlur}
+        onBlur={() => {
+          flush();
+          onBlur();
+        }}
         value={inputValue}
         onChange={onChange}
       />

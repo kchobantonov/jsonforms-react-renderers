@@ -357,7 +357,7 @@ describe('shared dispatch contracts', () => {
         additional={<span>Extra</span>}
       />
     ));
-    expect(view.container.textContent).toBe('diagnostic');
+    expect(view.container.textContent).toBe('Object faileddiagnostic');
     ui = { type: 'Group', elements: [] };
     view.rerender();
     expect(observed.mock.calls.at(-1)?.[0].uischema).toBe(ui);

@@ -24,6 +24,15 @@ export const mixedDataType = (value: unknown): string | null => {
   return value === undefined ? null : typeof value;
 };
 
+function ownPropertySchema(
+  schema: JsonSchema,
+  key: string,
+): JsonSchema | undefined {
+  return Object.prototype.hasOwnProperty.call(schema.properties ?? {}, key)
+    ? schema.properties![key]
+    : undefined;
+}
+
 const childSchema = (
   schema: JsonSchema,
   key: string | number,
@@ -49,11 +58,9 @@ const childSchema = (
       ),
     };
   }
-  if (resolved.properties?.[key]) {
-    return {
-      dynamic: false,
-      schema: resolveChild(resolved.properties[key]),
-    };
+  const property = ownPropertySchema(resolved, key);
+  if (property !== undefined) {
+    return { dynamic: false, schema: resolveChild(property) };
   }
   const matches = Object.entries(resolved.patternProperties ?? {})
     .filter(([pattern]) => {
@@ -197,3 +204,10 @@ export const renameMixedTreeNode = (
     );
   });
 };
+
+/** Replace a selected node through literal segments rather than core's dotted paths. */
+export const replaceMixedTreeNode = (
+  data: unknown,
+  path: MixedTreePath,
+  value: unknown,
+): unknown => updateMixedParent(data, path, () => value);

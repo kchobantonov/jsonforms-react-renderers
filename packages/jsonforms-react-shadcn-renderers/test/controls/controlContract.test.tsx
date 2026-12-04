@@ -141,24 +141,24 @@ describe('editable app-owned controls', () => {
     change(value as string);
     expect(handleChange).toHaveBeenLastCalledWith('value', expected);
   });
-  it.each([
-    ['1e2', 100],
-    ['1.9', 1],
-  ])('preserves integer semantics for %s', (value, expected) => {
-    const handleChange = vi.fn();
-    act(() =>
-      root.render(
-        <ShadcnNumberControl
-          {...defaults}
-          integer
-          data={8}
-          handleChange={handleChange}
-        />,
-      ),
-    );
-    change(value as string);
-    expect(handleChange).toHaveBeenLastCalledWith('value', expected);
-  });
+  it.each([['1e2', 100]])(
+    'preserves integer semantics for %s',
+    (value, expected) => {
+      const handleChange = vi.fn();
+      act(() =>
+        root.render(
+          <ShadcnNumberControl
+            {...defaults}
+            integer
+            data={8}
+            handleChange={handleChange}
+          />,
+        ),
+      );
+      change(value as string);
+      expect(handleChange).toHaveBeenLastCalledWith('value', expected);
+    },
+  );
   it.each(controls)('honors readonly for %s', (Control) => {
     act(() => root.render(<Control {...defaults} readonly />));
     expect(

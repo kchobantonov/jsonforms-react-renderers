@@ -83,6 +83,7 @@ export const InputControl = (props: ControlProps & WithInput) => {
             onFocus,
             onBlur,
             'aria-describedby': helpId,
+            'aria-required': required,
           }}
           id={id + '-input'}
           isValid={isValid}

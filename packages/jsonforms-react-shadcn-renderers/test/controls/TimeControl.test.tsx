@@ -16,7 +16,11 @@ const props = {
   required: false,
   rootSchema: { type: 'object' },
   schema: { type: 'string', format: 'time' },
-  uischema: { type: 'Control', scope: '#/properties/startTime' },
+  uischema: {
+    type: 'Control',
+    scope: '#/properties/startTime',
+    options: { timeFormat: 'HH:mm' },
+  },
   visible: true,
 } as ControlProps;
 
@@ -40,7 +44,7 @@ describe('ShadcnTimeControl', () => {
     await act(async () => root.render(<ShadcnTimeControl {...props} />));
     await act(async () => {
       container
-        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-startTime')
+        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-startTime-picker')
         ?.click();
     });
 

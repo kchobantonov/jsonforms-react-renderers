@@ -146,6 +146,8 @@ describe('AG Grid cells', () => {
   });
 });
 
+// Four bounded flushes may each consume five seconds; allow setup and cleanup
+// as well, so the runner does not abort an active act() before its own deadline.
 it('highlights the active detail row independently of AG Grid checkbox selection', async () => {
   const { container, unmount } = await renderGrid({
     rowDetail: { presentation: 'panel' },
@@ -173,4 +175,4 @@ it('highlights the active detail row independently of AG Grid checkbox selection
   } finally {
     unmount();
   }
-});
+}, 30_000);

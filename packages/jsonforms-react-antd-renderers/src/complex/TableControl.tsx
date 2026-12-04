@@ -1,3 +1,4 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { ValidationIcon } from './ValidationIcon';
 import {
   CollectionErrorNavigation,
@@ -32,10 +33,13 @@ import {
   JsonFormsCellRendererRegistryEntry,
   JsonFormsRendererRegistryEntry,
   JsonSchema,
+  getI18nKey,
+  Translator,
   Paths,
 } from '@jsonforms/core';
 import {
   JsonFormsStateContext,
+  JsonFormsContext,
   useJsonForms,
   DispatchCell,
 } from '@jsonforms/react';
@@ -45,7 +49,6 @@ import startCase from 'lodash/startCase';
 import union from 'lodash/union';
 import React, { useMemo } from 'react';
 
-import merge from 'lodash/merge';
 import { DeleteDialog, WithDeleteDialogSupport } from './DeleteDialog';
 import DataCell, { DataCellProps } from './DataCell';
 import TableToolbar from './TableToolbar';
@@ -59,8 +62,10 @@ interface TableColumn extends TableColumnProps<TableRow> {
   render: (value: unknown, row: TableRow, index: number) => React.ReactNode;
 }
 
-const generateDataColumns = (props: ArrayLayoutProps): TableColumn[] => {
-  const { path, schema, enabled, cells } = props;
+const generateDataColumns = (
+  props: ArrayLayoutProps & { translate?: Translator },
+): TableColumn[] => {
+  const { path, schema, enabled, cells, translate } = props;
   const cellOptions = (props.uischema as ControlElement)?.options?.cells as
     | Record<string, Record<string, unknown>>
     | undefined;
@@ -82,6 +87,15 @@ const generateDataColumns = (props: ArrayLayoutProps): TableColumn[] => {
         schema,
         title:
           definitions?.find((c) => c.field === prop)?.headerName ??
+          translate?.(
+            getI18nKey(
+              schema.properties?.[prop],
+              undefined,
+              Paths.compose(path, prop),
+              'label',
+            ),
+            schema.properties?.[prop]?.title ?? startCase(prop),
+          ) ??
           schema.properties?.[prop]?.title ??
           startCase(prop),
         enabled,
@@ -274,6 +288,7 @@ const ActionCell = ({
 };
 
 interface GenerateColumns extends ArrayLayoutProps, WithDeleteDialogSupport {
+  translate?: Translator;
   moveUpCreator?: (path: string, position: number) => () => void;
   moveDownCreator?: (path: string, position: number) => () => void;
   showSortButtons: boolean;
@@ -572,6 +587,8 @@ export class TableControl extends React.Component<
     WithDeleteDialogSupport & { translations: ArrayTranslations },
   any
 > {
+  static contextType = JsonFormsContext;
+  declare context: React.ContextType<typeof JsonFormsContext>;
   addItem = (path: string, value: any) => this.props.addItem(path, value);
   render() {
     const {
@@ -593,10 +610,24 @@ export class TableControl extends React.Component<
       data,
     } = this.props;
 
-    const appliedUiSchemaOptions = merge({}, config, uischema.options);
-    const doDisableAdd = disableAdd || appliedUiSchemaOptions.disableAdd;
+    const appliedUiSchemaOptions = mergeRendererOptions(
+      config,
+      uischema.options,
+    );
+    const arraySchema = this.props.arraySchema;
+    const restrict = appliedUiSchemaOptions.restrict !== false;
+    const doDisableAdd =
+      disableAdd ||
+      appliedUiSchemaOptions.disableAdd ||
+      (restrict &&
+        typeof arraySchema?.maxItems === 'number' &&
+        data >= arraySchema.maxItems);
     const doDisableRemove =
-      disableRemove || appliedUiSchemaOptions.disableRemove;
+      disableRemove ||
+      appliedUiSchemaOptions.disableRemove ||
+      (restrict &&
+        typeof arraySchema?.minItems === 'number' &&
+        data <= arraySchema.minItems);
 
     const controlElement = uischema as ControlElement;
     const isObjectSchema = schema.type === 'object';
@@ -607,6 +638,7 @@ export class TableControl extends React.Component<
 
     const columns = generateColumns({
       ...this.props,
+      translate: this.context?.i18n?.translate,
       disableRemove: doDisableRemove,
       showSortButtons: appliedUiSchemaOptions.showSortButtons,
       moveUpCreator: moveUp,

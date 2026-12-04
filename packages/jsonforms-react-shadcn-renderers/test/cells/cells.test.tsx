@@ -60,7 +60,7 @@ describe('cell edits', () => {
   it.each([
     ['number', '0', 0],
     ['number', '1.5', 1.5],
-    ['integer', '1.5', 1],
+    ['integer', '1.5', 'rejected'],
     ['number', '', undefined],
   ])('writes %s %j as %j', (type, value, expected) => {
     const handleChange = vi.fn();
@@ -82,7 +82,9 @@ describe('cell edits', () => {
       )!.set!.call(input, value);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(handleChange).toHaveBeenLastCalledWith('items.0.value', expected);
+    if (expected === 'rejected') expect(handleChange).not.toHaveBeenCalled();
+    else
+      expect(handleChange).toHaveBeenLastCalledWith('items.0.value', expected);
   });
   it('edits a formatted integer through the JSON Forms cell registry', async () => {
     const schema: JsonSchema = { type: 'integer' };

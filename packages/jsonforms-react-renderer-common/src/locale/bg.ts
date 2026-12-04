@@ -13,6 +13,24 @@ import type { I18nKey } from './en';
  * This built-in catalog covers every English renderer message.
  */
 export const bgRendererLocale = {
+  'temporal.invalid': 'Въведете пълна дата или час в показания формат.',
+  'temporal.outOfRange': 'Тази дата или час е извън допустимия диапазон.',
+  'template.missing': 'Този шаблон не е наличен.',
+  'template.cycle':
+    'Този шаблон не може да се покаже, защото препраща към себе си.',
+  'numeric.incompatibleValue': 'Съхранена стойност',
+  'numeric.incomplete': 'Въведете цяло числово изражение.',
+  'numeric.integer': 'Въведете цяло число.',
+  'numeric.finite': 'Въведете крайно число.',
+  'numeric.precision':
+    'Това число не може да се съхрани без загуба на точност.',
+  'numeric.minimum': 'Въведете {limit} или повече.',
+  'numeric.maximum': 'Въведете {limit} или по-малко.',
+  'numeric.exclusiveMinimum': 'Въведете число, по-голямо от {limit}.',
+  'numeric.exclusiveMaximum': 'Въведете число, по-малко от {limit}.',
+  'numeric.step': 'Стъпката трябва да е крайно положително число.',
+  'numeric.integerStep':
+    'Стъпката за цели числа трябва да е положително цяло число.',
   'file.maximumSize': 'размерът трябва да е по-малък от {limitText}',
   'file.minimumSize': 'размерът трябва да е по-голям от {limitText}',
   'file.bytes': 'байта',

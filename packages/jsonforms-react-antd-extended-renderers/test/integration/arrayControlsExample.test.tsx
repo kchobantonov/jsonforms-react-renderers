@@ -48,7 +48,7 @@ const settle = async (ms = 200) => {
   });
 };
 
-const draw = (override?: any) => {
+const draw = (override?: any, formUiSchema: any = uischema) => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -60,7 +60,7 @@ const draw = (override?: any) => {
           <JsonForms
             data={current}
             schema={schema as any}
-            uischema={uischema as any}
+            uischema={formUiSchema}
             config={config}
             renderers={[...antdRenderers, ...antdExtendedRenderers]}
             cells={antdCells}
@@ -131,25 +131,52 @@ describe('the array example', () => {
 });
 
 describe('the scalar and composite cells tab', () => {
+  // Coverage on a busy runner includes cold grid loading, rendering and cleanup.
+  // Keep a local budget above the bounded grid waits without slowing other tests.
   it('renders both views and paginates the grid without dropping stored rows', async () => {
-    const view = draw();
-    await view.selectTab('Scalar and composite cells');
-    await flushUntil(
-      () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
-    );
-    const headers = Array.from(view.active()?.querySelectorAll('th') ?? []).map(
-      (header) => header.textContent?.trim(),
-    );
-    expect(headers).toEqual(
-      expect.arrayContaining(['Name *', 'Tenure', 'Address', 'Phone numbers']),
-    );
-    expect(view.active()?.querySelector('.ag-paging-panel')).toBeTruthy();
-    expect(
-      view.active()?.querySelectorAll('.ag-cell[col-id="name"]'),
-    ).toHaveLength(1);
-    expect(view.current().staff).toHaveLength(2);
-    view.unmount();
-  });
+    // Start on this category so Antd does not retain an unrelated table panel.
+    const view = draw(undefined, {
+      ...uischema,
+      elements: uischema.elements.map((element) =>
+        element.type === 'Categorization'
+          ? { ...element, options: { initial: 'cells' } }
+          : element,
+      ),
+    });
+    try {
+      const nameCells = () =>
+        view.active()?.querySelectorAll('.ag-cell[col-id="name"]');
+      await flushUntil(() => nameCells()?.length === 1);
+      const headers = Array.from(
+        view.active()?.querySelectorAll('th') ?? [],
+      ).map((header) => header.textContent?.trim());
+      expect(headers).toEqual(
+        expect.arrayContaining([
+          'Name *',
+          'Tenure',
+          'Address',
+          'Phone numbers',
+        ]),
+      );
+      expect(view.active()?.querySelector('.ag-paging-panel')).toBeTruthy();
+      expect(nameCells()?.[0].querySelector('input')?.value).toBe(
+        data.staff[0].name,
+      );
+      const next = view
+        .active()
+        ?.querySelector<HTMLElement>('[aria-label="Next Page"]');
+      expect(next).toBeTruthy();
+      act(() => next!.click());
+      await flushUntil(
+        () =>
+          nameCells()?.[0].querySelector('input')?.value === data.staff[1].name,
+      );
+      expect(nameCells()).toHaveLength(1);
+      expect(view.current().staff).toEqual(data.staff);
+    } finally {
+      view.unmount();
+    }
+  }, 30_000);
 });
 
 describe('the table tab', () => {

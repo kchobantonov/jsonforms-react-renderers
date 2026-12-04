@@ -16,3 +16,12 @@ for package boundaries.
 Choose the [Ant Design extended package](../jsonforms-react-antd-extended-renderers/README.md)
 or [shadcn extended package](../jsonforms-react-shadcn-extended-renderers/README.md)
 for UI-library controls, cells, and host setup.
+
+`ExtendedJsonForms` also accepts `onValidityChange`. Its event contains
+`errors`, `additionalErrors`, `pending`, `current` and `valid`. It fires when
+renderer-owned errors or pending editors change, even if committed data stays
+the same. `valid` requires current validation, no errors and no pending edit;
+`current` is false under `NoValidation`. Each form owns its pending scope.
+Consuming renderer actions flush completed edits before reading current data;
+invalid drafts, staged dialogs/pickers and file reads require resolution first.
+Host-managed asynchronous work and submit policy remain the host's responsibility.

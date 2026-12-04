@@ -1,4 +1,7 @@
-import { PendingChange } from '../interaction/pendingChanges';
+import {
+  flushPendingChanges,
+  PendingChange,
+} from '../interaction/pendingChanges';
 import { useMemo, useState } from 'react';
 
 export type PaginationOption =
@@ -86,7 +89,7 @@ export const useCollectionPagination = (
       .map((_, i) => i)
       .slice(start, resolved.enabled ? start + size : undefined),
     change: (nextPage: number, nextSize = size) => {
-      pending.forEach((change) => change.flush());
+      if (!flushPendingChanges(pending)) return;
       setPage(nextSize === size ? nextPage : Math.floor(start / nextSize) + 1);
       setSize(nextSize);
     },

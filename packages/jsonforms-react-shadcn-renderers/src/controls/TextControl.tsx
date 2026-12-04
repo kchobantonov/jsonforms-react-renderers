@@ -1,3 +1,4 @@
+import { useTextInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useTextInput';
 import {
   ControlProps,
   isStringControl,
@@ -5,15 +6,11 @@ import {
   rankWith,
 } from '@jsonforms/core';
 import React from 'react';
-import {
-  ShadcnInputControl,
-  InputShell,
-  makeId,
-  toStringValue,
-} from './InputControl';
+import { ShadcnInputControl, InputShell, makeId } from './InputControl';
 import { Textarea } from '@jsonforms-react-shadcn-ui/textarea';
 
 export const ShadcnTextControl = (props: ControlProps) => {
+  const text = useTextInput(props);
   if (!props.visible) return null;
   if (!props.uischema.options?.multi) {
     return <ShadcnInputControl {...props} type='text' />;
@@ -30,17 +27,23 @@ export const ShadcnTextControl = (props: ControlProps) => {
     >
       <Textarea
         id={id}
-        maxLength={
-          (props.uischema.options?.restrict ?? props.config?.restrict)
-            ? props.schema.maxLength
-            : undefined
+        value={text.value}
+        disabled={
+          !props.enabled ||
+          (props.readonly &&
+            !(
+              props.uischema.options?.separateReadonlyFromDisabled ??
+              props.config?.separateReadonlyFromDisabled
+            ))
         }
-        value={toStringValue(props.data)}
-        disabled={!props.enabled || props.readonly}
+        readOnly={props.readonly}
+        aria-required={props.required}
         aria-invalid={Boolean(props.errors)}
         aria-describedby={props.errors ? `${id}-errors` : undefined}
-        onChange={(event) =>
-          props.handleChange(props.path, event.currentTarget.value || undefined)
+        onChange={(event) => text.change(event.currentTarget.value)}
+        onCompositionStart={text.compositionStart}
+        onCompositionEnd={(event) =>
+          text.compositionEnd(event.currentTarget.value)
         }
       />
     </InputShell>

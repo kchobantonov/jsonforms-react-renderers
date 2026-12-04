@@ -1,7 +1,8 @@
+import { guardedControlChange } from '@chobantonov/jsonforms-react-renderer-common/controls/mutation';
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React from 'react';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { Checkbox } from 'antd';
-import merge from 'lodash/merge';
 
 type Props = {
   label?: string;
@@ -22,11 +23,11 @@ export const AntdCheckbox = React.memo(function AntdCheckbox(
     label,
     uischema,
     path,
-    handleChange,
     config,
     inputProps,
   } = props;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const handleChange = guardedControlChange(props);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   /*
     Only a real `true` is checked, and anything that is not a boolean shows as
     indeterminate rather than as a selection.
@@ -46,7 +47,7 @@ export const AntdCheckbox = React.memo(function AntdCheckbox(
       onChange={(e: any) => handleChange(path, e.target.checked)}
       className={className}
       id={id}
-      disabled={!enabled}
+      disabled={!enabled || props.readonly}
       autoFocus={!!appliedUiSchemaOptions.focus}
       {...inputProps}
     >

@@ -1,20 +1,14 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
+import { useTextInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useTextInput';
 import { useMixedScalar } from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedScalar';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { AutoComplete, AutoCompleteProps, Input } from 'antd';
 import every from 'lodash/every';
 import isArray from 'lodash/isArray';
 import isString from 'lodash/isString';
-import merge from 'lodash/merge';
 import React, { CSSProperties } from 'react';
-import { useDebouncedChange, useFocus } from '../util';
+import { useFocus } from '../util';
 import { AntdClearableInput } from './AntdClearableInput';
-
-const eventToValue = (ev: any) => {
-  if (ev.target) {
-    return ev.target.value === '' ? undefined : ev.target.value;
-  }
-  return ev === '' ? undefined : ev;
-};
 
 type ElementType<T> = T extends (infer U)[] ? U : never;
 type AutoCompleteOption = ElementType<AutoCompleteProps['options']>;
@@ -54,16 +48,10 @@ export const AntdInputText = React.memo(function AntdInputText(
     [originalHandleChange, keepEmptyString],
   );
   const maxLength = schema.maxLength;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
 
-  const [inputText, onChange, onClear] = useDebouncedChange(
-    handleChange,
-    '',
-    data,
-    path,
-    eventToValue,
-  );
-
+  const text = useTextInput({ ...props, handleChange }, 300);
+  const onClear = text.clear;
   let InputComponent: React.ComponentType<any> = Input;
 
   const specificProps: Record<string, any> = {};
@@ -75,6 +63,14 @@ export const AntdInputText = React.memo(function AntdInputText(
       (suggestion) => ({ value: suggestion }),
     );
     InputComponent = AutoComplete;
+    specificProps.children = (
+      <Input
+        onCompositionStart={text.compositionStart}
+        onCompositionEnd={(event) =>
+          text.compositionEnd(event.currentTarget.value)
+        }
+      />
+    );
 
     (specificProps as AutoCompleteProps).options = options;
     (specificProps as AutoCompleteProps).filterOption = true;
@@ -96,28 +92,42 @@ export const AntdInputText = React.memo(function AntdInputText(
     <AntdClearableInput
       clearable={appliedUiSchemaOptions.clearable !== false}
       data={data}
-      enabled={enabled}
+      enabled={enabled && !props.readonly}
       onClear={onClear}
     >
       <InputComponent
-        value={inputText}
-        onChange={onChange}
+        value={text.value}
+        onChange={(event: any) =>
+          text.change(typeof event === 'string' ? event : event.target.value)
+        }
         className={className}
         id={id}
         disabled={!enabled}
         autoFocus={appliedUiSchemaOptions.focus}
         style={inputStyle}
-        maxLength={maxLength}
         onFocus={onFocus}
-        onBlur={onBlur}
         placeholder={appliedUiSchemaOptions.placeholder}
         count={
           maxLength !== undefined
-            ? { max: maxLength, show: focused }
+            ? {
+                max: maxLength,
+                show: focused,
+                strategy: (value: string) => Array.from(value).length,
+              }
             : undefined
         }
         {...specificProps}
         {...inputProps}
+        readOnly={(props as CellProps & { readonly?: boolean }).readonly}
+        onBlur={(event: React.FocusEvent<HTMLInputElement>) => {
+          text.blur();
+          onBlur();
+          inputProps?.onBlur?.(event as never);
+        }}
+        onCompositionStart={text.compositionStart}
+        onCompositionEnd={(event: React.CompositionEvent<HTMLInputElement>) =>
+          text.compositionEnd(event.currentTarget.value)
+        }
       />
     </AntdClearableInput>
   );

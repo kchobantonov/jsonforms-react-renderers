@@ -23,7 +23,14 @@
   THE SOFTWARE.
 */
 import debounce from 'lodash/debounce';
-import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useLayoutEffect,
+} from 'react';
 import { useRegisterPendingChange } from '../interaction/pendingChanges';
 
 const eventToValue = (ev: any) => ev.target.value;
@@ -71,10 +78,19 @@ export const useDebouncedChange = (
   path: string,
   eventToValueFunction: (ev: any) => any = eventToValue,
   timeout = 300,
-): [any, (event: any) => void, () => void] => {
+): [
+  any,
+  (event: any) => void,
+  () => void,
+  () => void,
+  (reset?: boolean) => void,
+] => {
   const [input, setInput] = useState(data ?? defaultValue);
   /** What this control last wrote, so its own echo is not read as a change. */
   const lastWritten = useRef<any>(data);
+  const queued = useRef(false);
+  const latestDraft = useRef<any>(data);
+  const notify = useRef<() => void>();
   /*
     `useMemo`, not `useCallback`: the argument to `useCallback` is evaluated on
     every render, so a fresh debounced function was constructed and discarded
@@ -96,11 +112,16 @@ export const useDebouncedChange = (
   );
   useEffect(() => {
     if (data === lastWritten.current) {
+      queued.current = !Object.is(latestDraft.current, data);
+      notify.current?.();
       // Our own commit coming back. Nothing was replaced.
       return;
     }
     // Replaced from outside: the draft was for a value that is no longer here.
     debouncedUpdate.cancel();
+    queued.current = false;
+    latestDraft.current = data;
+    notify.current?.();
     lastWritten.current = data;
     setInput(data ?? defaultValue);
   }, [data, debouncedUpdate, defaultValue]);
@@ -112,17 +133,28 @@ export const useDebouncedChange = (
   useEffect(() => () => debouncedUpdate.cancel(), [debouncedUpdate]);
   // A detail dialog applies on demand, so it has to be able to flush or drop
   // whatever this control has not written yet.
-  useRegisterPendingChange({
+  const refreshPending = useRegisterPendingChange({
     flush: () => debouncedUpdate.flush(),
-    cancel: () => debouncedUpdate.cancel(),
+    cancel: () => {
+      debouncedUpdate.cancel();
+      queued.current = false;
+      notify.current?.();
+    },
+    isPending: () => queued.current,
+  });
+  useLayoutEffect(() => {
+    notify.current = refreshPending;
   });
   const onChange = useCallback(
     (ev: any) => {
       const newValue = eventToValueFunction(ev);
+      latestDraft.current = newValue;
+      queued.current = timeout > 0;
       setInput(newValue ?? defaultValue);
-      debouncedUpdate(newValue);
+      if (timeout === 0) commit(newValue);
+      else debouncedUpdate(newValue);
     },
-    [debouncedUpdate, eventToValueFunction, defaultValue],
+    [debouncedUpdate, eventToValueFunction, defaultValue, timeout, commit],
   );
   const onClear = useCallback(() => {
     // Clearing supersedes whatever is still queued. Without this, a keystroke
@@ -131,8 +163,24 @@ export const useDebouncedChange = (
     // second later.
     debouncedUpdate.cancel();
     lastWritten.current = undefined;
+    queued.current = false;
+    latestDraft.current = undefined;
+    notify.current?.();
     setInput(defaultValue);
     handleChange(path, undefined);
   }, [debouncedUpdate, defaultValue, handleChange, path]);
-  return [input, onChange, onClear];
+  const pause = useCallback(
+    (reset = false) => {
+      debouncedUpdate.cancel();
+      queued.current = false;
+      if (reset) {
+        latestDraft.current = data;
+        lastWritten.current = data;
+        setInput(data ?? defaultValue);
+      }
+      notify.current?.();
+    },
+    [debouncedUpdate, data, defaultValue],
+  );
+  return [input, onChange, onClear, () => debouncedUpdate.flush(), pause];
 };

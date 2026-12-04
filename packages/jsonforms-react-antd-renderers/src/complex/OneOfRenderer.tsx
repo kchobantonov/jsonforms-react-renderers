@@ -1,3 +1,4 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { useCombinatorSelection } from '@chobantonov/jsonforms-react-renderer-common/composition/useCombinatorSelection';
 import { discriminatorBranch } from '@chobantonov/jsonforms-react-renderer-common/composition/discriminatorBranch';
 import {
@@ -27,7 +28,6 @@ import {
 } from '@jsonforms/core';
 import { Select, Form } from 'antd';
 import { CombinatorProperties } from '@chobantonov/jsonforms-react-renderer-common/composition/CombinatorProperties';
-import merge from 'lodash/merge';
 import { useFocus } from '../util';
 import { branchChangeData, discardedByBranchChange } from '../util/combinators';
 
@@ -183,7 +183,7 @@ export const OneOfRenderer = ({
 
   const [focused, onFocus, onBlur] = useFocus();
 
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const isValid = errors.length === 0 && !selectionError;
   const showDescription = !isDescriptionHidden(
     visible,

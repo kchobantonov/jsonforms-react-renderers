@@ -1,3 +1,7 @@
+import {
+  flushPendingChanges,
+  useRegisterPendingChange,
+} from '../interaction/pendingChanges';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   coreReducer,
@@ -147,9 +151,14 @@ export const useCompositeDraft = ({
     discardDraft();
     onClose();
   }, [discardDraft, onClose]);
+  useRegisterPendingChange({
+    flush: () => undefined,
+    cancel,
+    isBlocked: () => open,
+  });
   const apply = useCallback(() => {
     if (invalidEditorDraft) return;
-    pending.forEach((change) => change.flush());
+    if (!flushPendingChanges(pending)) return;
     const next = cloneDeep(valueAtPath(draftRef.current?.data, path));
     const changed = !isEqual(originalValue, next);
     discardDraft();

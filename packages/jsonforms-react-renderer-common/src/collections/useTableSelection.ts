@@ -10,8 +10,9 @@ export const useTableSelection = (props: any) => {
     | unknown[]
     | undefined;
   const schema =
-    ctx.core &&
-    Resolve.schema(ctx.core.schema, props.uischema.scope, ctx.core.schema);
+    props.arraySchema ??
+    (ctx.core &&
+      Resolve.schema(ctx.core.schema, props.uischema.scope, ctx.core.schema));
   const options = { ...props.config, ...props.uischema.options };
   const [selected, setSelected] = useState<number[]>([]);
   const [pending, setPending] = useState<{
@@ -34,7 +35,7 @@ export const useTableSelection = (props: any) => {
     Array.isArray(rows) &&
     indices.every((index) => index >= 0 && index < rows.length) &&
     !(
-      options.restrict &&
+      options.restrict !== false &&
       schema?.minItems !== undefined &&
       rows.length - indices.length < schema.minItems
     );

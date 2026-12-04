@@ -1,3 +1,4 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { findDetailUISchema as findUISchema } from '@chobantonov/jsonforms-react-renderer-common/core/detailUiSchema';
 import {
   and,
@@ -30,7 +31,6 @@ import { useConfirmation } from '../util/useConfirmation';
 import { ArrayLayoutRenderer } from '../layouts/ArrayLayoutRenderer';
 import { ArrayLayoutToolbar } from '../layouts/ArrayToolbar';
 import ListWithDetailMasterItem from './ListWithDetailMasterItem';
-import merge from 'lodash/merge';
 
 export const ListWithDetailRenderer = (
   props: ArrayLayoutProps & { translations: ArrayTranslations },
@@ -116,7 +116,7 @@ export const ListWithDetailRenderer = (
       ),
     [uischemas, schema, path, uischema, rootSchema],
   );
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   /*
     `errors` on an array control is the control's own errors followed by a
     combined child summary; hiding the summary shows only the former.

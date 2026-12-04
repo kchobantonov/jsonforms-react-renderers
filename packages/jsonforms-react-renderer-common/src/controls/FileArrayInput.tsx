@@ -1,4 +1,9 @@
-import React, { useLayoutEffect, useEffect, useRef, useState } from 'react';
+import {
+  fileSizeMessage,
+  useFileOperation,
+  useFileCancel,
+} from './fileOperations';
+import React, { useRef, useState } from 'react';
 import {
   CellProps,
   JsonSchema,
@@ -42,13 +47,33 @@ export const fileArrayTester: RankedTester = rankWith(
   ),
 );
 
-export const encodeFile = (file: File, schema: JsonSchema): Promise<string> =>
+export const encodeFile = (
+  file: File,
+  schema: JsonSchema,
+  signal?: AbortSignal,
+): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () =>
+    const abort = () => {
+      reader.abort?.();
+      reject(new Error('File read aborted'));
+    };
+    if (signal?.aborted) {
+      abort();
+      return;
+    }
+    signal?.addEventListener('abort', abort, { once: true });
+    const cleanup = () => signal?.removeEventListener('abort', abort);
+    reader.onerror = () => {
+      cleanup();
       reject(reader.error ?? new Error('File read failed'));
-    reader.onabort = () => reject(new Error('File read aborted'));
+    };
+    reader.onabort = () => {
+      cleanup();
+      reject(new Error('File read aborted'));
+    };
     reader.onload = () => {
+      cleanup();
       const url = String(reader.result ?? '');
       if (schema.format === 'uri') resolve(url);
       else if (schema.format === 'binary') {
@@ -92,10 +117,17 @@ export const FileArrayInput = (
   },
 ) => {
   const t = useI18n();
+  const operation = useFileOperation(props);
+  const cancelRef = useFileCancel(() => {
+    if (props.enabled && !props.readonly) {
+      operation.invalidate();
+      props.handleChange(props.path, []);
+    }
+  });
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const busy = operation.busy;
   const [error, setError] = useState('');
   const [severity, setSeverity] = useState<'warning' | 'error'>('warning');
 
@@ -105,17 +137,6 @@ export const FileArrayInput = (
     setError('');
   }
   const [names, setNames] = useState<Map<string, string>>(new Map());
-  const latest = useRef(props);
-  useLayoutEffect(() => {
-    latest.current = props;
-  }, [props]);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const item = fileItemSchema(props.schema, props.rootSchema);
   if (!item || props.visible === false) return null;
   const values: unknown[] = Array.isArray(props.data) ? props.data : [];
@@ -129,7 +150,12 @@ export const FileArrayInput = (
   const select = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = '';
-    if (!files.length || disabled) return;
+    if (disabled) return;
+    if (!files.length) {
+      operation.invalidate();
+      props.handleChange(props.path, []);
+      return;
+    }
     setError('');
     setSeverity('warning');
     if (
@@ -141,60 +167,27 @@ export const FileArrayInput = (
       setError(t('file.maxItems', { limit: props.schema.maxItems }));
       return;
     }
-    for (const file of files) {
-      for (const [key, fails] of [
-        ['formatMinimum', (size: number, limit: number) => size < limit],
-        [
-          'formatExclusiveMinimum',
-          (size: number, limit: number) => size <= limit,
-        ],
-        ['formatMaximum', (size: number, limit: number) => size > limit],
-        [
-          'formatExclusiveMaximum',
-          (size: number, limit: number) => size >= limit,
-        ],
-      ] as const) {
-        const raw = (item as any)[key] ?? options[key];
-        const limit = Number(raw);
-        if (
-          raw !== undefined &&
-          Number.isFinite(limit) &&
-          limit >= 0 &&
-          fails(file.size, limit)
-        ) {
-          const sizeError = t('file.sizeBound', {
-            name: file.name,
-            bound: t(
-              (
-                {
-                  formatMinimum: 'file.atLeast',
-                  formatExclusiveMinimum: 'file.moreThan',
-                  formatMaximum: 'file.atMost',
-                  formatExclusiveMaximum: 'file.lessThan',
-                } as const
-              )[key],
-            ),
-            limit,
-          });
-          setError(sizeError);
-          if (restrict) return;
-        }
-      }
+    const issues = files.flatMap((file, index) =>
+      operation.issue(
+        file,
+        item,
+        options,
+        (issue) => fileSizeMessage(file, issue, t),
+        values.length + index,
+      ),
+    );
+    if (issues.length && restrict) {
+      setError(
+        t('file.rejected', { name: files[0].name, reason: issues[0].message }),
+      );
+      return;
     }
-    const initialData = props.data;
-    setBusy(true);
+    const valid = operation.begin();
     try {
       const encoded = await Promise.all(
-        files.map((file) => encodeFile(file, item)),
+        files.map((file) => encodeFile(file, item, valid.signal)),
       );
-      if (
-        !mounted.current ||
-        latest.current.data !== initialData ||
-        latest.current.path !== props.path ||
-        !latest.current.enabled ||
-        latest.current.readonly
-      )
-        return;
+      if (!valid()) return;
       const next = [...values];
       encoded.forEach((value) => {
         if (!props.schema.uniqueItems || !next.includes(value))
@@ -213,18 +206,37 @@ export const FileArrayInput = (
         encoded.forEach((value, index) => result.set(value, files[index].name));
         return result;
       });
+      const addedIssues = issues
+        .filter((issue) => {
+          const original =
+            Number(issue.instancePath.split('/').slice(-1)[0]) - values.length;
+          return next.indexOf(encoded[original]) >= values.length;
+        })
+        .map((issue) => {
+          const original =
+            Number(issue.instancePath.split('/').slice(-1)[0]) - values.length;
+          return {
+            ...issue,
+            instancePath: issue.instancePath.replace(
+              /\/\d+$/,
+              '/' + next.indexOf(encoded[original]),
+            ),
+          };
+        });
+      operation.publish(next, [...operation.errors, ...addedIssues]);
       props.handleChange(props.path, next);
     } catch {
-      if (mounted.current) {
+      if (valid()) {
         setSeverity('error');
         setError(t('file.readFailed'));
       }
     } finally {
-      if (mounted.current) setBusy(false);
+      valid.finish();
     }
   };
   return (
     <div
+      ref={cancelRef}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -351,10 +363,30 @@ export const FileArrayInput = (
                     aria-label={t('composite.remove', { label: name })}
                     onClick={() => {
                       setError('');
-                      props.handleChange(
-                        props.path,
-                        values.filter((_, i) => i !== index),
+                      const next = values.filter((_, i) => i !== index);
+                      operation.publish(
+                        next,
+                        operation.errors.flatMap((error) => {
+                          const position = Number(
+                            error.instancePath.split('/').slice(-1)[0],
+                          );
+                          return position === index
+                            ? []
+                            : [
+                                {
+                                  ...error,
+                                  instancePath: error.instancePath.replace(
+                                    /\/\d+$/,
+                                    '/' +
+                                      (position > index
+                                        ? position - 1
+                                        : position),
+                                  ),
+                                },
+                              ];
+                        }),
                       );
+                      props.handleChange(props.path, next);
                     }}
                   >
                     ×
@@ -388,6 +420,7 @@ export const FileArrayInput = (
               }
               onClick={() => {
                 setError('');
+                operation.invalidate();
                 props.handleChange(props.path, []);
               }}
             >

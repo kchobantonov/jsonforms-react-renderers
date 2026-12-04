@@ -111,6 +111,11 @@ export function ObjectDetail({
     elements.length > 0;
   return (
     <>
+      {errors && (
+        <div role='alert' data-object-errors>
+          {errors}
+        </div>
+      )}
       {diagnostics.map((message) => (
         <div key={message} role='alert'>
           {message}
@@ -266,7 +271,7 @@ export function createObjectRenderer(
       schema,
       conditional.known,
     );
-    const errors = usePathErrorIndicator(path, undefined, false);
+    const errors = usePathErrorIndicator(path, undefined, false, true);
     if (!props.visible) return null;
     const content = presentation(props, state, dispatchUiSchema, stack, errors);
     return content.isGroup ? (

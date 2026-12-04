@@ -125,11 +125,11 @@ export const ShadcnDurationControl = (props: ControlProps) => {
                     min={0}
                     max={durationFieldMax}
                     step={1}
-                    value={state.draft[field]}
+                    value={state.partValue(field)}
                     aria-label={unitLabel(field)}
                     disabled={state.disabled}
                     onChange={(event) =>
-                      state.changePart(field, Number(event.currentTarget.value))
+                      state.changePartText(field, event.currentTarget.value)
                     }
                   />
                   <span>{unitLabel(field)}</span>

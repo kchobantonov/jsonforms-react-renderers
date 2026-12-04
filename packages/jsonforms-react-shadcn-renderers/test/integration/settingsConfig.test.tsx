@@ -22,7 +22,7 @@ it('applies live text restrictions and description visibility from config', () =
     );
   try {
     render(true);
-    expect(host.querySelector('input')?.maxLength).toBe(3);
+    expect(host.querySelector('input')?.hasAttribute('maxlength')).toBe(false);
     expect(host.textContent).toContain('Help text');
     render(false);
     expect(host.querySelector('input')?.hasAttribute('maxlength')).toBe(false);

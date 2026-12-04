@@ -48,6 +48,12 @@ const ajv = createAjv();
 const accepts = (format: string, value: unknown) =>
   ajv.compile({ type: 'string', format })(value);
 
+const presentation = {
+  dateFormat: 'YYYY-MM-DD',
+  timeFormat: 'HH:mm',
+  dateTimeFormat: 'YYYY-MM-DD HH:mm',
+};
+
 const draw = (format: string, initial?: string) => {
   const container = document.createElement('div');
   document.body.appendChild(container);
@@ -58,6 +64,7 @@ const draw = (format: string, initial?: string) => {
     root.render(
       <ConfigProvider theme={{ token: { motion: false } }}>
         <JsonForms
+          config={presentation}
           data={current}
           schema={
             {
@@ -114,6 +121,7 @@ const commit = async (view: ReturnType<typeof draw>, typed: string) => {
       }),
     );
   });
+  act(() => input.blur());
   await settle();
 };
 
@@ -213,6 +221,7 @@ describe('an explicit save format still wins', () => {
       root.render(
         <ConfigProvider theme={{ token: { motion: false } }}>
           <JsonForms
+            config={presentation}
             data={current}
             schema={
               {
@@ -280,7 +289,7 @@ describe('the picker refuses what the bounds exclude', () => {
             }
             renderers={antdRenderers}
             cells={antdCells}
-            config={config}
+            config={{ ...presentation, ...config }}
             onChange={() => undefined}
           />
         </ConfigProvider>,
@@ -419,6 +428,7 @@ describe('a save format the schema format rejects', () => {
       root.render(
         <ConfigProvider theme={{ token: { motion: false } }}>
           <JsonForms
+            config={presentation}
             data={{ value: '09:30:00Z' }}
             schema={
               {
@@ -482,6 +492,7 @@ describe('seconds', () => {
       root.render(
         <ConfigProvider theme={{ token: { motion: false } }}>
           <JsonForms
+            config={presentation}
             data={current}
             schema={
               {

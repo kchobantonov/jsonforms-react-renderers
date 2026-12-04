@@ -1,5 +1,5 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React from 'react';
-import merge from 'lodash/merge';
 import { Button, Steps } from 'antd';
 import {
   and,
@@ -60,7 +60,7 @@ const CategorizationStepperLayoutRenderer = (
     t,
   } = props;
   const categorization = uischema as Categorization;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const buttonWrapperStyle = {
     textAlign: 'right' as const,
     width: '100%',

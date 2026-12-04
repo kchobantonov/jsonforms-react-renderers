@@ -1,3 +1,4 @@
+import { RequiredState } from '@chobantonov/jsonforms-react-renderer-common/controls/RequiredState';
 import React from 'react';
 import { InputAdornments } from '@chobantonov/jsonforms-react-renderer-common/controls/inputAdornments';
 import { Form } from 'antd';
@@ -123,7 +124,9 @@ export const ControlFormItem = ({
         htmlFor={htmlFor}
         id={id}
       >
-        {content}
+        <RequiredState required={required} path={path}>
+          {content}
+        </RequiredState>
       </Form.Item>
     );
   }
@@ -139,7 +142,9 @@ export const ControlFormItem = ({
       htmlFor={htmlFor}
       id={id}
     >
-      {content}
+      <RequiredState required={required} path={path}>
+        {content}
+      </RequiredState>
     </Form.Item>
   );
 };
