@@ -21,8 +21,8 @@ record supported boundaries and implementation limitations.
 - [ ] Decide whether a separate showClearButton adds anything to clearable before
       publishing another option.
 
-These entries are not missing mandatory runtime behavior in spec 0.4.0. See the
-[spec backlog](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/todo.md)
+These entries are not missing mandatory runtime behavior in spec 1.0.0. See the
+[spec backlog](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/todo.md)
 for promotion criteria. Dedicated contains matching-item highlighting, not
 explanations and boolean-false visual treatments remain the visual roadmap;
 validation feedback and preservation of invalid data remain runtime requirements.

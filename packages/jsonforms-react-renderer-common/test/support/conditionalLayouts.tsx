@@ -459,9 +459,18 @@ export function conditionalLayoutTests(
     const ui: any = {
       type: 'Group',
       options: { conditionalFields: true },
-      header: [fields[3], fields[1]],
-      footer: [fields[3], fields[2]],
-      elements: [],
+      elements: [
+        {
+          type: 'VerticalLayout',
+          slot: 'header',
+          elements: [fields[3], fields[1]],
+        },
+        {
+          type: 'HorizontalLayout',
+          slot: 'footer',
+          elements: [fields[3], fields[2]],
+        },
+      ],
     };
     const { host, render, dispose } = mountConditionalView(renderers, ui);
     try {
@@ -770,8 +779,7 @@ export function conditionalLayoutTests(
         type: 'Group',
         label: 'Customer',
         options: { conditionalFields: true, collapsible },
-        [region]: region === 'cover' ? fields[3] : [fields[3]],
-        elements: [fields[1]],
+        elements: [{ ...fields[3], slot: region }, fields[1]],
       };
       const view = mountConditionalView(renderers, ui);
       try {

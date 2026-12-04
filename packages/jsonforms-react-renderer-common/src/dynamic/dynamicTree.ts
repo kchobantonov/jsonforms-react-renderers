@@ -1,4 +1,5 @@
 import {
+  inheritLayoutAuthor,
   retainLayoutPositions,
   isOmittedTemplateChild,
 } from '../layout/layoutIdentity';
@@ -112,6 +113,7 @@ export function createDynamicTreeResolver() {
       }
       active.delete(authored);
       if (effective !== authored) {
+        inheritLayoutAuthor(authored, effective);
         presentations.set(effective, { ...resolution, element: effective });
         authors.set(effective, dynamicTreeAuthor(authored));
       }

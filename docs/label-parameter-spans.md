@@ -1,7 +1,7 @@
 # Named Label substitution spans
 
-Both React extended renderer sets implement the spec 0.4.0
-[Label parameter markers](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/spec.md#94a-styling-named-substitutions).
+Both React extended renderer sets implement the spec 1.0.0
+[Label parameter markers](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/spec.md#94a-styling-named-substitutions).
 Enable them on an interpolated Label:
 
 ```json

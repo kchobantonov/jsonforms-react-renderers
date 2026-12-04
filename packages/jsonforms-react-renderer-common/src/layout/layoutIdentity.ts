@@ -13,6 +13,16 @@ export function retainLayoutAuthor<T extends UISchemaElement>(
   return target;
 }
 
+/** Dynamic copies inherit filtering provenance only when the source was filtered. */
+export function inheritLayoutAuthor<T extends UISchemaElement>(
+  source: UISchemaElement,
+  target: T,
+): T {
+  const author = layoutAuthors.get(source);
+  if (author) layoutAuthors.set(target, author);
+  return target;
+}
+
 // Occurrence positions belong to the authored list, never to a Control's scope.
 // A form may deliberately display the same binding (or object) more than once.
 const positions = new WeakMap<readonly UISchemaElement[], readonly number[]>();

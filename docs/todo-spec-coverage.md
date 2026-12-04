@@ -151,3 +151,29 @@ version statements in this audit describe their original review dates.
 - The parallel Svelte review also found missing own-package coverage patterns,
   cached production source maps and a source-only sketch package without an own
   coverage suite. Its tooling now addresses those cases separately.
+
+## Group migration to spec 1.0.0 — 2026-12-04
+
+The workspace now consumes published spec 1.0.0. Group regions are selected from
+direct `elements` children by `slot`; former Group-level region fields are ignored.
+See [Group slots and migration](group-slots.md) for examples and migration steps.
+
+Executable checks cover first authored slot ownership, duplicate/unknown-slot
+body fallback, data and validation indicators across all regions, region visibility,
+localized nested header names and retained body editors. Extended-family tests
+also verify independent registered Template names and exclude their expansions
+from Group accessible names. Conditional projection and dynamic traversal use
+the ordinary `elements` tree; generic filtering provenance preserves placement
+without overriding replacement children supplied by a dynamic overlay.
+
+The common-package coverage gate, native and extended Group/conditional suites,
+library builds and packed/standalone consumer checks passed. Repository lint,
+formatting and Fallow dead-code/duplication checks passed; inherited warnings
+remain. The Group examples are loaded from the installed spec package.
+
+The all-region indicator follow-up supersedes published 1.0.0's body-only rule.
+Fields in the cover, header and footer now participate alongside body fields;
+presentation-only Labels and images do not. Tests cover empty, invalid, valid
+and cleared values in all six placement cases, including an unknown `body` slot.
+The spec source contains the clarified rule, acceptance vector and footer-field
+example; the consumed release remains 1.0.0 pending publication.

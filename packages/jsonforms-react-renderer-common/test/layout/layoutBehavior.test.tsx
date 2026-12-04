@@ -13,7 +13,7 @@ import {
 import {
   useGroupState,
   useGroupExpansion,
-  useGroupHeaderTitle,
+  useGroupRegions,
 } from '../../src/layout/groupState';
 import {
   useEffectiveElements,
@@ -199,7 +199,14 @@ describe('layout hook behavior', () => {
         { type: 'Group' },
         { jsonformsExtended: { collapsible: true, collapsed: true } },
       ),
-      title: useGroupHeaderTitle('', header),
+      title: useGroupRegions(
+        {
+          type: 'Group',
+          elements:
+            header?.map((child) => ({ ...child, slot: 'header' })) ?? [],
+        } as any,
+        '',
+      ).title,
     }));
     mounted.push(view);
     expect(view.current.expansion.collapsed).toBe(true);

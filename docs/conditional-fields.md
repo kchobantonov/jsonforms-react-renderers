@@ -38,7 +38,7 @@ A layout does not establish a new binding or infer nested object boundaries from
 its visual groups. Keep an object Control when entering another object.
 
 The portable contract, authoring schemas, example and acceptance vectors are in
-`@chobantonov/jsonforms-extended-spec@0.4.0`, pinned in the package manifests and
+`@chobantonov/jsonforms-extended-spec@1.0.0`, pinned in the package manifests and
 lockfile. The React demos load its canonical Direct layout tab at
 `#spec-conditional-fields` directly from the installed package. Renderer support
 on other platforms must be established by their own acceptance tests.
@@ -77,4 +77,4 @@ Native family tests cover root and object-Control detail entry, both branch
 directions, required stars, retained input identity/focus, explicit numeric names,
 registered composition, unknown names and local opt-out. Template-specific
 normative clarifications and the portable conditional-template-slots example are
-in the consumed published spec 0.4.0.
+in the consumed published spec 1.0.0.

@@ -1,11 +1,8 @@
-import {
-  authoredLayout,
-  layoutChildKey,
-} from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ValidationIcon } from '../complex/ValidationIcon';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
-import { useGroupHeaderTitle } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
+import { useGroupRegions } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import React from 'react';
 import { Card, Collapse, theme as antTheme } from 'antd';
 import {
@@ -55,14 +52,9 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
   const objectDetail = React.useContext(ObjectDetailContext);
   const additional =
     objectDetail?.uischema === props.uischema ? objectDetail.additional : null;
-  const layout = props.uischema as GroupLayout;
-  const regions = layout as GroupLayout & {
-    cover?: UISchemaElement;
-    header?: UISchemaElement[];
-    footer?: UISchemaElement[];
-  };
-  const authored = authoredLayout(layout) as typeof regions;
-  const headerTitle = useGroupHeaderTitle(props.path, regions.header);
+  const regions = useGroupRegions(props.uischema, props.path);
+  const layout = { ...props.uischema, elements: regions.body } as GroupLayout;
+  const headerTitle = regions.title;
   if (!props.visible) return null;
   const renderRegion = (element: UISchemaElement, key: string) => (
     <JsonFormsDispatch
@@ -142,7 +134,7 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
   );
   const style = { marginBottom: '10px', width: '100%' };
 
-  if (!authored.cover && !authored.header?.length && !authored.footer?.length) {
+  if (!regions.hasRegions) {
     if (group.collapsible) {
       return (
         <section

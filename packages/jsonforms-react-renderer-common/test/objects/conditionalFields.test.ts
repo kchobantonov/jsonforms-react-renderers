@@ -127,22 +127,32 @@ it('filters conditional bindings in group regions without entering child details
   const ui: any = {
     type: 'Group',
     label: 'Billing',
-    cover: inactive,
-    header: [inactive, active],
-    footer: [inactive],
-    elements: [{ type: 'Group', label: 'Empty', elements: [inactive] }, child],
+    elements: [
+      { type: 'Group', label: 'Empty', elements: [inactive] },
+      child,
+      { ...inactive, slot: 'cover' },
+      {
+        type: 'VerticalLayout',
+        slot: 'header',
+        elements: [inactive, active],
+      },
+      {
+        type: 'HorizontalLayout',
+        slot: 'footer',
+        elements: [inactive],
+      },
+    ],
   };
   const filtered = conditionalLayout(ui, result.schema, result.known) as any;
-  expect(filtered.cover).toBeUndefined();
-  expect(filtered.header).toEqual([active]);
-  expect(filtered.footer).toEqual([]);
+  expect(filtered.elements[2].elements).toEqual([active]);
+  expect(filtered.elements[3].elements).toEqual([]);
   expect(filtered.elements[0]).toEqual({
     type: 'Group',
     label: 'Empty',
     elements: [],
   });
   expect(filtered.elements[1].options.detail).toBe(child.options.detail);
-  expect(ui.cover).toBe(inactive);
+  expect(ui.elements[2]).toMatchObject({ ...inactive, slot: 'cover' });
 });
 
 it.each(['string', 'number', 'array'])(

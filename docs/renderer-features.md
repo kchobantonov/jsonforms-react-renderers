@@ -1,15 +1,15 @@
 # React renderer features
 
-The installed `@chobantonov/jsonforms-extended-spec@0.4.0` package defines
+The installed `@chobantonov/jsonforms-extended-spec@1.0.0` package defines
 shared behavior and UI Schema options. Its
-[renderer and demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/renderer-and-demo.md)
+[renderer and demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/renderer-and-demo.md)
 defines host and demo requirements. This page records React-specific use and
 limits for the Ant Design and shadcn sets. See the [documentation guide](README.md)
 for verification and open work.
 
 ## Conditional object fields
 
-Both sets implement the spec 0.4.0 contract for direct layout entry points. See [conditional fields in layouts](conditional-fields.md) for ownership,
+Both sets implement the spec 1.0.0 contract for direct layout entry points. See [conditional fields in layouts](conditional-fields.md) for ownership,
 required stars, examples, release status and verification limits.
 
 ## Layout and presentation
@@ -32,7 +32,7 @@ resizing. The spec's **Split layout** example demonstrates both.
 Groups support `options.collapsible`, `options.collapsed`, and
 `options.showDataIndicator`. All are opt-in. Collapsed content remains mounted.
 The indicator includes bound descendants and counts `false` and `0` as data.
-Try **Collapsible Groups** in the demos.
+See [Group slots and migration](group-slots.md). Try **Collapsible Groups** in the demos.
 
 ## Extended controls
 
@@ -76,6 +76,6 @@ carry their own generated components.
 
 ## Named Label parameter markers
 
-Both extended sets support the spec 0.4.0 `options.textParamSpans` and host default
+Both extended sets support the spec 1.0.0 `options.textParamSpans` and host default
 `jsonformsExtended.markup.textParamSpans`. See [Label parameter spans](label-parameter-spans.md)
 for precedence, Markdown safety, styling boundaries and executed coverage.

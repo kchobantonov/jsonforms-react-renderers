@@ -105,6 +105,56 @@ function mount(
 export function conditionalTemplateTests(
   renderers: JsonFormsRendererRegistryEntry[],
 ) {
+  it('keeps Template lookup names independent of Group slots without searching expansions for a heading', async () => {
+    const ui = {
+      type: 'Group',
+      label: 'Partner',
+      options: { conditionalFields: true },
+      elements: [
+        { type: 'Template', name: 'partner-summary', slot: 'header' },
+        { type: 'Template', name: 'header' },
+        { type: 'Control', scope: '#/properties/notes' },
+      ],
+    };
+    const registry = [
+      {
+        tester: () => -1,
+        uischema: {
+          type: 'VerticalLayout',
+          name: 'partner-summary',
+          elements: [{ type: 'Label', text: 'Expanded header' }],
+        },
+      },
+      {
+        tester: () => -1,
+        uischema: {
+          type: 'VerticalLayout',
+          name: 'header',
+          elements: [{ type: 'Label', text: 'Named body' }],
+        },
+      },
+    ];
+    const view = mount(renderers, ui, registry);
+    try {
+      await view.render('personal', false);
+      await vi.waitFor(() =>
+        expect(view.host.textContent).toContain('Expanded header'),
+      );
+      expect(
+        view.host.querySelector('[role="group"]')?.getAttribute('aria-label'),
+      ).toBe('Partner');
+      expect(
+        view.host.querySelector('[data-group-header]')?.textContent,
+      ).toContain('Expanded header');
+      expect(
+        view.host.querySelector('[data-group-header]')?.textContent,
+      ).not.toContain('Named body');
+      expect(view.host.textContent).toContain('Named body');
+      expect(view.host.querySelectorAll('input')).toHaveLength(1);
+    } finally {
+      view.close();
+    }
+  });
   const cases = ['jsx', 'tsx', 'ractive', 'component'].flatMap((lang) =>
     (lang === 'component' ? [true] : [false, true]).flatMap((named) =>
       [false, true].map((detail) => ({ lang, named, detail })),
