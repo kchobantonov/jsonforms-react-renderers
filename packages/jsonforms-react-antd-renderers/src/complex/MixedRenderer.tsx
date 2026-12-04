@@ -26,7 +26,7 @@ import { AntdMixedTree } from './mixed/AntdMixedTree';
 import { AntdMixedTypeSelector } from './mixed/AntdMixedTypeSelector';
 import { AntdNestedMixedNavigation } from './mixed/AntdNestedMixedNavigation';
 import { AntdJsonTypeIcon } from './mixed/AntdJsonTypeIcon';
-import { MixedTreeNode } from './mixed/mixedTree';
+import { MixedTreeNode } from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedTree';
 
 export const MixedRendererComponent = (props: ControlProps) => {
   const { description, label, path, rootSchema, uischema } = props;

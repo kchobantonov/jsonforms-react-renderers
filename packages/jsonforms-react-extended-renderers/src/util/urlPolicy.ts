@@ -1,4 +1,4 @@
-import { JSONFORMS_EXTENDED_CONFIG_KEY } from './configNamespaces';
+import { JSONFORMS_EXTENDED_CONFIG_KEY } from '@chobantonov/jsonforms-react-renderer-common/core/configNamespaces';
 
 /**
  * Which URLs a URL-bearing element may navigate to or load.

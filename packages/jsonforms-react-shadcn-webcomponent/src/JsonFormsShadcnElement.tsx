@@ -11,9 +11,9 @@ import {
 import {
   ActionEvent,
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   createFormsAjv,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { createRoot, Root } from 'react-dom/client';
 import {
   shadcnWebcomponentCells,

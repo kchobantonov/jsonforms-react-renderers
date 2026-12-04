@@ -16,7 +16,7 @@ import {
   useJsonForms,
 } from '@jsonforms/react';
 import React, { useCallback, useState } from 'react';
-import { shouldConfirm } from '../util/confirmation';
+import { shouldConfirm } from '@chobantonov/jsonforms-react-renderer-common/interaction/confirmation';
 import { DeleteDialog } from './DeleteDialog';
 import { TableControl } from './TableControl';
 

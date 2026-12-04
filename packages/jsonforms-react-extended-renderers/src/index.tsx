@@ -163,14 +163,14 @@ export { default as extendedTransformKeyword } from './core/transform';
   the bundle of every form that touches this package. It is imported by path.
 */
 export * from './core/uiSchema';
-export * from './util/configNamespaces';
+
 export * from './util/urlPolicy';
 export * from './util/templateUrls';
-export * from './util/additionalErrors';
+
 export * from './components/ExtendedJsonForms';
 export * from './util/editorDiagnostics';
 export * from './util/extendedControls';
-export * from './util/maskControls';
+
 export * from './util/cron';
 export * from './util/useCronPicker';
 export * from './util/useDurationControl';

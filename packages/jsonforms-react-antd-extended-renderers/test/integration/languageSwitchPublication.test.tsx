@@ -27,9 +27,9 @@ import {
 } from '@chobantonov/jsonforms-react-antd-renderers';
 import {
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   monacoControlTester,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { AntdMonacoControlRenderer } from '../../src/renderers/AntdMonacoControlRenderer';
 import { antdExtendedRenderers } from '../../src';
 

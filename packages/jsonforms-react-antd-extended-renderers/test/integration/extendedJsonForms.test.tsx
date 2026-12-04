@@ -29,10 +29,12 @@ import {
 import {
   ExtendedJsonForms,
   HandleActionContext,
-  NO_STORE_DIAGNOSTIC,
-  createAdditionalErrorStore,
   monacoControlTester,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import {
+  NO_STORE_DIAGNOSTIC,
+  createAdditionalErrorStore,
+} from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { AntdMonacoControlRenderer } from '../../src/renderers/AntdMonacoControlRenderer';
 import { antdExtendedRenderers } from '../../src';
 

@@ -3,7 +3,7 @@ import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-comm
 import React from 'react';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { Slider } from 'antd';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 /**
  * A slider position for a value, or the fallback when there is nothing usable.

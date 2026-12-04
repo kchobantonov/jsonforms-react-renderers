@@ -14,7 +14,7 @@ import {
 } from '@jsonforms/react';
 import { AdditionalProperties } from '../../src/complex/AdditionalProperties';
 import { InputControl } from '../../src/controls/InputControl';
-import { DynamicPropertyProvider } from '../../src/util/dynamicProperties';
+import { DynamicPropertyProvider } from '@chobantonov/jsonforms-react-renderer-common/objects/dynamicProperties';
 import { antdRenderers } from '../../src';
 
 const additionalPropertiesRenderer = withJsonFormsControlProps(

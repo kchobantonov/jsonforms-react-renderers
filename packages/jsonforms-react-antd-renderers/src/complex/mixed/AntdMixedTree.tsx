@@ -4,7 +4,7 @@ import EyeInvisibleOutlined from '@ant-design/icons/EyeInvisibleOutlined';
 import EyeOutlined from '@ant-design/icons/EyeOutlined';
 import { Button, Flex, Input, Tooltip, Tree, Typography } from 'antd';
 import type { DataNode } from 'antd/es/tree';
-import { useI18n } from '../../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import React, { useMemo, useState } from 'react';
 import { AntdAdditionalPropertyRenameDialog } from '../additionalProperties/AntdAdditionalPropertyRenameDialog';
 import { AntdJsonTypeIcon } from './AntdJsonTypeIcon';
@@ -13,7 +13,7 @@ import {
   MixedTreeNode,
   MixedTreePath,
   mixedTreeLabel,
-} from './mixedTree';
+} from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedTree';
 
 export interface AntdMixedTreeProps {
   domainTree?: boolean;

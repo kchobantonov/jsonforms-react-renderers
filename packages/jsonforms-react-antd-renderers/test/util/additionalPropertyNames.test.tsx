@@ -9,7 +9,7 @@ import {
   createAdditionalPropertyNameSchema,
   needsIsolatedEditor,
   validateAdditionalPropertyName,
-} from '../../src/util/additionalPropertyName';
+} from '@chobantonov/jsonforms-react-renderer-common/objects/additionalPropertyName';
 
 /*
   Dynamic property names with characters that are special to a path grammar.

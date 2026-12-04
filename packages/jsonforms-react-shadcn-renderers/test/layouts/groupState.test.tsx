@@ -2,7 +2,10 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JsonForms, withJsonFormsLayoutProps } from '@jsonforms/react';
 import { GroupLayout, RuleEffect } from '@jsonforms/core';
-import { groupHasData, hasGroupValue } from '../../src/util/groupState';
+import {
+  groupHasData,
+  hasGroupValue,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import { ShadcnGroupLayout as GroupComponent } from '../../src/layouts/GroupLayout';
 
 const group: GroupLayout = {

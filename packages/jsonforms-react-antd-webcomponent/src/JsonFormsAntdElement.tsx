@@ -6,11 +6,11 @@ import {
 } from '@chobantonov/jsonforms-react-renderer-common/webcomponent/element';
 import {
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   createFormsAjv,
   createAjvErrorTranslator,
   type AjvLocalizers,
 } from '@chobantonov/jsonforms-react-antd-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { antdWebcomponentCells, antdWebcomponentRenderers } from './renderers';
 import { ConfigProvider, Form, InputProps, theme as antdTheme } from 'antd';
 import { useAntdLocale } from '@chobantonov/jsonforms-react-antd-renderers';

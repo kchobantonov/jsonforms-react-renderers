@@ -7,7 +7,7 @@ import {
   collectBoundPaths,
   groupHasData,
   hasGroupValue,
-} from '../../src/util/groupState';
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import { GroupLayoutRenderer as GroupComponent } from '../../src/layouts/GroupLayout';
 
 const group: GroupLayout = {

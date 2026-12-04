@@ -88,3 +88,13 @@ extended package also handles ISO week durations such as `P2W`.
 See the [common package README](../packages/jsonforms-react-renderer-common/README.md)
 for import examples and the [development checks](linting-and-formatting.md)
 for focused test commands.
+
+Shared utilities are imported from their owning common modules. Renderer-local
+compatibility files such as Ant Design's `util/debounce`, `util/tuple`, and
+`util/groupState`, plus extended's `util/additionalErrors`, have been removed.
+The renderer package roots no longer forward those utilities. For example:
+
+```ts
+import { useDebouncedChange } from '@chobantonov/jsonforms-react-renderer-common/controls/useDebouncedChange';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
+```

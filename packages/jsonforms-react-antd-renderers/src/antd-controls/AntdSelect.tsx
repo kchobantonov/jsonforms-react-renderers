@@ -5,7 +5,7 @@ import { EnumCellProps, WithClassname } from '@jsonforms/core';
 
 import { Select } from 'antd';
 import isEqual from 'lodash/isEqual';
-import { useI18nDefault } from '../util';
+import { useI18nDefault } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { TranslateProps } from '@jsonforms/react';
 
 export const AntdSelect = (

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal } from 'antd';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 export interface DeleteDialogProps {
   open: boolean;

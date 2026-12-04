@@ -25,7 +25,10 @@ import {
 } from '@jsonforms/core';
 import toNumber from 'lodash/toNumber';
 import { TranslateProps } from '@jsonforms/react';
-import { useI18n, useI18nDefault } from '../util/translate';
+import {
+  useI18n,
+  useI18nDefault,
+} from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 const FileActionButton = ({
   type: _type,

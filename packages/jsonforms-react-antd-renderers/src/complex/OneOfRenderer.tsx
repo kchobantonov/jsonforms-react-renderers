@@ -10,11 +10,13 @@ import { isArrayElementPath } from '@chobantonov/jsonforms-react-renderer-common
 import {
   isUnselectedBranchValue,
   clearedBranchValue,
+  branchChangeData,
+  discardedByBranchChange,
 } from '@chobantonov/jsonforms-react-renderer-common/composition/combinators';
 import { CombinatorBranch } from '@chobantonov/jsonforms-react-renderer-common/composition/CombinatorBranch';
 import React, { useCallback, useState } from 'react';
 import isEmpty from 'lodash/isEmpty';
-import { shouldConfirm } from '../util/confirmation';
+import { shouldConfirm } from '@chobantonov/jsonforms-react-renderer-common/interaction/confirmation';
 
 import { TabSwitchConfirmDialog } from './TabSwitchConfirmDialog';
 
@@ -28,8 +30,7 @@ import {
 } from '@jsonforms/core';
 import { Select, Form } from 'antd';
 import { CombinatorProperties } from '@chobantonov/jsonforms-react-renderer-common/composition/CombinatorProperties';
-import { useFocus } from '../util';
-import { branchChangeData, discardedByBranchChange } from '../util/combinators';
+import { useFocus } from '@chobantonov/jsonforms-react-renderer-common/controls/useFocus';
 
 export const OneOfRenderer = ({
   handleChange,

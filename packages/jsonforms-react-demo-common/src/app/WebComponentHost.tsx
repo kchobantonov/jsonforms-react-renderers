@@ -1,10 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import type { ValidationMode } from '@jsonforms/core';
 import type { JsonFormsInitStateProps } from '@jsonforms/react';
-import type {
-  ActionEvent,
-  AdditionalErrorStore,
-} from '@chobantonov/jsonforms-react-extended-renderers';
+import type { ActionEvent } from '@chobantonov/jsonforms-react-extended-renderers';
+import type { AdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 
 /**
  * Renders the demo through the published web component instead of React.

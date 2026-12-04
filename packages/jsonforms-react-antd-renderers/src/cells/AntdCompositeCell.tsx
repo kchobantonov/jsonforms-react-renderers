@@ -28,7 +28,7 @@ import {
   withTranslateProps,
 } from '@jsonforms/react';
 import { useConfirmation } from '../util/useConfirmation';
-import { useI18nDefault } from '../util/translate';
+import { useI18nDefault } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   CompositeDetailDialog,
   CompositeDetailDialogOptions,

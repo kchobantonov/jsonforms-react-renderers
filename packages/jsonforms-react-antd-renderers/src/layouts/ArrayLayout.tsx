@@ -35,7 +35,7 @@ import {
 import map from 'lodash/map';
 import range from 'lodash/range';
 import React, { useCallback, useMemo, useState } from 'react';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { useConfirmation } from '../util/useConfirmation';
 import { ArrayLayoutToolbar } from './ArrayToolbar';
 

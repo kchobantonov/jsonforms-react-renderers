@@ -7,7 +7,7 @@ import every from 'lodash/every';
 import isArray from 'lodash/isArray';
 import isString from 'lodash/isString';
 import React, { CSSProperties } from 'react';
-import { useFocus } from '../util';
+import { useFocus } from '@chobantonov/jsonforms-react-renderer-common/controls/useFocus';
 import { AntdClearableInput } from './AntdClearableInput';
 
 type ElementType<T> = T extends (infer U)[] ? U : never;

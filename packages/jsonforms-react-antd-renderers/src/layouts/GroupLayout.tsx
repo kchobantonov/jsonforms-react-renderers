@@ -2,7 +2,10 @@ import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/lay
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ValidationIcon } from '../complex/ValidationIcon';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
-import { useGroupRegions } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
+import {
+  useGroupRegions,
+  useGroupState,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import React from 'react';
 import { Card, Collapse, theme as antTheme } from 'antd';
 import {
@@ -16,9 +19,9 @@ import {
 } from '@jsonforms/core';
 import { JsonFormsDispatch, withJsonFormsLayoutProps } from '@jsonforms/react';
 import { AntdLayoutRenderer } from '../util/layout';
-import { useGroupState } from '../util/groupState';
-import { useI18n } from '../util/translate';
-import { useContainerValidation } from '../util/validationIndicator';
+
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import { useContainerValidation } from '@chobantonov/jsonforms-react-renderer-common/validation/validationIndicator';
 import { ContainerIndicator, DataDotIcon } from './ContainerIndicator';
 import { ContainerValidationIndicator } from './ValidationIndicator';
 

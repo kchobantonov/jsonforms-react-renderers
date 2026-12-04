@@ -5,11 +5,9 @@ import {
   durationComponentFields,
   durationFieldMax,
 } from '@chobantonov/jsonforms-react-extended-renderers';
-import {
-  usePreTouchErrors,
-  useClearAffordance,
-  useI18n,
-} from '@chobantonov/jsonforms-react-antd-renderers';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
+import { useClearAffordance } from '@chobantonov/jsonforms-react-renderer-common/controls/useClearAffordance';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import ClockCircleOutlined from '@ant-design/icons/ClockCircleOutlined';
 import {
   and,

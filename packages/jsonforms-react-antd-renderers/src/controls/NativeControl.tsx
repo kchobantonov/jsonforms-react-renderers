@@ -1,7 +1,8 @@
 import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { getControlHelp } from '@chobantonov/jsonforms-react-renderer-common/controls/controlHelp';
-import { ControlFormItem, useDebouncedChange } from '../util';
-import { usePreTouchErrors } from '../util/preTouchErrors';
+import { ControlFormItem } from '../util';
+import { useDebouncedChange } from '@chobantonov/jsonforms-react-renderer-common/controls/useDebouncedChange';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
 import React from 'react';
 import {
   ControlProps,

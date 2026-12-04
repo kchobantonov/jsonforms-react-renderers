@@ -3,7 +3,7 @@ import React, { act, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { it, expect, vi } from 'vite-plus/test';
 import { DemoFormPanel } from '../../src/app/DemoFormPanel';
-import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 
 vi.mock('@chobantonov/jsonforms-react-extended-renderers', async (original) => {
   const module = await original<Record<string, unknown>>();

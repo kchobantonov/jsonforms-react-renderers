@@ -1,6 +1,6 @@
 import type { Layout, UISchemaElement } from '@jsonforms/core';
 import type { ExtendedUISchemaElement } from '../core/uiSchema';
-import { extendedConfig } from './configNamespaces';
+import { extendedConfig } from '@chobantonov/jsonforms-react-renderer-common/core/configNamespaces';
 
 /**
  * Which engine renders a `TemplateLayout`, and whether it is allowed to run.

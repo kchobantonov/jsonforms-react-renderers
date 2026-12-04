@@ -8,8 +8,8 @@ import {
   assignOwnProperty,
   needsIsolatedEditor,
   validateAdditionalPropertyName,
-} from '../../src/util/additionalPropertyName';
-import { literalPropertySchema } from '../../src/util/literalPropertySchema';
+} from '@chobantonov/jsonforms-react-renderer-common/objects/additionalPropertyName';
+import { literalPropertySchema } from '@chobantonov/jsonforms-react-renderer-common/objects/literalPropertySchema';
 
 /*
   `allowEmptyPropertyNames`, and the two things it drags in with it.

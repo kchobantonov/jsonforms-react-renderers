@@ -1,5 +1,5 @@
 import React from 'react';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 import { Modal } from 'antd';
 

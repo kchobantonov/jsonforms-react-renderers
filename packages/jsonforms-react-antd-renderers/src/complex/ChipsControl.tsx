@@ -9,8 +9,8 @@ import {
 } from '@jsonforms/core';
 import { withJsonFormsControlProps } from '@jsonforms/react';
 import { ControlFormItem } from '../util/cellMode';
-import { usePreTouchErrors } from '../util/preTouchErrors';
-import { useI18n } from '../util/translate';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   addChoice,
   arrayChoicesOf,
@@ -21,7 +21,7 @@ import {
   isSelected,
   removeChoiceAt,
   resolveItemSchema,
-} from '../util/arrayChoices';
+} from '@chobantonov/jsonforms-react-renderer-common/collections/arrayChoices';
 
 /**
  * `variant: "chips"` — an array of strings as removable tokens.

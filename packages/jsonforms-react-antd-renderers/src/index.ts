@@ -136,7 +136,6 @@ export * from './complex';
 export * from './controls';
 export * from './layouts';
 export * from './util';
-export * from './locale';
 
 export const antdRenderers: JsonFormsRendererRegistryEntry[] = [
   dynamicRendererEntry,

@@ -39,9 +39,9 @@ import {
 } from '@chobantonov/jsonforms-react-shadcn-renderers';
 import {
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   monacoControlTester,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { ShadcnMonacoControlRenderer } from '../../src/renderers/ShadcnMonacoControlRenderer';
 
 (globalThis as any).ResizeObserver =

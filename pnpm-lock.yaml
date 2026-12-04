@@ -587,6 +587,9 @@ importers:
       '@chobantonov/jsonforms-react-extended-renderers':
         specifier: workspace:*
         version: link:../jsonforms-react-extended-renderers
+      '@chobantonov/jsonforms-react-renderer-common':
+        specifier: workspace:*
+        version: link:../jsonforms-react-renderer-common
       '@jsonforms/core':
         specifier: 'catalog:'
         version: 3.9.0-alpha.4

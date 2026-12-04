@@ -3,8 +3,8 @@ import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-comm
 import React from 'react';
 import { CellProps, WithClassname } from '@jsonforms/core';
 import { Switch } from 'antd';
-import { useI18n } from '../util/translate';
-import { visuallyHidden } from '../util/visuallyHidden';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import { visuallyHidden } from '@chobantonov/jsonforms-react-renderer-common/interaction/visuallyHidden';
 
 export const AntdToggle = React.memo(function AntdToggle(
   props: CellProps &

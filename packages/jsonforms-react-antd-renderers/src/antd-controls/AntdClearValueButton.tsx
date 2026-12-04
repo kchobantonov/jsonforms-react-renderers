@@ -1,7 +1,7 @@
 import CloseCircleFilled from '@ant-design/icons/CloseCircleFilled';
 import { Button, Tooltip } from 'antd';
 import React from 'react';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 /** Enough to clear a `Form.Item` feedback icon and the input's padding. */
 export const CLEAR_OFFSET = 24;

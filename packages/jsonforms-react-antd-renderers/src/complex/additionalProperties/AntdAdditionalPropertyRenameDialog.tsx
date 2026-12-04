@@ -1,6 +1,6 @@
 import { Form, Input, Modal, Typography } from 'antd';
 import React from 'react';
-import { useI18n } from '../../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 export interface AntdAdditionalPropertyRenameDialogProps {
   disabled: boolean;

@@ -1,9 +1,7 @@
-import {
-  ControlFormItem,
-  usePreTouchErrors,
-  useClearAffordance,
-  useI18n,
-} from '@chobantonov/jsonforms-react-antd-renderers';
+import { ControlFormItem } from '@chobantonov/jsonforms-react-antd-renderers';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
+import { useClearAffordance } from '@chobantonov/jsonforms-react-renderer-common/controls/useClearAffordance';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { ControlProps, RankedTester } from '@jsonforms/core';
 import { withJsonFormsControlProps } from '@jsonforms/react';
 import { Button, ColorPicker, Input, theme as antTheme } from 'antd';
@@ -11,9 +9,9 @@ import type { AggregationColor } from 'antd/es/color-picker/color';
 import type { ColorFormatType } from 'antd/es/color-picker/interface';
 import {
   extendedColorTester,
-  resolveExtendedOption,
   useExtendedTranslator,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import { resolveExtendedOption } from '@chobantonov/jsonforms-react-renderer-common/core/configNamespaces';
 import React, { useState } from 'react';
 import {
   DEFAULT_COLOR_SAVE_FORMAT,

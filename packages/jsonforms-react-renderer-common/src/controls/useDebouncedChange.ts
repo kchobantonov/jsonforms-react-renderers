@@ -35,6 +35,20 @@ import { useRegisterPendingChange } from '../interaction/pendingChanges';
 
 const eventToValue = (ev: any) => ev.target.value;
 
+type PendingEdit = {
+  data: unknown;
+  draft: unknown;
+  queued: boolean;
+  notify?: () => void;
+};
+
+/** An unchanged model has no new snapshot to acknowledge this delivery. */
+function settleNoOp(edit: PendingEdit, value: unknown) {
+  if (!Object.is(value, edit.data)) return;
+  edit.queued = !Object.is(edit.draft, value);
+  edit.notify?.();
+}
+
 /**
  * An ordinary edit, committed after the user stops typing.
  *
@@ -88,9 +102,7 @@ export const useDebouncedChange = (
   const [input, setInput] = useState(data ?? defaultValue);
   /** What this control last wrote, so its own echo is not read as a change. */
   const lastWritten = useRef<any>(data);
-  const queued = useRef(false);
-  const latestDraft = useRef<any>(data);
-  const notify = useRef<() => void>();
+  const pending = useRef<PendingEdit>({ data, draft: data, queued: false });
   /*
     `useMemo`, not `useCallback`: the argument to `useCallback` is evaluated on
     every render, so a fresh debounced function was constructed and discarded
@@ -100,6 +112,7 @@ export const useDebouncedChange = (
   const commit = useCallback(
     (newValue: any) => {
       lastWritten.current = newValue;
+      settleNoOp(pending.current, newValue);
       handleChange(path, newValue);
     },
     [handleChange, path],
@@ -112,16 +125,16 @@ export const useDebouncedChange = (
   );
   useEffect(() => {
     if (data === lastWritten.current) {
-      queued.current = !Object.is(latestDraft.current, data);
-      notify.current?.();
+      pending.current.queued = !Object.is(pending.current.draft, data);
+      pending.current.notify?.();
       // Our own commit coming back. Nothing was replaced.
       return;
     }
     // Replaced from outside: the draft was for a value that is no longer here.
     debouncedUpdate.cancel();
-    queued.current = false;
-    latestDraft.current = data;
-    notify.current?.();
+    pending.current.queued = false;
+    pending.current.draft = data;
+    pending.current.notify?.();
     lastWritten.current = data;
     setInput(data ?? defaultValue);
   }, [data, debouncedUpdate, defaultValue]);
@@ -137,19 +150,20 @@ export const useDebouncedChange = (
     flush: () => debouncedUpdate.flush(),
     cancel: () => {
       debouncedUpdate.cancel();
-      queued.current = false;
-      notify.current?.();
+      pending.current.queued = false;
+      pending.current.notify?.();
     },
-    isPending: () => queued.current,
+    isPending: () => pending.current.queued,
   });
   useLayoutEffect(() => {
-    notify.current = refreshPending;
+    pending.current.data = data;
+    pending.current.notify = refreshPending;
   });
   const onChange = useCallback(
     (ev: any) => {
       const newValue = eventToValueFunction(ev);
-      latestDraft.current = newValue;
-      queued.current = timeout > 0;
+      pending.current.draft = newValue;
+      pending.current.queued = timeout > 0;
       setInput(newValue ?? defaultValue);
       if (timeout === 0) commit(newValue);
       else debouncedUpdate(newValue);
@@ -163,22 +177,22 @@ export const useDebouncedChange = (
     // second later.
     debouncedUpdate.cancel();
     lastWritten.current = undefined;
-    queued.current = false;
-    latestDraft.current = undefined;
-    notify.current?.();
+    pending.current.queued = false;
+    pending.current.draft = undefined;
+    pending.current.notify?.();
     setInput(defaultValue);
     handleChange(path, undefined);
   }, [debouncedUpdate, defaultValue, handleChange, path]);
   const pause = useCallback(
     (reset = false) => {
       debouncedUpdate.cancel();
-      queued.current = false;
+      pending.current.queued = false;
       if (reset) {
-        latestDraft.current = data;
+        pending.current.draft = data;
         lastWritten.current = data;
         setInput(data ?? defaultValue);
       }
-      notify.current?.();
+      pending.current.notify?.();
     },
     [debouncedUpdate, data, defaultValue],
   );

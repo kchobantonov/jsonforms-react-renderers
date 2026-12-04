@@ -5,7 +5,7 @@ import {
   makeId,
 } from '@chobantonov/jsonforms-react-shadcn-renderers';
 import { withJsonFormsControlProps } from '@jsonforms/react';
-import { extendedMaskTester } from '@chobantonov/jsonforms-react-extended-renderers';
+import { extendedMaskTester } from '@chobantonov/jsonforms-react-renderer-common/formats/maskControls';
 import { Input } from '@jsonforms-react-shadcn-ui/input';
 
 import React, { useRef, useCallback } from 'react';

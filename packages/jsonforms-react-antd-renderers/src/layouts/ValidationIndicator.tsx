@@ -1,6 +1,6 @@
 import { theme as antTheme } from 'antd';
 import React from 'react';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { ContainerIndicator, ErrorIcon } from './ContainerIndicator';
 
 export interface ValidationIndicatorProps {

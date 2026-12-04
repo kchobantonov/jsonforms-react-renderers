@@ -25,14 +25,15 @@ import {
   JsonFormsInitStateProps,
   JsonFormsStateProvider,
   useJsonForms,
+  type JsonFormsReactProps,
 } from '@jsonforms/react';
-import type { JsonFormsReactProps } from '@jsonforms/react';
+
 import {
   AdditionalErrorStore,
   AdditionalErrorStoreProvider,
   createAdditionalErrorStore,
   useAdditionalErrorStore,
-} from '../util/additionalErrors';
+} from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import {
   HandleAction,
   HandleActionContext,

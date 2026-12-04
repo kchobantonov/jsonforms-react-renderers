@@ -12,7 +12,10 @@ import {
   uiTypeIs,
 } from '@jsonforms/core';
 import { JsonFormsDispatch } from '@jsonforms/react';
-import { useGroupRegions } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
+import {
+  useGroupRegions,
+  useGroupState,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import React from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ShadcnLayout } from './Layout';
@@ -28,7 +31,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@jsonforms-react-shadcn-ui/card';
-import { useGroupState } from '../util/groupState';
+
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 export const ShadcnGroupLayout = (props: LayoutProps) => {

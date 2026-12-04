@@ -11,13 +11,20 @@ import React, {
 } from 'react';
 import {
   createFormsAjv,
-  createAdditionalErrorStore,
   createAjvErrorTranslator,
   ActionEvent,
-  type AdditionalErrorStore,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import {
+  createAdditionalErrorStore,
+  type AdditionalErrorStore,
+} from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { ajvLocalizers } from '@chobantonov/jsonforms-react-extended-renderers/ajv-localizers';
-import type { JsonFormsI18nState } from '@jsonforms/core';
+import {
+  type JsonFormsI18nState,
+  JsonFormsCellRendererRegistryEntry,
+  JsonFormsRendererRegistryEntry,
+  ValidationMode,
+} from '@jsonforms/core';
 import { ExampleDescription } from '@jsonforms/examples';
 import {
   TranslationCatalogs,
@@ -25,11 +32,7 @@ import {
   i18nEditorValue,
   translatorFor,
 } from './locale/i18nCatalogs';
-import {
-  JsonFormsCellRendererRegistryEntry,
-  JsonFormsRendererRegistryEntry,
-  ValidationMode,
-} from '@jsonforms/core';
+
 import { applyDemoHostAction } from './app/demoHostActions';
 import { DemoFormPanel } from './app/DemoFormPanel';
 import { DemoHome } from './app/DemoHome';

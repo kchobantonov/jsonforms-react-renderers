@@ -18,8 +18,9 @@ import {
   withTranslateProps,
 } from '@jsonforms/react';
 import { CategoryHeader } from './CategoryHeader';
-import { useCategorySelection, useCategoryLabels } from '../util/categoryState';
-import { useI18n } from '../util/translate';
+import { useCategoryLabels } from '../util/categoryState';
+import { useCategorySelection } from '@chobantonov/jsonforms-react-renderer-common/layout/categoryState';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   AjvProps,
   AntdLayoutRenderer,

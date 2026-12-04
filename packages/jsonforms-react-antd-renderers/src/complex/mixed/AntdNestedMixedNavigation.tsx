@@ -1,4 +1,4 @@
-import { useI18n } from '../../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import EyeOutlined from '@ant-design/icons/EyeOutlined';
 import { Button, Flex, Tooltip, Typography } from 'antd';
 import React from 'react';

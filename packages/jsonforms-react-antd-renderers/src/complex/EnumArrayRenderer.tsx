@@ -21,7 +21,7 @@ import { Flex, Form } from 'antd';
 import isEmpty from 'lodash/isEmpty';
 import React from 'react';
 import { AntdCheckbox } from '../antd-controls/AntdCheckbox';
-import { useFocus } from '../util';
+import { useFocus } from '@chobantonov/jsonforms-react-renderer-common/controls/useFocus';
 
 export const EnumArrayRenderer = ({
   config,

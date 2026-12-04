@@ -1,7 +1,7 @@
 import { ControlProps, RankedTester } from '@jsonforms/core';
 import { withJsonFormsControlProps } from '@jsonforms/react';
 import { InputControl } from '@chobantonov/jsonforms-react-antd-renderers';
-import { extendedMaskTester } from '@chobantonov/jsonforms-react-extended-renderers';
+import { extendedMaskTester } from '@chobantonov/jsonforms-react-renderer-common/formats/maskControls';
 import React from 'react';
 import { AntdMaskInput } from '../components/AntdMaskInput';
 

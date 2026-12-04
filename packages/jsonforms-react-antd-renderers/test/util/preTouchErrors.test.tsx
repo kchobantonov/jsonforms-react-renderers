@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { ConfigProvider } from 'antd';
 import { JsonForms } from '@jsonforms/react';
 import { antdCells, antdRenderers } from '../../src';
-import { filterErrorsBeforeTouch } from '../../src/util/preTouchErrors';
+import { filterErrorsBeforeTouch } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
 import config from '@chobantonov/jsonforms-extended-spec/examples/pre-touch-errors/config.json';
 import data from '@chobantonov/jsonforms-extended-spec/examples/pre-touch-errors/data.json';
 import schema from '@chobantonov/jsonforms-extended-spec/examples/pre-touch-errors/schema.json';

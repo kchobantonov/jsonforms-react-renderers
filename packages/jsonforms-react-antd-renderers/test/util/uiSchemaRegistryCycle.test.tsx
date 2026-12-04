@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ConfigProvider } from 'antd';
 import { JsonForms } from '@jsonforms/react';
 import { antdCells, antdRenderers } from '../../src';
-import { UI_SCHEMA_CYCLE_DIAGNOSTIC } from '../../src/util/uiSchemaCycle';
+import { UI_SCHEMA_CYCLE_DIAGNOSTIC } from '@chobantonov/jsonforms-react-renderer-common/core/uiSchemaCycle';
 
 /**
  * A UI-schema registry entry that resolves to itself.

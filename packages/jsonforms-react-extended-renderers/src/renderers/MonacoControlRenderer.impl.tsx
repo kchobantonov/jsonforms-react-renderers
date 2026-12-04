@@ -14,7 +14,7 @@ import {
   encodeEditorValue,
   resolveEditorLanguage,
 } from '../util/editorControls';
-import { useOwnedAdditionalErrors } from '../util/additionalErrors';
+import { useOwnedAdditionalErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import {
   EditorMarker,
   countBlockingMarkers,

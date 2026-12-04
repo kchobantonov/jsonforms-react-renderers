@@ -1,7 +1,5 @@
-import {
-  ControlFormItem,
-  usePreTouchErrors,
-} from '@chobantonov/jsonforms-react-antd-renderers';
+import { ControlFormItem } from '@chobantonov/jsonforms-react-antd-renderers';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
 import {
   and,
   ControlProps,

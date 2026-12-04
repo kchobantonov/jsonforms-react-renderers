@@ -4,7 +4,7 @@ import type { JsonFormsRendererRegistryEntry } from '@jsonforms/core';
 import { expect, it, vi } from 'vite-plus/test';
 import type { ButtonUiSchema } from '../../src/renderers/ButtonRenderer';
 import { ExtendedJsonForms } from '../../src/components/ExtendedJsonForms';
-import { createAdditionalErrorStore } from '../../src/util/additionalErrors';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 
 const settle = async () => {
   await act(async () => {

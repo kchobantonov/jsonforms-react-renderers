@@ -16,7 +16,7 @@ import {
 } from '../../src/complex/MixedRenderer';
 import { antdRenderers } from '../../src';
 import { AntdMixedTree } from '../../src/complex/mixed/AntdMixedTree';
-import { buildMixedTree } from '../../src/complex/mixed/mixedTree';
+import { buildMixedTree } from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedTree';
 
 const schema: JsonSchema = {
   type: ['object', 'array', 'string', 'null'],
