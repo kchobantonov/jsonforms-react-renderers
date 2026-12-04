@@ -56,10 +56,7 @@ const upper = String.fromCodePoint(0xe001);
 const lower = String.fromCodePoint(0xe002);
 
 function temporalMaskParts(format: string): string[] | undefined {
-  const parts =
-    format.match(
-      /\[[^\]]*\]|YYYY|YY|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|[^A-Za-z[]+|./g,
-    ) ?? [];
+  const parts = format.match(/\[[^\]]*\]|([A-Za-z])\1*|[^A-Za-z[]+|./g) ?? [];
   if (
     !parts.length ||
     parts.some(

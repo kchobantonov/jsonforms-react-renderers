@@ -20,12 +20,14 @@ export function mountHook<T>(
     uischema = { type: 'VerticalLayout', elements: [] } as UISchemaElement,
     context: overrides = {},
     render,
+    wrapper: Wrapper = React.Fragment,
   }: {
     data?: unknown;
     schema?: JsonSchema;
     uischema?: UISchemaElement;
     context?: Partial<Context>;
     render?: (result: T) => React.ReactNode;
+    wrapper?: React.ComponentType<React.PropsWithChildren>;
   } = {},
 ) {
   const container = document.createElement('div');
@@ -48,7 +50,9 @@ export function mountHook<T>(
   const paint = () =>
     root.render(
       <JsonFormsContext.Provider value={context}>
-        <Probe />
+        <Wrapper>
+          <Probe />
+        </Wrapper>
       </JsonFormsContext.Provider>,
     );
   act(paint);

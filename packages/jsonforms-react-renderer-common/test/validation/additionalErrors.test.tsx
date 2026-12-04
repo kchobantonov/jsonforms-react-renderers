@@ -9,7 +9,7 @@ import {
   createAdditionalErrorStore,
   useAdditionalErrors,
   useOwnedAdditionalErrors,
-} from '../../src/util/additionalErrors';
+} from '../../src/validation/additionalErrors';
 
 /*
   The store, and the middleware that delivers it.
