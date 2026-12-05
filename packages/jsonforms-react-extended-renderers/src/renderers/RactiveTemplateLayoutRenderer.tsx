@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { useDynamicExternal } from '@chobantonov/jsonforms-react-renderer-common/dynamic/DynamicUiProvider';
 import { LayoutProps } from '@jsonforms/core';
 import { JsonFormsDispatch, useJsonForms } from '@jsonforms/react';
@@ -109,7 +110,7 @@ export const RactiveTemplateLayoutRenderer = (
       if (name === undefined) {
         return;
       }
-      map[name] = (
+      map[name] = isOmittedTemplateChild(element) ? null : (
         <JsonFormsDispatch
           uischema={element}
           schema={schema}

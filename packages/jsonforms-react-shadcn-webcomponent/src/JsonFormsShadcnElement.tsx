@@ -1,3 +1,7 @@
+import {
+  registerFormElement,
+  type FormElementDefinitionOptions,
+} from '@chobantonov/jsonforms-react-renderer-common/webcomponent/registration';
 import { defaultTranslator } from '@jsonforms/core';
 import {
   FormElement,
@@ -11,9 +15,9 @@ import {
 import {
   ActionEvent,
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   createFormsAjv,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { createRoot, Root } from 'react-dom/client';
 import {
   shadcnWebcomponentCells,
@@ -102,7 +106,7 @@ export class JsonFormsShadcnElement extends FormElement {
 
   protected setValue(name: string, value: JsonInput) {
     const key = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-    (this.state as any)[key] = value;
+    (this.state as any)[key] = this.resolveInputValue(key, value);
     this.render();
   }
 
@@ -200,9 +204,7 @@ export class JsonFormsShadcnElement extends FormElement {
 }
 
 export const registerJsonFormsShadcn = (
-  tagName: string = JSON_FORMS_SHADCN_TAG,
-) => {
-  if (!customElements.get(tagName)) {
-    customElements.define(tagName, JsonFormsShadcnElement);
-  }
-};
+  tagName = JSON_FORMS_SHADCN_TAG,
+  options: FormElementDefinitionOptions<ElementState> = {},
+): CustomElementConstructor =>
+  registerFormElement(JsonFormsShadcnElement, tagName, options);

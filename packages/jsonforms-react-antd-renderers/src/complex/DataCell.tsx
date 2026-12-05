@@ -48,7 +48,13 @@ const DataCell = ({
   cellOptions,
 }: DataCellProps) => {
   return (
-    <CellFrame errors={errors} path={path}>
+    <CellFrame
+      errors={errors}
+      path={path}
+      required={
+        propName === undefined ? undefined : schema.required?.includes(propName)
+      }
+    >
       {schema.properties && propName !== undefined ? (
         <DispatchCell
           schema={Resolve.schema(

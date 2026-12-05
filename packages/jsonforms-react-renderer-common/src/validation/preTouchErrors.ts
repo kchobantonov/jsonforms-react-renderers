@@ -10,7 +10,6 @@ import {
 import type { ErrorObject } from 'ajv';
 import { useCallback, useMemo, useState } from 'react';
 import { useJsonForms } from '@jsonforms/react';
-import merge from 'lodash/merge';
 
 /**
  * Pre-touch error-message filtering.
@@ -165,7 +164,7 @@ export const usePreTouchErrors = (
   }, []);
 
   const appliedOptions = useMemo(
-    () => merge({}, props.config ?? {}, props.uischema?.options ?? {}),
+    () => ({ ...props.config, ...props.uischema?.options }),
     [props.config, props.uischema],
   );
 

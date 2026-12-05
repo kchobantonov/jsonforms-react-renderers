@@ -26,7 +26,7 @@ import { AntdMixedTree } from './mixed/AntdMixedTree';
 import { AntdMixedTypeSelector } from './mixed/AntdMixedTypeSelector';
 import { AntdNestedMixedNavigation } from './mixed/AntdNestedMixedNavigation';
 import { AntdJsonTypeIcon } from './mixed/AntdJsonTypeIcon';
-import { MixedTreeNode } from './mixed/mixedTree';
+import { MixedTreeNode } from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedTree';
 
 export const MixedRendererComponent = (props: ControlProps) => {
   const { description, label, path, rootSchema, uischema } = props;
@@ -61,16 +61,9 @@ export const MixedRendererComponent = (props: ControlProps) => {
   const validateNodeRename = (node: MixedTreeNode, nextName: string) => {
     const oldName = node.path[node.path.length - 1];
     const parent = mixedParentNode(tree, node);
-    if (!nextName) return t('additionalProperties.nameRequired');
+    if (!nextName.trim()) return t('additionalProperties.nameRequired');
     if (!parent || typeof oldName !== 'string' || !canRenameNode(node)) {
       return t('mixed.renameBlocked');
-    }
-    if (
-      nextName.includes('.') ||
-      nextName.includes('[') ||
-      nextName.includes(']')
-    ) {
-      return t('additionalProperties.nameInvalid', { name: nextName });
     }
     if (
       parent.data &&

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Typography } from 'antd';
+import { Card } from 'antd';
 import { withJsonFormsControlProps } from '@jsonforms/react';
 import {
   createObjectRenderer,
@@ -18,11 +18,6 @@ const ObjectFrame = ({
 }: ObjectFrameProps) => {
   const content = (
     <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-      {!title && errors && (
-        <Typography.Text type='danger' role='alert'>
-          {errors}
-        </Typography.Text>
-      )}
       {detail}
       {additional}
     </div>

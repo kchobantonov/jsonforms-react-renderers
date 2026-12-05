@@ -136,3 +136,11 @@ describe('ractive transition attributes', () => {
     ).toEqual(['fade-in']);
   });
 });
+
+it('resolves prototype-like explicit names as literal child keys', () => {
+  const result = resolveChildNames([child('constructor'), child('__proto__')]);
+  expect(result.names).toEqual(['constructor', '__proto__']);
+  expect(result.byName.constructor).toBe(0);
+  expect(result.byName.__proto__).toBe(1);
+  expect(result.diagnostics).toEqual([]);
+});

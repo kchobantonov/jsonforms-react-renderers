@@ -95,24 +95,30 @@ it('updates Group region children and accessible name without remounting the bod
   const uischema = {
     type: 'Group',
     label: 'Fallback',
-    cover: {
-      type: 'Label',
-      text: 'Initial cover',
-      $dynamic: { text: { bind: 'external.cover' } },
-    },
-    header: [
+    elements: [
+      { type: 'Control', scope: '#/properties/name' },
       {
         type: 'Label',
-        text: 'Initial',
-        $dynamic: { text: { bind: 'external.title' } },
+        text: 'Initial cover',
+        $dynamic: { text: { bind: 'external.cover' } },
+        slot: 'cover',
       },
-    ],
-    elements: [{ type: 'Control', scope: '#/properties/name' }],
-    footer: [
+      {
+        type: 'VerticalLayout',
+        slot: 'header',
+        elements: [
+          {
+            type: 'Label',
+            text: 'Initial',
+            $dynamic: { text: { bind: 'external.title' } },
+          },
+        ],
+      },
       {
         type: 'Label',
         text: 'Initial footer',
         $dynamic: { text: { bind: 'external.footer' } },
+        slot: 'footer',
       },
     ],
   };

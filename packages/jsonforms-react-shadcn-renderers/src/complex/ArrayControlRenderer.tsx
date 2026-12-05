@@ -163,7 +163,7 @@ export const ShadcnArrayRenderer = (props: ArrayLayoutProps) => {
     !readonly &&
     !options.disableAdd &&
     !(
-      options.restrict &&
+      options.restrict !== false &&
       arraySchema.maxItems !== undefined &&
       data >= arraySchema.maxItems
     );
@@ -173,7 +173,7 @@ export const ShadcnArrayRenderer = (props: ArrayLayoutProps) => {
     !readonly &&
     !options.disableRemove &&
     !(
-      options.restrict &&
+      options.restrict !== false &&
       arraySchema.minItems !== undefined &&
       data <= arraySchema.minItems
     );

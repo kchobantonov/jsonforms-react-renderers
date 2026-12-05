@@ -213,8 +213,17 @@ export const createRecursiveTreeRenderer = (
         parent.children.length > (collection?.minItems ?? 0)
       );
     };
-    const nameSchema = (node: MixedTreeNode) =>
-      resolve(branch(node).properties?.[options.labelProperty]);
+    const nameSchema = (node: MixedTreeNode) => {
+      const properties = branch(node).properties;
+      return resolve(
+        Object.prototype.hasOwnProperty.call(
+          properties ?? {},
+          options.labelProperty,
+        )
+          ? properties![options.labelProperty]
+          : undefined,
+      );
+    };
     const canRename = (node: MixedTreeNode) => {
       const field = nameSchema(node);
       return (

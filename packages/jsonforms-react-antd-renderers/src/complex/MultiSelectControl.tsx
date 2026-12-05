@@ -12,10 +12,13 @@ import {
 } from '@jsonforms/core';
 import { useJsonForms, withJsonFormsControlProps } from '@jsonforms/react';
 import { displayableErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/validationIndicator';
-import { useTranslator } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import {
+  useTranslator,
+  useI18n,
+} from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { ControlFormItem } from '../util/cellMode';
-import { usePreTouchErrors } from '../util/preTouchErrors';
-import { useI18n } from '../util/translate';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
+
 import {
   arrayChoicesOf,
   arrayChoiceItemErrors,
@@ -25,7 +28,7 @@ import {
   isMultiSelectControl,
   resolveItemSchema,
   sameChoice,
-} from '../util/arrayChoices';
+} from '@chobantonov/jsonforms-react-renderer-common/collections/arrayChoices';
 
 /**
  * `variant: "multi-select"` — several finite choices in one compact control.

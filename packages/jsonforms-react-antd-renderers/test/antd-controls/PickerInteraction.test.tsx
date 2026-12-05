@@ -1,3 +1,8 @@
+import {
+  PendingChangesProvider,
+  flushPendingChanges,
+  type PendingChange,
+} from '@chobantonov/jsonforms-react-renderer-common/interaction/pendingChanges';
 import React, { act, useState } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { AntdDatePicker } from '../../src/antd-controls/AntdDatePicker';
@@ -9,6 +14,7 @@ describe('picker selection commits', () => {
   let container: HTMLDivElement;
   let root: Root;
   let refresh: () => void;
+  let pending: Set<PendingChange>;
   beforeEach(() => {
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal(
@@ -19,6 +25,7 @@ describe('picker selection commits', () => {
         disconnect() {}
       },
     );
+    pending = new Set();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -38,7 +45,7 @@ describe('picker selection commits', () => {
         refresh = committedRefresh;
       });
       return (
-        <>
+        <PendingChangesProvider changes={pending}>
           <Picker
             data={data}
             enabled
@@ -50,7 +57,7 @@ describe('picker selection commits', () => {
             inputProps={{ onFocus: committedRefresh, onBlur: committedRefresh }}
           />
           <output>{data}</output>
-        </>
+        </PendingChangesProvider>
       );
     };
     await act(async () => root.render(<Harness />));
@@ -124,7 +131,7 @@ describe('picker selection commits', () => {
   ])(
     'keeps a pending time across parent rerenders and commits on OK',
     async (Picker, initial, options, expected) => {
-      await mount(Picker, initial, options);
+      await mount(Picker, initial, { ...options, showActions: true });
       const hour = initial.includes('am') ? '3' : '15';
       await click(
         document.querySelector(
@@ -132,7 +139,9 @@ describe('picker selection commits', () => {
         )!,
       );
       await act(async () => refresh());
+      expect(flushPendingChanges(pending)).toBe(false);
       await click(document.querySelector('.ant-picker-ok button')!);
+      expect(flushPendingChanges(pending)).toBe(true);
       const check = (value: unknown) =>
         expected instanceof RegExp
           ? expect(String(value)).toMatch(expected)

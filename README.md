@@ -8,7 +8,7 @@ a Web Component. Shared packages supply extended behavior and renderer utilities
 
 The [JSON Forms Extended Specification](https://github.com/kchobantonov/jsonforms-extended-spec)
 defines portable behavior and UI Schema options. This workspace consumes
-`@chobantonov/jsonforms-extended-spec@0.2.0`; the manifests and lockfile record
+`@chobantonov/jsonforms-extended-spec@1.1.0`; the manifests and lockfile record
 the version used by the demos and tests.
 
 ## Packages
@@ -55,7 +55,7 @@ or the [shadcn Web Component guide](packages/jsonforms-react-shadcn-webcomponent
 - [Shared renderer architecture](docs/renderer-common.md): package boundaries and UI ownership.
 - [Development checks](docs/linting-and-formatting.md): build, test, lint, and format commands.
 - [Release guide](.changeset/README.md): Changesets and package validation.
-- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.2.0/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
+- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
 
 ## Development and releases
 
@@ -74,3 +74,12 @@ publishable package change with `pnpm changeset`; private demos do not need
 one. Merge to `master` to open or update the release pull request, then merge
 that pull request to publish. The [release guide](.changeset/README.md)
 explains the version policy and validation commands.
+
+## Coverage
+
+Build with `pnpm build:coverage`, validate tarballs with
+`node scripts/pack-release.mjs`, then run `pnpm test-cov` and `pnpm merge-report`.
+The aggregate credits public source exercised by package tests and packed/standalone
+browser checks, including shared dependencies. Demo apps, private `demo-common`
+and copied UI source are excluded. See [development checks](docs/linting-and-formatting.md)
+for package-only commands and report locations.

@@ -1,3 +1,4 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { LayoutProps } from '@jsonforms/core';
 import { JsonFormsDispatch } from '@jsonforms/react';
 import React from 'react';
@@ -36,7 +37,7 @@ export const ShadcnLayout = ({
     >
       {elements.map((child: any, index: number) => (
         <div
-          key={`${child.scope ?? child.type}-${index}`}
+          key={layoutChildKey(elements, index)}
           style={
             itemSizing(
               child,

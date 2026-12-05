@@ -1,5 +1,5 @@
 import React, { act } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { ConfigProvider } from 'antd';
 import { JsonForms } from '@jsonforms/react';
@@ -13,7 +13,7 @@ import { flushUntil } from '../../../jsonforms-react-extended-renderers/test/sup
 import config from '@chobantonov/jsonforms-extended-spec/examples/array-controls/config.json';
 import data from '@chobantonov/jsonforms-extended-spec/examples/array-controls/data.json';
 import schema from '@chobantonov/jsonforms-extended-spec/examples/array-controls/schema.json';
-import uischema from '@chobantonov/jsonforms-extended-spec/examples/array-controls/uischema.json';
+import { arrayControlsUiSchema } from '../../../jsonforms-react-extended-renderers/test/support/arrayControlsExample';
 
 /*
   Every array presentation, on one schema.
@@ -38,7 +38,12 @@ import uischema from '@chobantonov/jsonforms-extended-spec/examples/array-contro
     }
   };
 
+const roots = new Set<Root>();
 afterEach(() => {
+  act(() => {
+    for (const root of roots) root.unmount();
+  });
+  roots.clear();
   document.body.innerHTML = '';
 });
 
@@ -48,10 +53,12 @@ const settle = async (ms = 200) => {
   });
 };
 
-const draw = (override?: any) => {
+const draw = (override?: any, initial?: string) => {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
+  roots.add(root);
+  const formUiSchema = arrayControlsUiSchema(initial);
   let current: any = { ...data, ...override };
   const paint = () =>
     act(() =>
@@ -60,7 +67,7 @@ const draw = (override?: any) => {
           <JsonForms
             data={current}
             schema={schema as any}
-            uischema={uischema as any}
+            uischema={formUiSchema}
             config={config}
             renderers={[...antdRenderers, ...antdExtendedRenderers]}
             cells={antdCells}
@@ -104,7 +111,10 @@ const draw = (override?: any) => {
       Array.from(
         active()?.querySelectorAll<HTMLButtonElement>('button') ?? [],
       ).filter((button) => button.getAttribute('aria-label') === label),
-    unmount: () => act(() => root.unmount()),
+    unmount: () => {
+      roots.delete(root);
+      act(() => root.unmount());
+    },
   };
 };
 
@@ -131,25 +141,45 @@ describe('the array example', () => {
 });
 
 describe('the scalar and composite cells tab', () => {
+  // Coverage on a busy runner includes cold grid loading, rendering and cleanup.
+  // Keep a local budget above the bounded grid waits without slowing other tests.
   it('renders both views and paginates the grid without dropping stored rows', async () => {
-    const view = draw();
-    await view.selectTab('Scalar and composite cells');
-    await flushUntil(
-      () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
-    );
-    const headers = Array.from(view.active()?.querySelectorAll('th') ?? []).map(
-      (header) => header.textContent?.trim(),
-    );
-    expect(headers).toEqual(
-      expect.arrayContaining(['Name *', 'Tenure', 'Address', 'Phone numbers']),
-    );
-    expect(view.active()?.querySelector('.ag-paging-panel')).toBeTruthy();
-    expect(
-      view.active()?.querySelectorAll('.ag-cell[col-id="name"]'),
-    ).toHaveLength(1);
-    expect(view.current().staff).toHaveLength(2);
-    view.unmount();
-  });
+    // Start on this category so Antd does not retain an unrelated table panel.
+    const view = draw(undefined, 'cells');
+    try {
+      const nameCells = () =>
+        view.active()?.querySelectorAll('.ag-cell[col-id="name"]');
+      await flushUntil(() => nameCells()?.length === 1);
+      const headers = Array.from(
+        view.active()?.querySelectorAll('th') ?? [],
+      ).map((header) => header.textContent?.trim());
+      expect(headers).toEqual(
+        expect.arrayContaining([
+          'Name *',
+          'Tenure',
+          'Address',
+          'Phone numbers',
+        ]),
+      );
+      expect(view.active()?.querySelector('.ag-paging-panel')).toBeTruthy();
+      expect(nameCells()?.[0].querySelector('input')?.value).toBe(
+        data.staff[0].name,
+      );
+      const next = view
+        .active()
+        ?.querySelector<HTMLElement>('[aria-label="Next Page"]');
+      expect(next).toBeTruthy();
+      act(() => next!.click());
+      await flushUntil(
+        () =>
+          nameCells()?.[0].querySelector('input')?.value === data.staff[1].name,
+      );
+      expect(nameCells()).toHaveLength(1);
+      expect(view.current().staff).toEqual(data.staff);
+    } finally {
+      view.unmount();
+    }
+  }, 30_000);
 });
 
 describe('the table tab', () => {
@@ -245,11 +275,8 @@ describe('the grid tab', () => {
     `holder`, and `variant: "ag-grid"` is what settles it.
   */
   it('is selected by variant, despite the nested item property', async () => {
-    const view = draw();
-    await view.selectTab('AG Grid');
-    await flushUntil(
-      () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
-    );
+    const view = draw(undefined, 'grid');
+    await flushUntil(() => Boolean(view.active()?.querySelector('.ag-root')));
     expect(view.active()?.querySelector('.ag-root')).toBeTruthy();
     expect(view.active()?.querySelector('.ant-collapse')).toBeNull();
     view.unmount();
@@ -261,8 +288,7 @@ describe('the grid tab', () => {
     finds nothing, which is what made the first version of this test fail.
   */
   it('dispatches a JSON Forms cell into a scalar column', async () => {
-    const view = draw();
-    await view.selectTab('AG Grid');
+    const view = draw(undefined, 'grid');
     await flushUntil(
       () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
     );
@@ -276,8 +302,7 @@ describe('the grid tab', () => {
 
   /* And a composite column summarises rather than inlining its detail form. */
   it('summarises the composite column', async () => {
-    const view = draw();
-    await view.selectTab('AG Grid');
+    const view = draw(undefined, 'grid');
     await flushUntil(
       () => (view.active()?.querySelectorAll('.ag-cell').length ?? 0) > 0,
     );

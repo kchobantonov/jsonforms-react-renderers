@@ -8,7 +8,7 @@ import React from 'react';
 import { Button, Tooltip } from 'antd';
 import { JsonFormsContext } from '@jsonforms/react';
 import { CellModeProvider } from '../util/cellMode';
-import { PendingChangesProvider } from '../util/pendingChanges';
+import { PendingChangesProvider } from '@chobantonov/jsonforms-react-renderer-common/interaction/pendingChanges';
 
 /**
  * A detail dialog that edits an isolated copy of the form state, so nothing

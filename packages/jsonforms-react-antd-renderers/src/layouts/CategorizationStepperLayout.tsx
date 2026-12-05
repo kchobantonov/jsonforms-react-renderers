@@ -1,5 +1,5 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React from 'react';
-import merge from 'lodash/merge';
 import { Button, Steps } from 'antd';
 import {
   and,
@@ -18,8 +18,9 @@ import {
   withTranslateProps,
 } from '@jsonforms/react';
 import { CategoryHeader } from './CategoryHeader';
-import { useCategorySelection, useCategoryLabels } from '../util/categoryState';
-import { useI18n } from '../util/translate';
+import { useCategoryLabels } from '../util/categoryState';
+import { useCategorySelection } from '@chobantonov/jsonforms-react-renderer-common/layout/categoryState';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   AjvProps,
   AntdLayoutRenderer,
@@ -60,7 +61,7 @@ const CategorizationStepperLayoutRenderer = (
     t,
   } = props;
   const categorization = uischema as Categorization;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const buttonWrapperStyle = {
     textAlign: 'right' as const,
     width: '100%',

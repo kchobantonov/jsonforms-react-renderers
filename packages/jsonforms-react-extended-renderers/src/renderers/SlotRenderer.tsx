@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import {
   LayoutProps,
   RankedTester,
@@ -16,9 +17,12 @@ export const SlotRendererComponent = (props: LayoutProps) => {
   const element = props.uischema as NamedElement;
   const fallback = element.elements?.[0];
   const contents: UISchemaElement | undefined = element.name
-    ? (slots[element.name] ?? fallback)
+    ? Object.prototype.hasOwnProperty.call(slots, element.name)
+      ? slots[element.name]
+      : fallback
     : fallback;
-  if (!props.visible || !contents) return null;
+  if (!props.visible || !contents || isOmittedTemplateChild(contents))
+    return null;
   return (
     <JsonFormsDispatch
       schema={props.schema}

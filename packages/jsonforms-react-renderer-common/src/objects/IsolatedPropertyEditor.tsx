@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useMemo } from 'react';
 import {
   JsonFormsCellRendererRegistryEntry,
   JsonFormsRendererRegistryEntry,
@@ -52,6 +52,13 @@ export const IsolatedPropertyEditor = ({
   onChange,
 }: IsolatedPropertyEditorProps) => {
   const parent = useJsonForms();
+  const config = useMemo(
+    () =>
+      enabled
+        ? parent.config
+        : { ...parent.config, separateReadonlyFromDisabled: false },
+    [enabled, parent.config],
+  );
   /*
     JsonForms reports once on mount with the data it was given. Writing that
     back would replace the containing object with an equal copy, which
@@ -66,6 +73,7 @@ export const IsolatedPropertyEditor = ({
   return (
     <JsonForms
       data={value}
+      config={config}
       schema={schema}
       uischema={uischema}
       renderers={renderers ?? parent.renderers ?? []}

@@ -1,3 +1,4 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import { findDetailUISchema as findUISchema } from '@chobantonov/jsonforms-react-renderer-common/core/detailUiSchema';
 import { ItemValidationIndicator } from '@chobantonov/jsonforms-react-renderer-common/validation/ItemValidationIndicator';
 import { ContainerValidationIndicator } from './ValidationIndicator';
@@ -32,10 +33,9 @@ import {
   Typography,
 } from 'antd';
 import map from 'lodash/map';
-import merge from 'lodash/merge';
 import range from 'lodash/range';
 import React, { useCallback, useMemo, useState } from 'react';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { useConfirmation } from '../util/useConfirmation';
 import { ArrayLayoutToolbar } from './ArrayToolbar';
 
@@ -122,7 +122,7 @@ const ArrayLayoutComponent = (
   const t = useI18n();
   const confirmation = useConfirmation();
   const appliedUiSchemaOptions = useMemo(
-    () => merge({}, config, uischema.options),
+    () => mergeRendererOptions(config, uischema.options),
     [config, uischema.options],
   );
   const showSortButtons = appliedUiSchemaOptions.showSortButtons;
@@ -287,7 +287,7 @@ const ArrayLayoutComponent = (
   const doDisableAdd =
     disableAdd ||
     appliedUiSchemaOptions.disableAdd ||
-    (appliedUiSchemaOptions.restrict &&
+    (appliedUiSchemaOptions.restrict !== false &&
       arraySchema !== undefined &&
       arraySchema.maxItems !== undefined &&
       data >= arraySchema.maxItems);
@@ -295,7 +295,7 @@ const ArrayLayoutComponent = (
   const doDisableRemove =
     disableRemove ||
     appliedUiSchemaOptions.disableRemove ||
-    (appliedUiSchemaOptions.restrict &&
+    (appliedUiSchemaOptions.restrict !== false &&
       arraySchema !== undefined &&
       arraySchema.minItems !== undefined &&
       data <= arraySchema.minItems);

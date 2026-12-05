@@ -16,10 +16,19 @@ import { CellModeProvider, ControlFormItem } from './cellMode';
 export const CellFrame = ({
   errors,
   path,
+  required,
   children,
-}: React.PropsWithChildren<{ errors?: string; path?: string }>) => (
+}: React.PropsWithChildren<{
+  errors?: string;
+  path?: string;
+  required?: boolean;
+}>) => (
   <CellModeProvider>
-    <ControlFormItem path={path} errors={errors || undefined}>
+    <ControlFormItem
+      path={path}
+      required={required}
+      errors={errors || undefined}
+    >
       {children}
     </ControlFormItem>
   </CellModeProvider>

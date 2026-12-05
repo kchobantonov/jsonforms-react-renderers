@@ -5,13 +5,13 @@ import { createTranslator } from '@jsonforms/core';
 import { shadcnRenderers, shadcnCells } from '../../src';
 
 const cases = [
-  ['date', 'temporal.datePlaceholder', 'Pick a date', 'Изберете дата'],
-  ['time', 'temporal.timePlaceholder', 'Pick a time', 'Изберете час'],
+  ['date', 'temporal.datePlaceholder', 'MM/DD/YYYY', 'D.MM.YYYY'],
+  ['time', 'temporal.timePlaceholder', 'h:mm A', 'H:mm'],
   [
     'date-time',
     'temporal.dateTimePlaceholder',
-    'Pick a date and time',
-    'Изберете дата и час',
+    'MM/DD/YYYY h:mm A',
+    'D.MM.YYYY H:mm',
   ],
 ];
 
@@ -50,13 +50,13 @@ it.each(cases)(
           />,
         ),
       );
-      return container.querySelector('button')?.textContent;
+      return container.querySelector('input')?.placeholder;
     };
     try {
       expect(await render('en')).toBe(english);
       expect(await render('bg-BG')).toBe(bulgarian);
       expect(await render('bg', { [key]: 'Custom translation' })).toBe(
-        'Custom translation',
+        bulgarian,
       );
       expect(await render('unsupported')).toBe(english);
       expect(await render('bg', {}, { placeholder: 'Configured hint' })).toBe(

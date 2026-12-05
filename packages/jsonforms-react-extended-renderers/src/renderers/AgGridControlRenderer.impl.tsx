@@ -1,3 +1,5 @@
+import { RequiredState } from '@chobantonov/jsonforms-react-renderer-common/controls/RequiredState';
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React, {
   useLayoutEffect,
   useState,
@@ -21,6 +23,7 @@ import { useExtendedTranslator } from '../util/useExtendedTranslator';
 import {
   composePaths,
   ControlProps,
+  getI18nKey,
   Resolve,
   createDefaultValue,
   JsonSchema,
@@ -171,6 +174,10 @@ export const createAgGridControl = ({
     const collectionErrors = usePathErrorIndicator(
       props.path,
       props.uischema.options,
+      !(
+        props.uischema.options?.hideArraySummaryValidation ??
+        props.config?.hideArraySummaryValidation
+      ),
     );
     const anchor = useRef<HTMLDivElement>(null);
     const gridApi = useRef<any>();
@@ -220,7 +227,7 @@ export const createAgGridControl = ({
     ) as JsonSchema | undefined;
     const object = items?.type === 'object' || Boolean(items?.properties);
     const options = useMemo(
-      () => ({ ...props.config, ...props.uischema.options }),
+      () => mergeRendererOptions(props.config, props.uischema.options),
       [props.config, props.uischema.options],
     );
     const editable =
@@ -360,7 +367,18 @@ export const createAgGridControl = ({
             : { value: items ?? {} },
         ).map(([field, schema]) => ({
           colId: field,
-          headerName: schema.title ?? field,
+          headerName:
+            formContext.i18n?.translate?.(
+              getI18nKey(
+                schema as JsonSchema,
+                undefined,
+                composePaths(props.path, field),
+                'label',
+              ),
+              schema.title ?? field,
+            ) ??
+            schema.title ??
+            field,
           /*
         Cells render the renderer set's own controls rather than plain text,
         so a column gets the same editor the form would use - but only for a
@@ -422,26 +440,35 @@ export const createAgGridControl = ({
               <ItemProvider
                 path={composePaths(props.path, String(event.data.index))}
               >
-                <CellShell
-                  schema={cellSchema}
-                  uischema={cellUiSchema}
+                <RequiredState
                   path={cellPath}
+                  required={
+                    object && !rowBound
+                      ? items?.required?.includes(field)
+                      : undefined
+                  }
                 >
-                  {/*
+                  <CellShell
+                    schema={cellSchema}
+                    uischema={cellUiSchema}
+                    path={cellPath}
+                  >
+                    {/*
             DispatchCell, not JsonFormsDispatch: the composite (object/array)
             cell lives in the cells registry. Dispatching a renderer instead
             picks the object renderer and inlines the whole detail form in the
             cell rather than a one-line summary.
           */}
-                  <DispatchCell
-                    schema={cellSchema}
-                    uischema={cellUiSchema}
-                    path={cellPath}
-                    enabled={editable && !(schema as any).readOnly}
-                    renderers={props.renderers}
-                    cells={props.cells}
-                  />
-                </CellShell>
+                    <DispatchCell
+                      schema={cellSchema}
+                      uischema={cellUiSchema}
+                      path={cellPath}
+                      enabled={editable && !(schema as any).readOnly}
+                      renderers={props.renderers}
+                      cells={props.cells}
+                    />
+                  </CellShell>
+                </RequiredState>
               </ItemProvider>
             );
           },
@@ -456,6 +483,7 @@ export const createAgGridControl = ({
         editable,
         cellOptions,
         props.uischema.options?.columnDefs,
+        formContext.i18n,
       ],
     );
     // Let the uischema refine the generated columns: entries are matched by

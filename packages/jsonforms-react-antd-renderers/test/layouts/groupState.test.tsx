@@ -7,7 +7,7 @@ import {
   collectBoundPaths,
   groupHasData,
   hasGroupValue,
-} from '../../src/util/groupState';
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import { GroupLayoutRenderer as GroupComponent } from '../../src/layouts/GroupLayout';
 
 const group: GroupLayout = {
@@ -44,13 +44,22 @@ describe('Group collapse and data indicator', () => {
     );
     const regions = {
       ...group,
-      cover: {
-        type: 'ImageView',
-        src: '/supplier.jpg',
-        alt: 'Supplier premises',
-      },
-      header: [{ type: 'Label', text: 'Verified' }],
-      footer: [{ type: 'Button', label: 'Verify', action: 'verifySupplier' }],
+      elements: [
+        ...group.elements,
+        {
+          type: 'ImageView',
+          src: '/supplier.jpg',
+          alt: 'Supplier premises',
+          slot: 'cover',
+        },
+        { type: 'Label', text: 'Verified', slot: 'header' },
+        {
+          type: 'Button',
+          label: 'Verify',
+          action: 'verifySupplier',
+          slot: 'footer',
+        },
+      ],
     } as GroupLayout;
     const regionRenderers = [
       ...renderers,

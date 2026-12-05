@@ -93,7 +93,7 @@ const mount = (
     open: () =>
       act(() =>
         container
-          .querySelector<HTMLButtonElement>('#shadcn-jsonforms-value')!
+          .querySelector<HTMLButtonElement>('#shadcn-jsonforms-value-picker')!
           .click(),
       ),
     pick: async (time: string) => {
@@ -248,7 +248,7 @@ describe('temporal spec contracts matching the Ant Design picker cases', () => {
 
   it('keeps an invalid stored time visible until it is edited', () => {
     const view = mount('time', 'invalid time');
-    expect(view.container.textContent).toContain('invalid time');
+    expect(view.container.querySelector('input')?.value).toBe('invalid time');
   });
 
   it('writes a valid date-time with the configured save format', async () => {
@@ -302,7 +302,7 @@ it('updates a referenced date bound when its sibling changes without clamping da
   render('2026-11-11');
   act(() =>
     container
-      .querySelector<HTMLButtonElement>('#shadcn-jsonforms-value')!
+      .querySelector<HTMLButtonElement>('#shadcn-jsonforms-value-picker')!
       .click(),
   );
   expect(

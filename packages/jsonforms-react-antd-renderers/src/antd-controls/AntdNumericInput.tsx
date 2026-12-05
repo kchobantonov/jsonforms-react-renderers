@@ -1,9 +1,9 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
+import { useNumericInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useNumericInput';
 import React from 'react';
 import { useMixedScalar } from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedScalar';
 import { CellProps, WithClassname } from '@jsonforms/core';
-import merge from 'lodash/merge';
 import { InputNumber } from 'antd';
-import { toCommittableNumber, useDebouncedChange } from '../util';
 import { AntdClearableInput } from './AntdClearableInput';
 import { CLEAR_OFFSET_WITH_HANDLES } from './AntdClearValueButton';
 
@@ -35,16 +35,15 @@ export const AntdNumericInput = React.memo(function AntdNumericInput(
       ),
     [originalHandleChange, keepSelectedType],
   );
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const inputStyle = { width: '100%' };
 
-  const [inputValue, onChange, onClear] = useDebouncedChange(
-    handleChange,
-    keepSelectedType ? 0 : '',
-    data,
-    path,
-    toCommittableNumber,
+  const numeric = useNumericInput(
+    { ...props, handleChange },
+    Boolean(props.integerOnly),
+    keepSelectedType ? 0 : undefined,
   );
+  const onClear = numeric.clear;
   return (
     // The clear button sits over the control rather than in antd's suffix,
     // because `Form.Item` feedback replaces that slot instead of composing with
@@ -53,31 +52,29 @@ export const AntdNumericInput = React.memo(function AntdNumericInput(
     <AntdClearableInput
       clearable={appliedUiSchemaOptions.clearable !== false}
       data={data}
-      enabled={enabled}
+      enabled={enabled && !props.readonly}
       offset={CLEAR_OFFSET_WITH_HANDLES}
       onClear={onClear}
     >
       <InputNumber
-        value={inputValue}
-        // antd reports a cleared field as null. Routing that through onClear
-        // rather than the debounced path commits it at once and cancels any
-        // queued keystroke, so an old callback cannot restore the value.
-        onChange={(value) =>
-          value === null || value === undefined
-            ? onClear()
-            : !props.integerOnly || Number.isInteger(Number(value))
-              ? onChange(value as never)
-              : undefined
-        }
+        stringMode
+        value={numeric.value}
+        parser={(text) => text ?? ''}
+        onStep={(value) => numeric.change(String(value))}
+        onInput={(text) => numeric.change(text)}
         className={className}
         id={id}
         disabled={!enabled}
         autoFocus={appliedUiSchemaOptions.focus}
-        step={props.integerOnly ? undefined : 0.1}
+        step={numeric.step}
         style={inputStyle}
         placeholder={appliedUiSchemaOptions.placeholder}
         {...inputProps}
+        aria-required={(props as CellProps & { required?: boolean }).required}
+        readOnly={(props as CellProps & { readonly?: boolean }).readonly}
+        status={numeric.error ? 'error' : inputProps?.status}
       />
+      {numeric.error && <span role='alert'>{numeric.error}</span>}
     </AntdClearableInput>
   );
 });

@@ -2,7 +2,7 @@ import DeleteOutlined from '@ant-design/icons/DeleteOutlined';
 import EditOutlined from '@ant-design/icons/EditOutlined';
 import { Button, Flex, Tooltip } from 'antd';
 import React from 'react';
-import { useI18n } from '../../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 export interface AntdAdditionalPropertyActionsProps {
   deleteDisabled: boolean;

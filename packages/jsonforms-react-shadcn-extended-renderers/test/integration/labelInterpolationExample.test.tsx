@@ -227,6 +227,11 @@ describe('Both together', () => {
       'Northwind Books',
     );
     expect(summary.textContent).toContain('€148.50');
+    expect(
+      [...summary.querySelectorAll('[data-text-param]')].map((span) =>
+        span.getAttribute('data-text-param'),
+      ),
+    ).toEqual(['account', 'plan', 'amount']);
     view.unmount();
   });
 
@@ -239,6 +244,7 @@ describe('Both together', () => {
     const holder = view.labelWith('Account holder')!;
     expect(holder.textContent).toContain('Ana **Petrova**');
     expect(holder.querySelector('strong')).toBeNull();
+    expect(holder.querySelector('[data-text-param]')).toBeNull();
     view.unmount();
   });
 
@@ -376,7 +382,7 @@ describe('Incorrect usage', () => {
     expect(reasons).toContain('Unknown variable: customer');
     expect(reasons).toContain("no matching overload for 'shout");
     expect(reasons).toContain('Unknown variable: nowhere');
-    expect(reasons).toContain('reserved name');
+    expect(reasons).toContain('Unknown variable: locale');
     view.unmount();
   });
 
@@ -396,15 +402,31 @@ describe('Incorrect usage', () => {
     view.unmount();
   });
 
-  /* A reserved name is not shadowed by a parameter, and that is reported. */
-  it('keeps the reserved locale rather than the parameter', async () => {
+  /* Spec 0.4 requires locale to be declared explicitly in textParams. */
+  it('keeps undeclared locale out of the text scope', async () => {
     const view = await draw('Incorrect usage');
-    expect(view.text()).toContain('reserved name: "en"');
+    expect(view.text()).toContain('Locale without a declared parameter: "".');
     view.unmount();
   });
 });
 
 describe('localization', () => {
+  it.each(['en', 'bg'])(
+    'reads the host locale through explicit parameters in %s',
+    async (locale) => {
+      const view = await draw('Locale and translation', locale);
+      expect(view.text()).toContain(
+        locale === 'en' ? 'Current language: en.' : 'Текущ език: bg.',
+      );
+      expect(view.text()).toContain(
+        locale === 'en'
+          ? 'Explicit parameter named locale: en.'
+          : 'Изрично зададен параметър с име locale: bg.',
+      );
+      view.unmount();
+    },
+  );
+
   it("evaluates the catalog's expression, not the authored fallback", async () => {
     const view = await draw('Interpolation', 'bg');
     expect(view.text()).toContain('Планът ви включва 3 места.');
@@ -415,6 +437,9 @@ describe('localization', () => {
   it('parses Markdown in the translated text too', async () => {
     const view = await draw('Both together', 'bg');
     const summary = view.labelWith('е на план Екип')!;
+    expect(summary.querySelector('[data-text-param=plan]')?.textContent).toBe(
+      'Екип',
+    );
     expect(summary.querySelector('strong')?.textContent).toBe(
       'Northwind Books',
     );

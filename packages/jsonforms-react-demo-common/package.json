@@ -13,7 +13,8 @@
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "@chobantonov/jsonforms-extended-spec": "0.2.0"
+    "@chobantonov/jsonforms-extended-spec": "catalog:",
+    "@chobantonov/jsonforms-react-renderer-common": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "catalog:",

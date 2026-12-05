@@ -6,6 +6,7 @@ import { Checkbox } from '@jsonforms-react-shadcn-ui/checkbox';
 export const ShadcnBooleanCell = ({
   data,
   enabled,
+  readonly,
   visible,
   id,
   path,
@@ -19,8 +20,10 @@ export const ShadcnBooleanCell = ({
       aria-label={path || t('control.value')}
       aria-invalid={Boolean(errors)}
       checked={typeof data === 'boolean' ? data : 'indeterminate'}
-      disabled={!enabled}
-      onCheckedChange={(checked) => handleChange(path, checked === true)}
+      disabled={!enabled || readonly}
+      onCheckedChange={(checked) => {
+        if (enabled && !readonly) handleChange(path, checked === true);
+      }}
     />
   );
 };

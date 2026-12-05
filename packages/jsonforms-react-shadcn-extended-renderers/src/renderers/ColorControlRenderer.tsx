@@ -30,10 +30,8 @@ import {
   rgbToHsb,
   toCssColor,
 } from '@chobantonov/jsonforms-react-renderer-common/formats/colorFormat';
-import {
-  resolveExtendedOption,
-  useExtendedTranslator,
-} from '@chobantonov/jsonforms-react-extended-renderers';
+import { useExtendedTranslator } from '@chobantonov/jsonforms-react-extended-renderers';
+import { resolveExtendedOption } from '@chobantonov/jsonforms-react-renderer-common/core/configNamespaces';
 
 export const colorControlTester: RankedTester = rankWith(
   2,

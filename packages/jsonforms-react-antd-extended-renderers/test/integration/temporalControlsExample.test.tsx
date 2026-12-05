@@ -69,6 +69,10 @@ const draw = (override?: any) => {
     root.render(
       <ConfigProvider theme={{ token: { motion: false } }}>
         <JsonForms
+          config={{
+            dateFormat: 'YYYY-MM-DD',
+            dateTimeFormat: 'YYYY-MM-DD HH:mm',
+          }}
           data={current}
           schema={schema as any}
           uischema={uischema as any}
@@ -151,7 +155,9 @@ describe('selected by the schema', () => {
       the picker displays it in the **viewer's** timezone, so the wall clock
       depends on where the test runs. What must hold is the shape.
     */
-    expect(view.labelled('Start time')?.value).toMatch(/^\d{2}:\d{2}$/);
+    expect(view.labelled('Start time')?.value).toMatch(
+      /^\d{1,2}:\d{2} (AM|PM)$/,
+    );
     expect(view.labelled('Send reminder at')?.value).toMatch(
       /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
     );
@@ -167,7 +173,9 @@ describe('selected by the schema', () => {
   it('shows seconds only where the display format asks for them', async () => {
     const view = draw();
     await view.selectTab('Selected by the schema');
-    expect(view.labelled('Start time')?.value).toMatch(/^\d{2}:\d{2}$/);
+    expect(view.labelled('Start time')?.value).toMatch(
+      /^\d{1,2}:\d{2} (AM|PM)$/,
+    );
     expect(view.labelled('Start time, to the second')?.value).toMatch(
       /^\d{2}:\d{2}:\d{2}$/,
     );

@@ -8,7 +8,7 @@ import {
   defaultRendererLocales,
   registerRendererLocale,
   setRendererLocales,
-} from '../../src/util/rendererLocale';
+} from '@chobantonov/jsonforms-react-renderer-common/locale/rendererLocale';
 
 /*
   `./locale.ts` already makes antd's own chrome follow the locale. The strings

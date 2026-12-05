@@ -1,3 +1,4 @@
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import {
   and,
   ControlProps,
@@ -18,10 +19,9 @@ import {
 import { withJsonFormsMultiEnumProps } from '@jsonforms/react';
 import { Flex, Form } from 'antd';
 import isEmpty from 'lodash/isEmpty';
-import merge from 'lodash/merge';
 import React from 'react';
 import { AntdCheckbox } from '../antd-controls/AntdCheckbox';
-import { useFocus } from '../util';
+import { useFocus } from '@chobantonov/jsonforms-react-renderer-common/controls/useFocus';
 
 export const EnumArrayRenderer = ({
   config,
@@ -43,7 +43,7 @@ export const EnumArrayRenderer = ({
 }: ControlProps & OwnPropsOfEnum & DispatchPropsOfMultiEnumControl) => {
   const [focused, onFocus, onBlur] = useFocus();
   const isValid = errors.length === 0;
-  const appliedUiSchemaOptions = merge({}, config, uischema.options);
+  const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
   const vertical = uischema.options?.vertical === true;
   const showDescription = !isDescriptionHidden(
     visible,

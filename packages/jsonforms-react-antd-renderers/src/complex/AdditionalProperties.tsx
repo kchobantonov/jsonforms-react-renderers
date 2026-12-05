@@ -33,16 +33,16 @@ import {
   Typography,
 } from 'antd';
 import React, { useState } from 'react';
-import { useI18n } from '../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   AdditionalPropertyNameError,
   AdditionalPropertyNameResult,
   assignOwnProperty,
   needsIsolatedEditor,
   validateAdditionalPropertyName,
-} from '../util/additionalPropertyName';
+} from '@chobantonov/jsonforms-react-renderer-common/objects/additionalPropertyName';
 import { IsolatedPropertyEditor } from '@chobantonov/jsonforms-react-renderer-common/objects/IsolatedPropertyEditor';
-import { literalPropertySchema } from '../util/literalPropertySchema';
+import { literalPropertySchema } from '@chobantonov/jsonforms-react-renderer-common/objects/literalPropertySchema';
 import { AntdAdditionalPropertyActions } from './additionalProperties/AntdAdditionalPropertyActions';
 import { AntdAdditionalPropertyRenameDialog } from './additionalProperties/AntdAdditionalPropertyRenameDialog';
 

@@ -1,3 +1,7 @@
+import {
+  registerFormElement,
+  type FormElementDefinitionOptions,
+} from '@chobantonov/jsonforms-react-renderer-common/webcomponent/registration';
 import { defaultTranslator } from '@jsonforms/core';
 import {
   FormElement,
@@ -6,11 +10,11 @@ import {
 } from '@chobantonov/jsonforms-react-renderer-common/webcomponent/element';
 import {
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   createFormsAjv,
   createAjvErrorTranslator,
   type AjvLocalizers,
 } from '@chobantonov/jsonforms-react-antd-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { antdWebcomponentCells, antdWebcomponentRenderers } from './renderers';
 import { ConfigProvider, Form, InputProps, theme as antdTheme } from 'antd';
 import { useAntdLocale } from '@chobantonov/jsonforms-react-antd-renderers';
@@ -180,7 +184,7 @@ export class JsonFormsAntdElement extends FormElement {
     const key = name.replace(/-([a-z])/g, (_, char) => char.toUpperCase());
     this.state = {
       ...this.state,
-      [key]: value,
+      [key]: this.resolveInputValue(key, value),
     };
     this.scheduleRender();
   }
@@ -319,9 +323,6 @@ export class JsonFormsAntdElement extends FormElement {
 
 export const registerJsonFormsAntd = (
   tagName = JSON_FORMS_ANTD_TAG,
-): CustomElementConstructor => {
-  const existing = customElements.get(tagName);
-  if (existing) return existing;
-  customElements.define(tagName, JsonFormsAntdElement);
-  return JsonFormsAntdElement;
-};
+  options: FormElementDefinitionOptions<FormElementState> = {},
+): CustomElementConstructor =>
+  registerFormElement(JsonFormsAntdElement, tagName, options);

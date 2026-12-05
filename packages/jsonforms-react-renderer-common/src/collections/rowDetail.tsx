@@ -1,5 +1,7 @@
 import { findDetailUISchema as findUISchema } from '../core/detailUiSchema';
 import {
+  flushPendingChanges,
+  useRegisterPendingChange,
   PendingChange,
   PendingChangesProvider,
 } from '../interaction/pendingChanges';
@@ -93,6 +95,11 @@ export const useRowDetail = (props: any) => {
     setSelection(undefined);
     draftRef.current = undefined;
   };
+  useRegisterPendingChange({
+    flush: () => undefined,
+    cancel: close,
+    isBlocked: () => Boolean(selection && options?.presentation === 'dialog'),
+  });
   const dispatch = (action: any) => {
     if (
       !enabled ||
@@ -159,7 +166,7 @@ export const useRowDetail = (props: any) => {
     ),
     apply: () => {
       if (!selection || !enabled || conflict || !draftRef.current) return;
-      pending.forEach((change) => change.flush());
+      if (!flushPendingChanges(pending)) return;
       const value = cloneDeep(Resolve.data(draftRef.current.data, rowPath));
       if (!isEqual(value, selection.source))
         context.dispatch?.(update(rowPath, () => value));

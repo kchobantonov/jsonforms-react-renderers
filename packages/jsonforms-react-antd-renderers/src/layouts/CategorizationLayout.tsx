@@ -16,7 +16,8 @@ import {
   withTranslateProps,
 } from '@jsonforms/react';
 import { CategoryHeader } from './CategoryHeader';
-import { useCategorySelection, useCategoryLabels } from '../util/categoryState';
+import { useCategoryLabels } from '../util/categoryState';
+import { useCategorySelection } from '@chobantonov/jsonforms-react-renderer-common/layout/categoryState';
 import {
   AjvProps,
   AntdLayoutRenderer,

@@ -2,7 +2,10 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JsonForms, withJsonFormsLayoutProps } from '@jsonforms/react';
 import { GroupLayout, RuleEffect } from '@jsonforms/core';
-import { groupHasData, hasGroupValue } from '../../src/util/groupState';
+import {
+  groupHasData,
+  hasGroupValue,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import { ShadcnGroupLayout as GroupComponent } from '../../src/layouts/GroupLayout';
 
 const group: GroupLayout = {
@@ -39,13 +42,22 @@ describe('Group collapse and data indicator', () => {
     );
     const regions = {
       ...group,
-      cover: {
-        type: 'ImageView',
-        src: '/supplier.jpg',
-        alt: 'Supplier premises',
-      },
-      header: [{ type: 'Label', text: 'Verified' }],
-      footer: [{ type: 'Button', label: 'Verify', action: 'verifySupplier' }],
+      elements: [
+        ...group.elements,
+        {
+          type: 'ImageView',
+          src: '/supplier.jpg',
+          alt: 'Supplier premises',
+          slot: 'cover',
+        },
+        { type: 'Label', text: 'Verified', slot: 'header' },
+        {
+          type: 'Button',
+          label: 'Verify',
+          action: 'verifySupplier',
+          slot: 'footer',
+        },
+      ],
     } as GroupLayout;
     const regionRenderers = [
       ...renderers,

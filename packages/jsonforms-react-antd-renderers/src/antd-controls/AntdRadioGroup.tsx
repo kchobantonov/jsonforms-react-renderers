@@ -1,3 +1,4 @@
+import { guardedControlChange } from '@chobantonov/jsonforms-react-renderer-common/controls/mutation';
 import React from 'react';
 import { CellProps, OwnPropsOfEnum, WithClassname } from '@jsonforms/core';
 import { Flex, Radio } from 'antd';
@@ -10,15 +11,8 @@ export const AntdRadioGroup = React.memo(function AntdRadioGroup(
       inputProps?: React.ComponentProps<typeof Radio.Group>;
     },
 ) {
-  const {
-    data,
-    options = [],
-    handleChange,
-    path,
-    enabled,
-    uischema,
-    inputProps,
-  } = props;
+  const { data, options = [], path, enabled, uischema, inputProps } = props;
+  const handleChange = guardedControlChange(props);
   /*
     `options.vertical` is the single orientation encoding for a radio group:
     false (the default) arranges the choices in a row that may wrap, true
@@ -33,7 +27,7 @@ export const AntdRadioGroup = React.memo(function AntdRadioGroup(
   return (
     <Radio.Group
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
-      disabled={!enabled}
+      disabled={!enabled || props.readonly}
       value={(options || []).findIndex((option) => isEqual(option.value, data))}
       // Guarded as well as disabled: the specification requires mutation
       // handlers to enforce the same rules as the visible state, so that

@@ -1,7 +1,11 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ValidationIcon } from '../complex/ValidationIcon';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
-import { useGroupHeaderTitle } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
+import {
+  useGroupRegions,
+  useGroupState,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import React from 'react';
 import { Card, Collapse, theme as antTheme } from 'antd';
 import {
@@ -15,9 +19,9 @@ import {
 } from '@jsonforms/core';
 import { JsonFormsDispatch, withJsonFormsLayoutProps } from '@jsonforms/react';
 import { AntdLayoutRenderer } from '../util/layout';
-import { useGroupState } from '../util/groupState';
-import { useI18n } from '../util/translate';
-import { useContainerValidation } from '../util/validationIndicator';
+
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import { useContainerValidation } from '@chobantonov/jsonforms-react-renderer-common/validation/validationIndicator';
 import { ContainerIndicator, DataDotIcon } from './ContainerIndicator';
 import { ContainerValidationIndicator } from './ValidationIndicator';
 
@@ -51,13 +55,9 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
   const objectDetail = React.useContext(ObjectDetailContext);
   const additional =
     objectDetail?.uischema === props.uischema ? objectDetail.additional : null;
-  const layout = props.uischema as GroupLayout;
-  const regions = layout as GroupLayout & {
-    cover?: UISchemaElement;
-    header?: UISchemaElement[];
-    footer?: UISchemaElement[];
-  };
-  const headerTitle = useGroupHeaderTitle(props.path, regions.header);
+  const regions = useGroupRegions(props.uischema, props.path);
+  const layout = { ...props.uischema, elements: regions.body } as GroupLayout;
+  const headerTitle = regions.title;
   if (!props.visible) return null;
   const renderRegion = (element: UISchemaElement, key: string) => (
     <JsonFormsDispatch
@@ -74,10 +74,10 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
     <div data-group-cover>{renderRegion(regions.cover, 'cover')}</div>
   ) : null;
   const headerContent = regions.header?.map((element, index) =>
-    renderRegion(element, `header-${index}`),
+    renderRegion(element, `header-${layoutChildKey(regions.header!, index)}`),
   );
   const footer = regions.footer?.map((element, index) =>
-    renderRegion(element, `footer-${index}`),
+    renderRegion(element, `footer-${layoutChildKey(regions.footer!, index)}`),
   );
 
   // One string for the tooltip and the accessible name, so the two cannot
@@ -137,7 +137,7 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
   );
   const style = { marginBottom: '10px', width: '100%' };
 
-  if (!regions.cover && !regions.header?.length && !footer?.length) {
+  if (!regions.hasRegions) {
     if (group.collapsible) {
       return (
         <section
@@ -215,9 +215,27 @@ export const GroupLayoutRenderer = (props: LayoutProps) => {
       >
         <div data-group-header style={{ minWidth: 0 }}>
           <Card.Meta
-            title={headerContent?.[0] ?? props.label ?? undefined}
+            title={
+              headerContent?.length ? undefined : (props.label ?? undefined)
+            }
             description={
-              headerContent?.length ? headerContent.slice(1) : undefined
+              headerContent?.length
+                ? headerContent.map((element, index) => (
+                    <div
+                      key={element.key}
+                      style={{
+                        color:
+                          index === 0
+                            ? token.colorTextHeading
+                            : token.colorTextDescription,
+                        fontWeight:
+                          index === 0 ? token.fontWeightStrong : undefined,
+                      }}
+                    >
+                      {element}
+                    </div>
+                  ))
+                : undefined
             }
           />
         </div>

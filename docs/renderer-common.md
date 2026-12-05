@@ -8,8 +8,8 @@ extended renderers. Demo application state stays in `jsonforms-react-demo-common
 ## Specification ownership
 
 The portable contracts, schemas, examples, and TypeScript authoring helpers are
-owned by the installed `@chobantonov/jsonforms-extended-spec@0.2.0` package.
-The [renderer/demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.2.0/docs/renderer-and-demo.md) defines the shared presentation and host requirements. This document describes how the React packages implement those contracts.
+owned by the installed `@chobantonov/jsonforms-extended-spec@1.1.0` package.
+The [renderer/demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/renderer-and-demo.md) defines the shared presentation and host requirements. This document describes how the React packages implement those contracts.
 
 | Contract                                        | Common implementation                                                                                                                        | Family-owned implementation                                                   |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ The [renderer/demo guide](https://github.com/kchobantonov/jsonforms-extended-spe
 | Composite cells (§18.13–14)                     | `cellMode`, `compositeActions`, `compositeSummary`, `uiSchemaCycle`                                                                          | Cell frames, validation tooltips and detail dialogs                           |
 | Value conversion (§18)                          | `numeric`, `formats/dateValues`, `temporalFormats`, `temporalBounds`, `colorFormat`, `maskFormat`, `maskControls`, legacy `duration` helpers | Picker format mapping, picker events, upload controls and widget presentation |
 | Editor detail selection                         | `core/detailUiSchema`, `rowDetail`                                                                                                           | Native dialogs and detail dispatch                                            |
-| Conditional object fields                       | `conditionalFields`                                                                                                                          | Object renderer opt-in, layout and diagnostics                                |
+| Conditional object fields                       | `conditionalFields`                                                                                                                          | Object and layout entry opt-in, projection ownership and diagnostics          |
 | Recursive node trees                            | `RecursiveTreeRenderer`, `recursiveTree`                                                                                                     | Native tree rows, actions and selected-node presentation                      |
 | Container error summaries                       | `errorSummary`, `validationIndicator`                                                                                                        | Icons, tooltips and inline feedback                                           |
 | Small React/web utilities                       | `useFocus`, `useClearAffordance`, `visuallyHidden`                                                                                           | Actual buttons, icons and focus targets                                       |
@@ -88,3 +88,13 @@ extended package also handles ISO week durations such as `P2W`.
 See the [common package README](../packages/jsonforms-react-renderer-common/README.md)
 for import examples and the [development checks](linting-and-formatting.md)
 for focused test commands.
+
+Shared utilities are imported from their owning common modules. Renderer-local
+compatibility files such as Ant Design's `util/debounce`, `util/tuple`, and
+`util/groupState`, plus extended's `util/additionalErrors`, have been removed.
+The renderer package roots no longer forward those utilities. For example:
+
+```ts
+import { useDebouncedChange } from '@chobantonov/jsonforms-react-renderer-common/controls/useDebouncedChange';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
+```

@@ -1,8 +1,14 @@
+import {
+  usePendingChanges,
+  flushPendingChanges,
+} from '@chobantonov/jsonforms-react-renderer-common/interaction/pendingChanges';
+import { flushSync } from 'react-dom';
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import React, {
   useMemo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -177,6 +183,11 @@ export const createButtonRenderer = ({
     const text = useI18n();
     const handleAction = useHandleAction();
     const ctx = useJsonForms();
+    const latestContext = useRef(ctx);
+    useLayoutEffect(() => {
+      latestContext.current = ctx;
+    }, [ctx]);
+    const pendingChanges = usePendingChanges();
 
     /*
       "Pending/loading covers the complete fireActionEvent promise. Duplicate
@@ -212,6 +223,12 @@ export const createButtonRenderer = ({
       if (running.current) {
         return;
       }
+      let ready = true;
+      if (pendingChanges)
+        flushSync(() => {
+          ready = flushPendingChanges(pendingChanges);
+        });
+      if (!ready) return;
       running.current = true;
       setPending(true);
       const event = {
@@ -219,7 +236,7 @@ export const createButtonRenderer = ({
         label,
         params,
         element: element as UISchemaElement,
-        context: ctx,
+        context: latestContext.current,
       };
       try {
         /*
@@ -250,7 +267,7 @@ export const createButtonRenderer = ({
         running.current = false;
         setPending(false);
       }
-    }, [action, label, params, script, element, handleAction, ctx]);
+    }, [action, label, params, script, element, handleAction, pendingChanges]);
 
     /*
       Both present is an authoring mistake that the XOR type makes impossible

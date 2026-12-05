@@ -25,7 +25,7 @@ describe('ShadcnDateControl', () => {
     const markup = renderMarkup(<ShadcnDateControl {...props} />);
 
     expect(markup).toContain('type="button"');
-    expect(markup).toContain('Jun');
+    expect(markup).toContain('value="06/02/1985"');
     expect(markup).not.toContain('type="date"');
     expect(markup).toContain('aria-label="Clear date"');
     expect(markup).toContain('group-hover:opacity-100');
@@ -40,7 +40,7 @@ describe('ShadcnDateControl', () => {
     await act(async () => root.render(<ShadcnDateControl {...props} />));
     await act(async () => {
       container
-        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-birthDate')
+        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-birthDate-picker')
         ?.click();
     });
 
@@ -69,6 +69,7 @@ it('uses month and year controls and preserves the configured save and display f
             ...props.uischema,
             options: {
               views: ['year', 'month'],
+              showActions: true,
               dateFormat: 'YYYY.MM',
               dateSaveFormat: 'YYYY-MM',
             },
@@ -76,10 +77,10 @@ it('uses month and year controls and preserves the configured save and display f
         />,
       ),
     );
-    expect(container.textContent).toContain('2024.01');
+    expect(container.querySelector('input')?.value).toBe('2024.01');
     await act(async () =>
       container
-        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-birthDate')!
+        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-birthDate-picker')!
         .click(),
     );
     expect(document.body.querySelector('[data-slot="calendar"]')).toBeNull();
@@ -95,7 +96,7 @@ it('uses month and year controls and preserves the configured save and display f
         .find((button) => button.textContent === 'Apply')!
         .click(),
     );
-    expect(handleChange).toHaveBeenCalledWith('birthDate', '2024-01');
+    expect(handleChange).not.toHaveBeenCalled();
   } finally {
     await act(async () => root.unmount());
     container.remove();

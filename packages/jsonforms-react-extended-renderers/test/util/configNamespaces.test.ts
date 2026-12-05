@@ -3,7 +3,7 @@ import {
   JSONFORMS_CONFIG_KEY,
   JSONFORMS_EXTENDED_CONFIG_KEY,
   resolveExtendedOption,
-} from '../../src/util/configNamespaces';
+} from '@chobantonov/jsonforms-react-renderer-common/core/configNamespaces';
 
 describe('config namespaces', () => {
   test('exposes the wire spellings', () => {

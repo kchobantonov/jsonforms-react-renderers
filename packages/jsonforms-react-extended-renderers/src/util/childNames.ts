@@ -43,7 +43,7 @@ export const resolveChildNames = (
     { length: children.length },
     () => undefined,
   );
-  const byName: Record<string, number> = {};
+  const byName: Record<string, number> = Object.create(null);
   const diagnostics: string[] = [];
 
   /*

@@ -1,3 +1,4 @@
+import type { TextParamSubstitution } from './textParamSpans';
 import { Translate, evaluateWith } from './celEnvironment';
 import { TemplateSegment, hasExpressions, splitTemplate } from './interpolate';
 
@@ -87,6 +88,7 @@ export interface TemplateResult {
   text: string;
   /** One per expression that could not be rendered. Never thrown. */
   failures: string[];
+  substitutions?: TextParamSubstitution[];
 }
 
 /**
@@ -126,6 +128,23 @@ const display = (value: unknown): { text: string; failure?: string } => {
   }
 };
 
+function recordTextParam(
+  substitutions: TextParamSubstitution[],
+  source: string,
+  scope: Record<string, unknown>,
+  value: string,
+  start: number,
+) {
+  const name = source.trim();
+  if (
+    value &&
+    /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) &&
+    name !== 'locale' &&
+    Object.prototype.hasOwnProperty.call(scope, name)
+  )
+    substitutions.push({ name, start, end: start + value.length });
+}
+
 /**
  * Renders the segments, substituting each expression's value.
  *
@@ -147,9 +166,13 @@ export const renderTemplate = (
   escape: (text: string) => string = (text) => text,
   locale?: string,
   translate?: Translate,
+  trackParameters = false,
 ): TemplateResult => {
   const failures: string[] = [];
   let text = '';
+  const substitutions: TextParamSubstitution[] | undefined = trackParameters
+    ? []
+    : undefined;
   for (const segment of segments) {
     if (segment.kind === 'literal') {
       text += segment.text;
@@ -162,7 +185,16 @@ export const renderTemplate = (
       if (failure) {
         failures.push(`${segment.source.trim()} ${failure}`);
       }
-      text += escape(rendered);
+      const value = escape(rendered);
+      if (substitutions)
+        recordTextParam(
+          substitutions,
+          segment.source,
+          scope,
+          value,
+          text.length,
+        );
+      text += value;
     } catch (error) {
       /*
         Absent data contributes empty text and nothing else; anything else is
@@ -175,7 +207,7 @@ export const renderTemplate = (
       }
     }
   }
-  return { text, failures };
+  return { text, failures, ...(substitutions ? { substitutions } : {}) };
 };
 
 /**

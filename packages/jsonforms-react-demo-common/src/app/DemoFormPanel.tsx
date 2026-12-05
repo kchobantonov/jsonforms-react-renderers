@@ -3,10 +3,12 @@ import type { JsonFormsInitStateProps } from '@jsonforms/react';
 import type { JsonFormsI18nState, ValidationMode } from '@jsonforms/core';
 import {
   ActionEvent,
-  AdditionalErrorStore,
   ExtendedJsonForms,
-  createAdditionalErrorStore,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import {
+  AdditionalErrorStore,
+  createAdditionalErrorStore,
+} from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import type { DemoMode } from './demoPreferences';
 import type { DemoWrapperProps } from './types';
 import { WebComponentHost } from './WebComponentHost';

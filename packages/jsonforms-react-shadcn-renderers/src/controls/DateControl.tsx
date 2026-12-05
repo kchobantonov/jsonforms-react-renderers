@@ -1,3 +1,6 @@
+import { TemporalTrigger, TemporalClear } from '../components/TemporalButtons';
+import { TemporalInput } from '../components/TemporalInput';
+import { TemporalActions } from '../components/TemporalActions';
 import { resolveIntlLocale } from '@chobantonov/jsonforms-react-renderer-common/locale/intl';
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { useTemporalControl } from '../util/useTemporalControl';
@@ -7,9 +10,7 @@ import {
   RankedTester,
   rankWith,
 } from '@jsonforms/core';
-import { CalendarIcon, X } from 'lucide-react';
 import React from 'react';
-import { format } from 'date-fns/format';
 import { parse } from 'date-fns/parse';
 import { isValid } from 'date-fns/isValid';
 import { useJsonForms } from '@jsonforms/react';
@@ -20,14 +21,8 @@ import {
   SelectContent,
   SelectItem,
 } from '@jsonforms-react-shadcn-ui/select';
-import { Button } from '@jsonforms-react-shadcn-ui/button';
 import { Calendar } from '@jsonforms-react-shadcn-ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@jsonforms-react-shadcn-ui/popover';
-import { formatDisplayDate } from '../util/dateTime';
+import { Popover, PopoverContent } from '@jsonforms-react-shadcn-ui/popover';
 import { InputShell, makeId } from './InputControl';
 
 export const ShadcnDateControl = (props: ControlProps) => {
@@ -78,9 +73,12 @@ export const ShadcnDateControl = (props: ControlProps) => {
 
   const id = makeId(path, label);
 
+  const chooseMonthYear = (value: Date) => {
+    setDraft(value);
+    temporal.stage(value);
+  };
   const disabledDates = temporal.disabledDate;
   const { min, max } = temporal;
-  const { placeholder } = temporal;
 
   return (
     <InputShell
@@ -89,35 +87,19 @@ export const ShadcnDateControl = (props: ControlProps) => {
       label={label}
       required={required}
       description={description}
-      errors={errors}
+      errors={[errors, temporal.error].filter(Boolean).join('\n')}
     >
       <div className='group relative w-full'>
         <Popover
           open={open}
           onOpenChange={(value) => {
+            if (!value) temporal.cancel();
             if (value) setDraft(selected ?? new Date());
             setOpen(value);
           }}
         >
-          <PopoverTrigger asChild>
-            <Button
-              id={id}
-              type='button'
-              variant='outline'
-              disabled={!enabled || props.readonly}
-              autoFocus={uischema.options?.focus === true}
-              aria-invalid={!!errors}
-              className='w-full justify-start pr-10 text-left font-normal data-[empty=true]:text-muted-foreground'
-              data-empty={!selected}
-            >
-              <CalendarIcon className='h-4 w-4' />
-              {selected
-                ? typeof options.dateFormat === 'string'
-                  ? format(selected, datePattern(options.dateFormat))
-                  : formatDisplayDate(selected, ctx.i18n?.locale)
-                : placeholder}
-            </Button>
-          </PopoverTrigger>
+          <TemporalInput props={props} temporal={temporal} id={id} />
+          <TemporalTrigger props={props} temporal={temporal} time={false} />
           <PopoverContent align='start' className='w-auto p-0'>
             {monthYearOnly ? (
               <div className='space-y-4 p-3'>
@@ -125,7 +107,9 @@ export const ShadcnDateControl = (props: ControlProps) => {
                   <Select
                     value={String(draft.getMonth())}
                     onValueChange={(value) =>
-                      setDraft(new Date(draft.getFullYear(), Number(value), 1))
+                      chooseMonthYear(
+                        new Date(draft.getFullYear(), Number(value), 1),
+                      )
                     }
                   >
                     <SelectTrigger
@@ -150,7 +134,9 @@ export const ShadcnDateControl = (props: ControlProps) => {
                   <Select
                     value={String(draft.getFullYear())}
                     onValueChange={(value) =>
-                      setDraft(new Date(Number(value), draft.getMonth(), 1))
+                      chooseMonthYear(
+                        new Date(Number(value), draft.getMonth(), 1),
+                      )
                     }
                   >
                     <SelectTrigger
@@ -177,36 +163,21 @@ export const ShadcnDateControl = (props: ControlProps) => {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className='flex justify-end gap-2'>
-                  <Button
-                    variant='outline'
-                    type='button'
-                    onClick={() => setOpen(false)}
-                  >
-                    {text('control.cancel')}
-                  </Button>
-                  <Button
-                    type='button'
-                    disabled={!!((min && draft < min) || (max && draft > max))}
-                    onClick={() => {
-                      temporal.commit(draft);
-                      setOpen(false);
-                    }}
-                  >
-                    {text('control.apply')}
-                  </Button>
-                </div>
+                <TemporalActions
+                  temporal={temporal}
+                  close={() => setOpen(false)}
+                />
               </div>
             ) : (
               <Calendar
                 mode='single'
-                selected={selected}
+                selected={temporal.staged ?? selected}
                 defaultMonth={selected}
                 onSelect={(date) => {
-                  if (date) temporal.commit(date);
+                  if (date) temporal.stage(date);
                   else if (enabled && !props.readonly)
                     handleChange(path, undefined);
-                  setOpen(false);
+                  if (!temporal.options.showActions) setOpen(false);
                 }}
                 disabled={disabledDates}
                 captionLayout='dropdown'
@@ -214,24 +185,15 @@ export const ShadcnDateControl = (props: ControlProps) => {
                 endMonth={max ?? new Date(calendarYear + 20, 11)}
               />
             )}
+            {!monthYearOnly && (
+              <TemporalActions
+                temporal={temporal}
+                close={() => setOpen(false)}
+              />
+            )}
           </PopoverContent>
         </Popover>
-        {selected &&
-        enabled &&
-        !props.readonly &&
-        (uischema.options?.clearable ?? props.config?.clearable ?? true) ? (
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon'
-            className='absolute end-1 top-1 h-8 w-8 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100'
-            aria-label={text('temporal.clearDate')}
-            title={text('temporal.clearDate')}
-            onClick={() => handleChange(path, undefined)}
-          >
-            <X className='h-4 w-4' />
-          </Button>
-        ) : null}
+        <TemporalClear props={props} cancel={temporal.cancel} />
       </div>
     </InputShell>
   );

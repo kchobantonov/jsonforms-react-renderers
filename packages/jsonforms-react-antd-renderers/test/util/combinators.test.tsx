@@ -9,7 +9,7 @@ import {
   branchChangeData,
   discardedByBranchChange,
   enclosingPropertyNames,
-} from '../../src/util/combinators';
+} from '@chobantonov/jsonforms-react-renderer-common/composition/combinators';
 
 /*
   The two combinator contracts that were being broken, both of them about data

@@ -4,7 +4,7 @@ import EyeInvisibleOutlined from '@ant-design/icons/EyeInvisibleOutlined';
 import EyeOutlined from '@ant-design/icons/EyeOutlined';
 import { Button, Flex, Input, Tooltip, Tree, Typography } from 'antd';
 import type { DataNode } from 'antd/es/tree';
-import { useI18n } from '../../util/translate';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import React, { useMemo, useState } from 'react';
 import { AntdAdditionalPropertyRenameDialog } from '../additionalProperties/AntdAdditionalPropertyRenameDialog';
 import { AntdJsonTypeIcon } from './AntdJsonTypeIcon';
@@ -13,7 +13,7 @@ import {
   MixedTreeNode,
   MixedTreePath,
   mixedTreeLabel,
-} from './mixedTree';
+} from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedTree';
 
 export interface AntdMixedTreeProps {
   domainTree?: boolean;
@@ -55,7 +55,7 @@ export const AntdMixedTree = ({
   const normalizedSearch = search.trim().toLowerCase();
   const nodeMap = new Map<string, MixedTreeNode>();
   const renameError = renamingNode
-    ? validateRename(renamingNode, renameValue.trim())
+    ? validateRename(renamingNode, renameValue)
     : undefined;
   const searchExpandedKeys = useMemo(() => {
     if (!normalizedSearch) return [];
@@ -259,8 +259,8 @@ export const AntdMixedTree = ({
         disabled={
           !renamingNode ||
           Boolean(renameError) ||
-          !renameValue.trim() ||
-          renameValue.trim() ===
+          !renameValue ||
+          renameValue ===
             (domainTree
               ? renamingNode.label
               : String(renamingNode.path[renamingNode.path.length - 1]))
@@ -277,7 +277,7 @@ export const AntdMixedTree = ({
         onChange={setRenameValue}
         onRename={() => {
           if (!renamingNode || renameError) return;
-          onRename(renamingNode, renameValue.trim());
+          onRename(renamingNode, renameValue);
           closeRename();
         }}
         value={renameValue}

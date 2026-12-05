@@ -1,6 +1,17 @@
+import {
+  groupRegions,
+  groupHeaderLabel,
+  visibleGroupContent,
+} from './groupRegions';
+import { isOmittedTemplateChild } from './layoutIdentity';
 import { useTranslator } from '../locale/translate';
 import { useDynamicTreeResolver } from '../dynamic/DynamicUiProvider';
-import { Resolve, toDataPathSegments, UISchemaElement } from '@jsonforms/core';
+import {
+  Resolve,
+  toDataPathSegments,
+  UISchemaElement,
+  isVisible,
+} from '@jsonforms/core';
 import { JSONFORMS_EXTENDED_CONFIG_KEY } from '../core/configNamespaces';
 import { useJsonForms } from '@jsonforms/react';
 import { useCallback, useId, useMemo, useState } from 'react';
@@ -50,6 +61,7 @@ export const collectBoundPaths = (element: UISchemaElement): BoundPath[] => {
   }
   const paths: BoundPath[] = [];
   const walk = (node: UISchemaElement) => {
+    if (isOmittedTemplateChild(node)) return;
     const candidate = node as UISchemaElement & {
       scope?: string;
       elements?: UISchemaElement[];
@@ -187,15 +199,41 @@ export const resolveCollapsed = (
     config?.jsonformsExtended?.collapsed ??
     false) === true;
 
-export function useGroupHeaderTitle(path: string, header?: UISchemaElement[]) {
+export function useGroupRegions(uischema: UISchemaElement, path: string) {
+  const context = useJsonForms();
+  const resolve = useDynamicTreeResolver(path);
+  const effective = resolve(uischema);
+  const regions = groupRegions(effective);
+  const visible = (element: UISchemaElement) =>
+    context.core?.ajv
+      ? isVisible(
+          element,
+          context.core.data,
+          path,
+          context.core.ajv,
+          context.config,
+        )
+      : true;
+  const header = regions.header.filter((element) =>
+    visibleGroupContent(element, visible),
+  );
+  const label = header.length
+    ? groupHeaderLabel(header[0], visible)
+    : undefined;
   const translate = useTranslator();
-  const resolveHeader = useDynamicTreeResolver(path);
-  const headerLabel = header
-    ?.map(resolveHeader)
-    .find((element) => element.type === 'Label') as
-    | { text?: string; i18n?: string }
-    | undefined;
-  return headerLabel?.i18n
-    ? translate(`${headerLabel.i18n}.text`, headerLabel.text || '')
-    : headerLabel?.text;
+  const title = label?.i18n
+    ? translate(`${label.i18n}.text`, label.text || '')
+    : label?.text;
+  return {
+    ...regions,
+    header,
+    title,
+    cover:
+      regions.cover && visibleGroupContent(regions.cover, visible)
+        ? regions.cover
+        : undefined,
+    footer: regions.footer.filter((element) =>
+      visibleGroupContent(element, visible),
+    ),
+  };
 }

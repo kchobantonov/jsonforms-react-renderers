@@ -1,4 +1,8 @@
-import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import {
+  textParamSpansEnabled,
+  renderTextParamSpans,
+  type TextParamSubstitution,
+} from '../util/textParamSpans';
 import type { ItemContext } from '@chobantonov/jsonforms-react-renderer-common/cells/CellSummary';
 import {
   LabelProps,
@@ -14,7 +18,6 @@ import {
   buildNamespaceScope,
   dynamicValuesEnabled,
   hasExpressions,
-  reservedParamNames,
   splitTemplate,
   wantsInterpolation,
 } from '../util/interpolate';
@@ -115,7 +118,6 @@ export const MarkupLabelRendererComponent = ({
   typography,
 }: MarkupLabelProps) => {
   const t = useExtendedTranslator();
-  const ownedText = useI18n();
   const ctx = useJsonForms();
   if (visible === false) {
     return null;
@@ -123,6 +125,8 @@ export const MarkupLabelRendererComponent = ({
   const options = uischema?.options as Record<string, unknown> | undefined;
   const request = resolveMarkup(options, config);
   const content = text ?? '';
+  const markParameters =
+    request.interpolate && textParamSpansEnabled(options, config);
 
   const diagnostic = request.diagnostic ? (
     <span
@@ -182,7 +186,6 @@ export const MarkupLabelRendererComponent = ({
         dynamicAllowed: dynamicValuesEnabled(config),
       })
     : {};
-  const reserved = reservedParamNames(textParams);
 
   /*
     A refusal shows the diagnostic AND the text. A Label's text is inert
@@ -214,7 +217,10 @@ export const MarkupLabelRendererComponent = ({
     on its way: when interpolation is in play this is called with the
     resolved string rather than the authored one.
   */
-  const parsed = (source: string) => (
+  const parsed = (
+    source: string,
+    substitutions?: readonly TextParamSubstitution[],
+  ) => (
     /*
       Both fallbacks are the text itself, not a spinner and not an error.
       The chunk usually arrives within a frame, and a paragraph of prose
@@ -229,6 +235,7 @@ export const MarkupLabelRendererComponent = ({
       <Suspense fallback={source}>
         <LazyMarkdownText
           text={source}
+          substitutions={substitutions}
           profile={markdownProfile(config)}
           urlPolicy={resolveUrlPolicy(config)}
         />
@@ -236,8 +243,13 @@ export const MarkupLabelRendererComponent = ({
     </LoadBoundary>
   );
 
-  const body = (source: string): React.ReactNode =>
-    request.markdown ? parsed(source) : source;
+  const body = (
+    source: string,
+    substitutions?: readonly TextParamSubstitution[],
+  ): React.ReactNode =>
+    request.markdown
+      ? parsed(source, substitutions)
+      : renderTextParamSpans(source, substitutions);
 
   const wrap = (node: React.ReactNode, extra?: React.ReactNode) => {
     const inner = Typography ? (
@@ -283,6 +295,7 @@ export const MarkupLabelRendererComponent = ({
   return wrap(
     <InterpolatedText
       segments={expressions}
+      trackParameters={markParameters}
       textParams={textParams}
       namespaceScope={namespaceScope}
       locale={ctx.i18n?.locale}
@@ -292,20 +305,15 @@ export const MarkupLabelRendererComponent = ({
     >
       {(result) => (
         <>
-          {body(result.text)}
-          {result.failures.length > 0 || reserved.length > 0 ? (
+          {body(result.text, result.substitutions)}
+          {result.failures.length > 0 ? (
             <span
               role='alert'
               data-markup-diagnostic='interpolationFailed'
               style={DIAGNOSTIC_STYLE}
             >
               {t('markup.interpolationFailed', {
-                detail: [
-                  ...reserved.map((name) =>
-                    ownedText('markup.reservedParam', { name }),
-                  ),
-                  ...result.failures,
-                ].join('; '),
+                detail: result.failures.join('; '),
               })}
             </span>
           ) : null}

@@ -28,10 +28,12 @@ import {
 import {
   ExtendedJsonForms,
   HandleActionContext,
-  NO_STORE_DIAGNOSTIC,
-  createAdditionalErrorStore,
   monacoControlTester,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import {
+  NO_STORE_DIAGNOSTIC,
+  createAdditionalErrorStore,
+} from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { ShadcnMonacoControlRenderer } from '../../src/renderers/ShadcnMonacoControlRenderer';
 import { shadcnExtendedRenderers } from '../../src';
 

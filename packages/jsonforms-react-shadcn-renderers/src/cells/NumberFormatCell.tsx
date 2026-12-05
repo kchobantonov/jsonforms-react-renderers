@@ -28,7 +28,6 @@ export const ShadcnNumberFormatCell = (
         aria-invalid={Boolean(props.errors)}
         autoFocus={options.focus}
         placeholder={options.placeholder}
-        maxLength={props.schema.maxLength}
         onChange={(event) =>
           props.handleChange(
             props.path,

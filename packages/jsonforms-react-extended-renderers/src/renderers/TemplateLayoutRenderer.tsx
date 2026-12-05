@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import {
   useDynamicElements,
   useDynamicExternal,
@@ -146,6 +147,7 @@ export const TemplateLayoutRenderer = ({
       return {
         ...element,
         [ElementRender]: function TemplateElement() {
+          if (isOmittedTemplateChild(element)) return <></>;
           return (
             <TemplateElementControl
               key={key}

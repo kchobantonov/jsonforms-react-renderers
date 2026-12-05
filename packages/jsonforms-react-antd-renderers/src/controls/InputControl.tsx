@@ -5,11 +5,11 @@ import { InputAdornments } from '@chobantonov/jsonforms-react-renderer-common/co
 
 import { AntdCheckbox } from '../antd-controls';
 import { ControlFormItem, useCellMode } from '../util';
-import { usePreTouchErrors } from '../util/preTouchErrors';
+import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
 import {
   clearedDynamicPropertyValue,
   useDynamicProperty,
-} from '../util/dynamicProperties';
+} from '@chobantonov/jsonforms-react-renderer-common/objects/dynamicProperties';
 
 export interface WithInput {
   input: any;
@@ -83,6 +83,7 @@ export const InputControl = (props: ControlProps & WithInput) => {
             onFocus,
             onBlur,
             'aria-describedby': helpId,
+            'aria-required': required,
           }}
           id={id + '-input'}
           isValid={isValid}

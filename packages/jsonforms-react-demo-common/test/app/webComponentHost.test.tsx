@@ -2,7 +2,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vite-plus/test';
-import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { WebComponentHost } from '../../src/app/WebComponentHost';
 
 it('passes the emitting form’s error store to the demo action handler', () => {

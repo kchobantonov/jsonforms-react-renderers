@@ -1,5 +1,6 @@
 import type { ValidationMode } from '@jsonforms/core';
 import { parseJson, type JsonInput } from './input';
+import { cloneElementDefaults } from './registration';
 
 export type FormElementState = {
   external?: JsonInput;
@@ -41,6 +42,24 @@ export const formAttributes = [
 
 export abstract class FormElement extends HTMLElement {
   protected abstract state: FormElementState;
+  private registrationDefaults: FormElementState = {};
+
+  protected initializeDefaults(defaults: FormElementState) {
+    this.registrationDefaults = cloneElementDefaults({
+      ...this.state,
+      ...defaults,
+    });
+    this.state = cloneElementDefaults(this.registrationDefaults);
+  }
+
+  protected resolveInputValue(name: string, value: JsonInput) {
+    return value === undefined
+      ? cloneElementDefaults(
+          this.registrationDefaults[name as keyof FormElementState],
+        )
+      : value;
+  }
+
   protected abstract setValue(name: string, value: JsonInput): void;
   protected readFormInput() {
     const schema = parseJson(this.state.schema);
@@ -48,8 +67,12 @@ export abstract class FormElement extends HTMLElement {
     if (schema === undefined && data == null) return undefined;
     return { schema, data };
   }
-  attributeChangedCallback(name: string, _oldValue: string, newValue: string) {
-    this.setValue(name, newValue);
+  attributeChangedCallback(
+    name: string,
+    _oldValue: string,
+    newValue: string | null,
+  ) {
+    this.setValue(name, newValue === null ? undefined : newValue);
   }
 
   set data(value: JsonInput) {

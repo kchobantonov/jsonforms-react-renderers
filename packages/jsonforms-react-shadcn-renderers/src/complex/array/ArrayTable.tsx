@@ -1,3 +1,4 @@
+import { RequiredState } from '@chobantonov/jsonforms-react-renderer-common/controls/RequiredState';
 import {
   CollectionErrorNavigation,
   RowErrorCount,
@@ -26,12 +27,18 @@ import { CollectionPager } from '../CollectionPager';
 import { RowDetailFrame, RowDetailEditButton } from '../RowDetailFrame';
 import {
   ArrayLayoutProps,
+  getI18nKey,
+  Translator,
   CellProps,
   composePaths,
   createCleanLabel,
   Resolve,
 } from '@jsonforms/core';
-import { DispatchCell, withJsonFormsCellProps } from '@jsonforms/react';
+import {
+  DispatchCell,
+  withJsonFormsCellProps,
+  useJsonForms,
+} from '@jsonforms/react';
 import React from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from '@jsonforms-react-shadcn-ui/button';
@@ -66,6 +73,7 @@ type ArrayTableProps = ArrayLayoutProps & {
 };
 
 export function ArrayTable(props: ArrayTableProps) {
+  const context = useJsonForms();
   const {
     schema,
     rootSchema,
@@ -85,6 +93,8 @@ export function ArrayTable(props: ArrayTableProps) {
     uischema,
     options,
     columnWidths,
+    path,
+    context.i18n?.translate,
   );
   const objectRows = Boolean(schema.properties);
   const hasRowActions = Boolean(rowDetail.options || options.showSortButtons);
@@ -156,6 +166,8 @@ function resolveTableColumns(
   uischema: ArrayLayoutProps['uischema'],
   options: ArrayTableProps['options'],
   columnWidths: Record<string, number>,
+  path: string,
+  translate?: Translator,
 ) {
   const definitions = uischema.options?.columnDefs as
     | TableColumnDefinition[]
@@ -188,7 +200,13 @@ function resolveTableColumns(
         ...cellOptions,
         ...(rowBound ? { summaryOnly: true } : {}),
       },
-      header: columnHeader(field, column.title, definition),
+      header:
+        definition?.headerName ??
+        translate?.(
+          getI18nKey(column, undefined, composePaths(path, field), 'label'),
+          columnHeader(field, column.title, definition),
+        ) ??
+        columnHeader(field, column.title, definition),
       maxWidth: style.maxWidth,
       style:
         width === undefined
@@ -494,20 +512,31 @@ function ArrayTableRow({
               className='shadcn-jsonforms-table-cell p-2'
             >
               <div style={{ maxWidth, overflow: 'hidden' }}>
-                <ItemProvider path={rowPath}>
-                  <DispatchCell
-                    schema={column}
-                    uischema={{
-                      type: 'Control',
-                      scope: propertyBound ? '#/properties/' + field : '#',
-                      options: editorOptions,
-                    }}
-                    path={cellPath}
-                    enabled={enabled && !readonly && !(column as any).readOnly}
-                    renderers={renderers}
-                    cells={cells}
-                  />
-                </ItemProvider>
+                <RequiredState
+                  path={cellPath}
+                  required={
+                    propertyBound
+                      ? table.schema.required?.includes(field)
+                      : undefined
+                  }
+                >
+                  <ItemProvider path={rowPath}>
+                    <DispatchCell
+                      schema={column}
+                      uischema={{
+                        type: 'Control',
+                        scope: propertyBound ? '#/properties/' + field : '#',
+                        options: editorOptions,
+                      }}
+                      path={cellPath}
+                      enabled={
+                        enabled && !readonly && !(column as any).readOnly
+                      }
+                      renderers={renderers}
+                      cells={cells}
+                    />
+                  </ItemProvider>
+                </RequiredState>
                 <TableCellErrors
                   schema={column}
                   uischema={{

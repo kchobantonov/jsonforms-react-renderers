@@ -1,3 +1,4 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { useEffectiveElements } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutContext';
 import {
@@ -115,7 +116,7 @@ export const SharedSplitLayout = (props: LayoutProps) => {
       }}
     >
       {elements.map((element, index) => (
-        <React.Fragment key={index}>
+        <React.Fragment key={layoutChildKey(elements, index)}>
           <div
             /* See the antd splitter: padding outside the basis overflows. */
             style={{

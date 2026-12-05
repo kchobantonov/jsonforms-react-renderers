@@ -85,3 +85,43 @@ peer dependencies. The element accepts `schema`, `uischema`, `data`, `config`,
 and `external` as JavaScript properties or JSON string attributes. It emits
 `change` and `handle-action` events. See the
 [dynamic UI guide](../../docs/dynamic-ui.md) for overlay configuration.
+
+## Custom tag names and defaults
+
+Import the manual entry when your loader should register only your own tag:
+
+```html
+<json-forms id="form"></json-forms>
+<script type="module">
+  import { registerJsonFormsAntd } from './standalone/define.js';
+  registerJsonFormsAntd('json-forms', { defaults: { locale: 'bg' } });
+  const form = document.getElementById('form');
+  form.schema = { type: 'object', properties: { name: { type: 'string' } } };
+  form.data = { name: 'Ada' };
+  form.addEventListener('change', (event) => console.log(event.detail));
+</script>
+```
+
+With an application bundler, import `registerJsonFormsAntd` from
+`@chobantonov/jsonforms-react-antd-webcomponent/define` instead.
+Keep the complete standalone directory together when self-hosting.
+
+Importing the manual entry registers no tags. Calling the function above defines
+only `<json-forms>`; `<jsonforms-react-antd>` stays undefined unless you also load
+its automatic entry or explicitly register it. Existing `standalone/index.js`
+and `/register` entries still register the standard tag automatically.
+
+`defaults` uses the existing JavaScript property names, such as `locale`,
+`validationMode`, `readonly`, `schema`, `data`, `config`, and `translations`.
+Properties and attributes supplied on an element override these defaults.
+Removing an attribute or assigning `undefined` restores its registered default;
+explicit `false`, `null`, and empty strings keep their normal host meaning.
+Defaults replace whole property values, so a supplied `config` replaces the
+default `config` rather than merging it. Mutable records and arrays are copied at
+registration and per instance; callbacks, capability symbols and opaque services
+retain their identities.
+
+Multiple tags can use the same renderer with different defaults. The first
+registration of a tag wins: subsequent calls return its existing constructor
+without changing its defaults. Existing properties, attributes, slots, and events
+work on custom tags in the same way as on the standard tag.

@@ -1,3 +1,4 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { ObjectDetailContext } from '@chobantonov/jsonforms-react-renderer-common/objects/ObjectDetail';
 import { ErrorIndicator } from '../complex/ErrorIndicator';
 import { ObjectErrorContext } from '@chobantonov/jsonforms-react-renderer-common/validation/errorSummary';
@@ -11,7 +12,10 @@ import {
   uiTypeIs,
 } from '@jsonforms/core';
 import { JsonFormsDispatch } from '@jsonforms/react';
-import { useGroupHeaderTitle } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
+import {
+  useGroupRegions,
+  useGroupState,
+} from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
 import React from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ShadcnLayout } from './Layout';
@@ -27,15 +31,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@jsonforms-react-shadcn-ui/card';
-import { useGroupState } from '../util/groupState';
+
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 export const ShadcnGroupLayout = (props: LayoutProps) => {
-  const regions = props.uischema as typeof props.uischema & {
-    cover?: UISchemaElement;
-    header?: UISchemaElement[];
-    i18n?: string;
-    footer?: UISchemaElement[];
+  const regions = useGroupRegions(props.uischema, props.path);
+  const bodyProps = {
+    ...props,
+    uischema: { ...props.uischema, elements: regions.body },
   };
   const renderRegion = (element: UISchemaElement, key: string) => (
     <JsonFormsDispatch
@@ -51,11 +54,9 @@ export const ShadcnGroupLayout = (props: LayoutProps) => {
   const group = useGroupState(props.uischema, props.path, props.config);
   const t = useI18n();
   const footer = regions.footer;
-  const hasRegions = Boolean(
-    regions.cover || regions.header?.length || footer?.length,
-  );
+  const hasRegions = regions.hasRegions;
   const HeaderSection = hasRegions ? CardHeader : 'div';
-  const headerTitle = useGroupHeaderTitle(props.path, regions.header);
+  const headerTitle = regions.title;
 
   const validation = useContainerValidation(
     props.uischema,
@@ -111,9 +112,12 @@ export const ShadcnGroupLayout = (props: LayoutProps) => {
       {regions.header.map((element, index) => (
         <div
           className={index === 0 ? 'group-header-title' : 'group-header-detail'}
-          key={index}
+          key={layoutChildKey(regions.header!, index)}
         >
-          {renderRegion(element, `header-${index}`)}
+          {renderRegion(
+            element,
+            `header-${layoutChildKey(regions.header!, index)}`,
+          )}
         </div>
       ))}
     </div>
@@ -172,15 +176,15 @@ export const ShadcnGroupLayout = (props: LayoutProps) => {
       >
         {hasRegions ? (
           <CardContent className='shadcn-jsonforms-group-card-content px-0'>
-            {(props.uischema as any).elements?.length > 0 && (
-              <ShadcnLayout {...props} direction='column' />
+            {regions.body.length > 0 && (
+              <ShadcnLayout {...bodyProps} direction='column' />
             )}
             {additional}
           </CardContent>
         ) : (
           <>
-            {(props.uischema as any).elements?.length > 0 && (
-              <ShadcnLayout {...props} direction='column' />
+            {regions.body.length > 0 && (
+              <ShadcnLayout {...bodyProps} direction='column' />
             )}
             {additional}
           </>
@@ -191,7 +195,10 @@ export const ShadcnGroupLayout = (props: LayoutProps) => {
             data-group-footer
           >
             {footer?.map((element, index) =>
-              renderRegion(element, `footer-${index}`),
+              renderRegion(
+                element,
+                `footer-${layoutChildKey(regions.footer!, index)}`,
+              ),
             )}
           </CardFooter>
         )}
@@ -199,7 +206,10 @@ export const ShadcnGroupLayout = (props: LayoutProps) => {
       {!group.collapsible && footer && footer.length > 0 && (
         <CardFooter className='shadcn-jsonforms-group-footer' data-group-footer>
           {footer.map((element, index) =>
-            renderRegion(element, `footer-${index}`),
+            renderRegion(
+              element,
+              `footer-${layoutChildKey(regions.footer!, index)}`,
+            ),
           )}
         </CardFooter>
       )}

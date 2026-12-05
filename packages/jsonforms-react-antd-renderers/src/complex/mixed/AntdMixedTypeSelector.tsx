@@ -1,8 +1,11 @@
-import { useTranslator } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import {
+  useTranslator,
+  useI18n,
+} from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import { Select, Typography } from 'antd';
 import React from 'react';
-import { useI18n } from '../../util/translate';
-import { visuallyHidden } from '../../util/visuallyHidden';
+
+import { visuallyHidden } from '@chobantonov/jsonforms-react-renderer-common/interaction/visuallyHidden';
 
 export interface AntdMixedTypeSelectorProps {
   clearable?: boolean;

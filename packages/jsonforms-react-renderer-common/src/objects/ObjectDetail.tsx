@@ -6,6 +6,7 @@ import type { AdditionalPropertiesProps } from './useAdditionalPropertyEntries';
 import React, { useMemo } from 'react';
 import {
   Generate,
+  Resolve,
   isObjectControl,
   type RankedTester,
   type ControlProps,
@@ -19,6 +20,9 @@ import {
   usePathErrorIndicator,
 } from '../validation/errorSummary';
 import {
+  ConditionalLayoutOwner,
+  ConditionalFieldsContext,
+  authoredConditionalSchema,
   conditionalLayout,
   useConditionalFields,
   conditionalFieldsEnabled,
@@ -35,6 +39,7 @@ export function useObjectSchema({
   data,
   uischema,
   config,
+  path,
 }: ControlProps) {
   const jsonforms = useJsonForms();
   const uischemas = useMemo(
@@ -47,15 +52,20 @@ export function useObjectSchema({
     data,
     uischema,
     config,
+    path,
   );
   const schema = conditional.schema;
-  const additionalSchema = {
-    ...schema,
-    properties: {
-      ...Object.fromEntries([...conditional.known].map((key) => [key, {}])),
-      ...schema.properties,
-    },
-  } as ControlProps['schema'];
+  const additionalSchema = useMemo(
+    () =>
+      ({
+        ...schema,
+        properties: {
+          ...Object.fromEntries([...conditional.known].map((key) => [key, {}])),
+          ...schema.properties,
+        },
+      }) as ControlProps['schema'],
+    [schema, conditional.known],
+  );
   return { uischemas, conditional, schema, additionalSchema };
 }
 
@@ -66,6 +76,7 @@ export function ObjectDetail({
   diagnostics,
   errors,
   additional,
+  conditional,
 }: {
   props: ControlProps;
   schema: ControlProps['schema'];
@@ -73,7 +84,26 @@ export function ObjectDetail({
   diagnostics: readonly string[];
   errors: string;
   additional: React.ReactNode;
+  conditional?: ReturnType<typeof useConditionalFields>;
 }) {
+  const context = useJsonForms();
+  const owner = useMemo(
+    () => ({ path: props.path ?? '', form: context.dispatch }),
+    [props.path, context.dispatch],
+  );
+  const inherited = useMemo(
+    () => ({
+      form: context.dispatch,
+      path: props.path ?? '',
+      source: authoredConditionalSchema(schema),
+      projection: conditional ?? {
+        schema,
+        known: new Set<string>(),
+        diagnostics: [] as string[],
+      },
+    }),
+    [context.dispatch, props.path, schema, conditional],
+  );
   const elements = (uischema as { elements?: unknown[] }).elements;
   const showContent =
     uischema.type === 'Group' ||
@@ -81,38 +111,58 @@ export function ObjectDetail({
     elements.length > 0;
   return (
     <>
+      {errors && (
+        <div role='alert' data-object-errors>
+          {errors}
+        </div>
+      )}
       {diagnostics.map((message) => (
         <div key={message} role='alert'>
           {message}
         </div>
       ))}
-      <ObjectErrorContext.Provider value={{ uischema, message: errors }}>
-        <ObjectDetailContext.Provider value={{ uischema, additional }}>
-          {showContent && (
-            <JsonFormsDispatch
-              visible={props.visible}
-              enabled={props.enabled}
-              schema={schema}
-              uischema={uischema}
-              path={props.path}
-              renderers={props.renderers}
-              cells={props.cells}
-              readonly={props.readonly}
-            />
-          )}
-        </ObjectDetailContext.Provider>
-      </ObjectErrorContext.Provider>
+      <ConditionalLayoutOwner.Provider value={owner}>
+        <ConditionalFieldsContext.Provider value={inherited}>
+          <ObjectErrorContext.Provider value={{ uischema, message: errors }}>
+            <ObjectDetailContext.Provider value={{ uischema, additional }}>
+              {showContent && (
+                <JsonFormsDispatch
+                  visible={props.visible}
+                  enabled={props.enabled}
+                  schema={schema}
+                  uischema={uischema}
+                  path={props.path}
+                  renderers={props.renderers}
+                  cells={props.cells}
+                  readonly={props.readonly}
+                />
+              )}
+            </ObjectDetailContext.Provider>
+          </ObjectErrorContext.Provider>
+        </ConditionalFieldsContext.Provider>
+      </ConditionalLayoutOwner.Provider>
     </>
   );
 }
 
-export const objectControlTester: RankedTester = (ui, schema, context) =>
-  isObjectControl(ui, schema, context)
-    ? conditionalFieldsEnabled(ui, context.config) &&
-      hasConditionalFields(schema)
-      ? 25
-      : 2
-    : -1;
+export const objectControlTester: RankedTester = (ui, schema, context) => {
+  if (!isObjectControl(ui, schema, context)) return -1;
+  if (
+    ui.options?.format === 'code' ||
+    !conditionalFieldsEnabled(ui, context.config)
+  )
+    return 2;
+  try {
+    const scoped = Resolve.schema(
+      schema,
+      (ui as { scope: string }).scope,
+      context.rootSchema,
+    );
+    return hasConditionalFields(scoped, undefined, context.rootSchema) ? 25 : 2;
+  } catch {
+    return 2;
+  }
+};
 
 /** Assemble the shared object boundary while adapters retain their native outer frame. */
 export function createObjectPresentation(
@@ -139,6 +189,7 @@ export function createObjectPresentation(
         <ObjectDetail
           props={props}
           schema={state.schema}
+          conditional={state.conditional}
           uischema={uischema}
           diagnostics={state.conditional.diagnostics}
           errors={errors}
@@ -220,7 +271,7 @@ export function createObjectRenderer(
       schema,
       conditional.known,
     );
-    const errors = usePathErrorIndicator(path, undefined, false);
+    const errors = usePathErrorIndicator(path, undefined, false, true);
     if (!props.visible) return null;
     const content = presentation(props, state, dispatchUiSchema, stack, errors);
     return content.isGroup ? (

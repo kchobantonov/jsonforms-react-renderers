@@ -1,6 +1,8 @@
+import { parseNumericInput } from '@chobantonov/jsonforms-react-renderer-common/controls/numericPolicy';
+import { useRegisterPendingChange } from '@chobantonov/jsonforms-react-renderer-common/interaction/pendingChanges';
 import { formatDurationComponents } from '@chobantonov/jsonforms-react-renderer-common/formats/duration';
 import { ControlProps } from '@jsonforms/core';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useExtendedTranslator } from './useExtendedTranslator';
 
 /**
@@ -83,7 +85,10 @@ export const parseExtendedDuration = (
   if (typeof value !== 'string') return null;
   const text = value.trim();
   const weeks = /^P(\d+)W$/i.exec(text);
-  if (weeks) return { ...emptyDurationParts, weeks: Number(weeks[1]) };
+  if (weeks)
+    return Number.isSafeInteger(Number(weeks[1]))
+      ? { ...emptyDurationParts, weeks: Number(weeks[1]) }
+      : null;
   const match =
     /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i.exec(
       text,
@@ -99,7 +104,7 @@ export const parseExtendedDuration = (
     minutes: Number(minutes || 0),
     seconds: Number(seconds || 0),
   };
-  return Object.values(parts).every(Number.isFinite) ? parts : null;
+  return Object.values(parts).every(Number.isSafeInteger) ? parts : null;
 };
 export const formatExtendedDuration = (parts: ExtendedDurationParts) => {
   const safe = Object.fromEntries(
@@ -115,6 +120,22 @@ export const useDurationControl = (props: ControlProps) => {
   const t = useExtendedTranslator();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState({ ...emptyDurationParts });
+  const [partDrafts, setPartDrafts] = useState<
+    Partial<Record<keyof ExtendedDurationParts, string>>
+  >({});
+  const [pickerSource, setPickerSource] = useState<{
+    path: string;
+    data: unknown;
+    written?: unknown;
+  }>();
+  const [pickerDirty, setPickerDirty] = useState(false);
+  const activePicker = pickerIsActive(
+    open,
+    pickerSource,
+    props.path,
+    props.data,
+  );
+  const invalidParts = activePicker && Object.keys(partDrafts).length > 0;
   /**
    * The components on screen.
    *
@@ -134,7 +155,23 @@ export const useDurationControl = (props: ControlProps) => {
   const [mode, setModeState] = useState<DurationMode>('components');
   const options = { ...props.config, ...props.uischema.options };
   const disabled = !props.enabled || Boolean(props.readonly);
-  const value = typeof props.data === 'string' ? props.data : '';
+  const stored = typeof props.data === 'string' ? props.data : '';
+  const [textDraft, setTextDraft] = useState<{
+    path: string;
+    source: unknown;
+    text: string;
+  }>();
+  const value = durationText(textDraft, props.path, props.data, stored);
+  const blocked = useRef(false);
+  const invalidDraft = hasDurationDraftError(value, stored, invalidParts);
+  useLayoutEffect(() => {
+    blocked.current = invalidDraft;
+  }, [invalidDraft]);
+  useRegisterPendingChange({
+    flush: () => undefined,
+    cancel: () => setTextDraft(undefined),
+    isBlocked: () => blocked.current,
+  });
   const commit = (next: string | undefined) => {
     if (!disabled) props.handleChange(props.path, next);
   };
@@ -164,7 +201,10 @@ export const useDurationControl = (props: ControlProps) => {
   /** Commits, unless it would only rewrite the value into another spelling. */
   const commitParts = (next: ExtendedDurationParts) => {
     if (unchangedFrom(next)) return;
-    commit(formatExtendedDuration(next));
+    setTextDraft(undefined);
+    const formatted = formatExtendedDuration(next);
+    setPickerSource({ path: props.path, data: props.data, written: formatted });
+    commit(formatted);
   };
 
   const commitIfLive = (next: ExtendedDurationParts) => {
@@ -172,10 +212,7 @@ export const useDurationControl = (props: ControlProps) => {
   };
 
   /** In magnitude order however they were added. */
-  const activeFields =
-    mode === 'weeks'
-      ? (['weeks'] as Array<keyof ExtendedDurationParts>)
-      : durationComponentFields.filter((field) => shown.includes(field));
+  const activeFields = visibleDurationFields(mode, shown);
 
   const openFields = (parts: ExtendedDurationParts) => {
     const withValues = durationComponentFields.filter(
@@ -184,9 +221,29 @@ export const useDurationControl = (props: ControlProps) => {
     return withValues.length ? withValues : [defaultComponentField];
   };
 
+  function changePartText(key: keyof ExtendedDurationParts, text: string) {
+    if (disabled || !activePicker) return;
+    const parsed = parseNumericInput(text, true);
+    if (parsed.kind !== 'value' || parsed.value < 0) {
+      blocked.current = true;
+      setPartDrafts((current) => ({ ...current, [key]: text }));
+      return;
+    }
+    setPartDrafts((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    setPickerDirty(true);
+    const next = { ...draft, [key]: parsed.value };
+    setDraft(next);
+    commitIfLive(next);
+  }
   return {
-    open,
+    open: activePicker,
     draft,
+    partValue: (key: keyof ExtendedDurationParts) =>
+      partDrafts[key] ?? draft[key],
     options,
     disabled,
     value,
@@ -194,13 +251,13 @@ export const useDurationControl = (props: ControlProps) => {
     /** The rows to draw, and the order to draw them in. */
     activeFields,
     /** What the add control may offer. Empty in weeks mode. */
-    addableFields:
-      mode === 'weeks'
-        ? []
-        : durationComponentFields.filter((field) => !shown.includes(field)),
-    error:
-      props.errors ||
-      (value && !parseExtendedDuration(value) ? t('duration.invalid') : ''),
+    addableFields: availableDurationFields(mode, shown),
+    error: durationFeedback(
+      props.errors,
+      invalidParts,
+      value,
+      t('duration.invalid'),
+    ),
     showActions: options.showActions !== false,
     openPicker: () => {
       if (!disabled) {
@@ -208,17 +265,34 @@ export const useDurationControl = (props: ControlProps) => {
           ...emptyDurationParts,
         };
         setDraft(parts);
+        setPartDrafts({});
+        setPickerDirty(false);
+        setPickerSource({ path: props.path, data: props.data });
         setModeState(isWeeksDuration(value) ? 'weeks' : 'components');
         setShown(openFields(parts));
         setOpen(true);
       }
     },
-    close: () => setOpen(false),
-    apply: () => {
-      commitParts(draft);
+    close: () => {
+      setPartDrafts({});
       setOpen(false);
     },
-    changeText: (next: string) => commit(next || undefined),
+    apply: () => {
+      if (!activePicker || invalidParts || disabled) return;
+      if (pickerDirty) commitParts(draft);
+      setOpen(false);
+    },
+    changeText: (next: string) => {
+      if (disabled) return;
+      if (next && !parseExtendedDuration(next)) {
+        blocked.current = true;
+        setTextDraft({ path: props.path, source: props.data, text: next });
+        return;
+      }
+      blocked.current = false;
+      setTextDraft(undefined);
+      commit(next || undefined);
+    },
     /**
      * Switches between the two representations.
      *
@@ -237,6 +311,8 @@ export const useDurationControl = (props: ControlProps) => {
       */
       const parts = { ...emptyDurationParts };
       setModeState(next);
+      setPickerDirty(true);
+      setPartDrafts({});
       setDraft(parts);
       setShown(next === 'weeks' ? [] : openFields(parts));
       commitIfLive(parts);
@@ -255,18 +331,80 @@ export const useDurationControl = (props: ControlProps) => {
         const next = current.filter((field) => field !== key);
         return next.length ? next : [defaultComponentField];
       });
+      setPickerDirty(true);
+      setPartDrafts((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
       const next = { ...draft, [key]: 0 };
       setDraft(next);
       commitIfLive(next);
     },
-    changePart: (key: keyof ExtendedDurationParts, value: number) => {
-      if (disabled) return;
-      const next = {
-        ...draft,
-        [key]: Math.max(0, Math.min(durationFieldMax, Math.floor(value || 0))),
-      };
-      setDraft(next);
-      commitIfLive(next);
-    },
+    changePart: (key: keyof ExtendedDurationParts, nextValue: number) =>
+      changePartText(key, String(nextValue)),
+    changePartText,
   };
 };
+
+function pickerIsActive(
+  open: boolean,
+  source: { path: string; data: unknown; written?: unknown } | undefined,
+  path: string,
+  data: unknown,
+) {
+  if (!open || !source || source.path !== path) return false;
+  return (
+    Object.is(source.data, data) ||
+    ('written' in source && Object.is(source.written, data))
+  );
+}
+function durationFeedback(
+  errors: string,
+  invalidParts: boolean,
+  value: string,
+  invalid: string,
+) {
+  if (errors) return errors;
+  return invalidParts || (value && !parseExtendedDuration(value))
+    ? invalid
+    : '';
+}
+
+function durationText(
+  draft: { path: string; source: unknown; text: string } | undefined,
+  path: string,
+  data: unknown,
+  stored: string,
+) {
+  return draft?.path === path && Object.is(draft.source, data)
+    ? draft.text
+    : stored;
+}
+
+function hasDurationDraftError(
+  value: string,
+  stored: string,
+  invalidParts: boolean,
+) {
+  return Boolean(
+    (value !== stored && value && !parseExtendedDuration(value)) ||
+    invalidParts,
+  );
+}
+function visibleDurationFields(
+  mode: DurationMode,
+  shown: Array<keyof ExtendedDurationParts>,
+): Array<keyof ExtendedDurationParts> {
+  return mode === 'weeks'
+    ? ['weeks']
+    : durationComponentFields.filter((field) => shown.includes(field));
+}
+function availableDurationFields(
+  mode: DurationMode,
+  shown: Array<keyof ExtendedDurationParts>,
+) {
+  return mode === 'weeks'
+    ? []
+    : durationComponentFields.filter((field) => !shown.includes(field));
+}

@@ -1,9 +1,9 @@
 import { Category, UISchemaElement } from '@jsonforms/core';
 import { theme as antTheme } from 'antd';
 import React from 'react';
-import { useGroupState } from '../util/groupState';
-import { useI18n } from '../util/translate';
-import { useContainerValidation } from '../util/validationIndicator';
+import { useGroupState } from '@chobantonov/jsonforms-react-renderer-common/layout/groupState';
+import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
+import { useContainerValidation } from '@chobantonov/jsonforms-react-renderer-common/validation/validationIndicator';
 import { ContainerIndicator, DataDotIcon } from './ContainerIndicator';
 import { ContainerValidationIndicator } from './ValidationIndicator';
 

@@ -1,5 +1,5 @@
 import type { ErrorObject } from 'ajv';
-import { extendedConfig } from './configNamespaces';
+import { extendedConfig } from '@chobantonov/jsonforms-react-renderer-common/core/configNamespaces';
 
 /**
  * The one summary error an editor publishes, and when it publishes it.

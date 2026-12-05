@@ -1,3 +1,6 @@
+import { RequiredState } from '@chobantonov/jsonforms-react-renderer-common/controls/RequiredState';
+import { useNumericInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useNumericInput';
+import { useTextInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useTextInput';
 import { useMixedScalar } from '@chobantonov/jsonforms-react-renderer-common/mixed/mixedScalar';
 import { usePreTouchErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/preTouchErrors';
 import { useJsonForms } from '@jsonforms/react';
@@ -74,7 +77,9 @@ export const InputShell = ({
         onFocusCapture={onFocus}
         onBlurCapture={onBlur}
       >
-        {adorned}
+        <RequiredState required={required} path={path}>
+          {adorned}
+        </RequiredState>
       </div>
     );
   return (
@@ -98,7 +103,9 @@ export const InputShell = ({
           ) : null}
         </label>
       ) : null}
-      {adorned}
+      <RequiredState required={required} path={path}>
+        {adorned}
+      </RequiredState>
       {help && !errors ? (
         <div className='shadcn-jsonforms-description'>{help}</div>
       ) : null}
@@ -138,6 +145,16 @@ export const ShadcnInputControl = ({
       target,
       keepEmptyString && value === undefined ? '' : value,
     );
+  const text = useTextInput({
+    data,
+    schema,
+    config,
+    enabled,
+    readonly,
+    uischema,
+    path,
+    handleChange,
+  } as ControlProps);
   if (!visible) return null;
   const id = makeId(path, label);
   const inputType = uischema.options?.format ?? type;
@@ -159,18 +176,24 @@ export const ShadcnInputControl = ({
           id={id}
           className='shadcn-jsonforms-input pr-10'
           type={inputType}
-          maxLength={
-            (uischema.options?.restrict ?? config?.restrict)
-              ? schema.maxLength
-              : undefined
+          disabled={
+            !enabled ||
+            (readonly &&
+              !(
+                uischema.options?.separateReadonlyFromDisabled ??
+                config?.separateReadonlyFromDisabled
+              ))
           }
-          disabled={!enabled || readonly}
+          readOnly={readonly}
+          aria-required={required}
           aria-invalid={Boolean(errors)}
           aria-describedby={errors ? `${id}-errors` : undefined}
           list={suggestions ? `${id}-suggestions` : undefined}
-          value={toStringValue(data)}
-          onChange={(event) =>
-            handleChange(path, event.currentTarget.value || undefined)
+          value={text.value}
+          onChange={(event) => text.change(event.currentTarget.value)}
+          onCompositionStart={text.compositionStart}
+          onCompositionEnd={(event) =>
+            text.compositionEnd(event.currentTarget.value)
           }
         />
         {suggestions && (
@@ -185,7 +208,7 @@ export const ShadcnInputControl = ({
           data={data}
           enabled={enabled}
           readonly={readonly}
-          onClear={() => handleChange(path, undefined)}
+          onClear={text.clear}
         />
       </div>
     </InputShell>
@@ -195,22 +218,13 @@ export const ShadcnInputControl = ({
 export const ShadcnNumberControl = (
   props: ControlProps & { integer?: boolean },
 ) => {
-  const {
-    config,
-    data,
-    enabled,
-    handleChange: originalHandleChange,
-    path,
-    readonly,
-    uischema,
-    visible,
-  } = props;
+  const { config, data, enabled, path, readonly, uischema, visible } = props;
   const keepSelectedType = useMixedScalar(path);
-  const handleChange = (target: string, value: any) =>
-    originalHandleChange(
-      target,
-      keepSelectedType && value === undefined ? 0 : value,
-    );
+  const numeric = useNumericInput(
+    props,
+    Boolean(props.integer),
+    keepSelectedType ? 0 : undefined,
+  );
   if (!visible) return null;
   const id = makeId(path, props.label);
 
@@ -221,7 +235,7 @@ export const ShadcnNumberControl = (
       label={props.label}
       required={props.required}
       description={props.description}
-      errors={props.errors}
+      errors={[props.errors, numeric.error].filter(Boolean).join('\n')}
     >
       <div className='group relative w-full'>
         <Input
@@ -229,20 +243,24 @@ export const ShadcnNumberControl = (
           className='shadcn-jsonforms-input'
           style={{ paddingInlineEnd: 64 }}
           type='number'
-          step={props.integer ? 1 : 'any'}
-          disabled={!enabled || readonly}
-          value={toStringValue(data)}
-          onChange={(event) => {
-            const value = event.currentTarget.value;
-            handleChange(
-              path,
-              value === ''
-                ? undefined
-                : props.integer
-                  ? Math.trunc(Number(value))
-                  : Number(value),
-            );
-          }}
+          step={numeric.step}
+          disabled={
+            !enabled ||
+            (readonly &&
+              !(
+                uischema.options?.separateReadonlyFromDisabled ??
+                config?.separateReadonlyFromDisabled
+              ))
+          }
+          readOnly={readonly}
+          aria-required={props.required}
+          value={numeric.value}
+          onChange={(event) =>
+            numeric.change(
+              event.currentTarget.value,
+              event.currentTarget.validity.badInput,
+            )
+          }
         />
         <ClearValueButton
           trailingControlSpace={24}
@@ -250,7 +268,7 @@ export const ShadcnNumberControl = (
           data={data}
           enabled={enabled}
           readonly={readonly}
-          onClear={() => handleChange(path, undefined)}
+          onClear={numeric.clear}
         />
       </div>
     </InputShell>

@@ -1,3 +1,4 @@
+import { conditionalLayoutTests } from '../../../jsonforms-react-renderer-common/test/support/conditionalLayouts';
 /* eslint-disable unicorn/no-thenable -- JSON Schema conditionals require a non-callable `then` keyword. */
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -179,4 +180,9 @@ it('resolves allOf conditions with validation disabled and respects readonly', a
   } finally {
     act(() => root.unmount());
   }
+});
+
+conditionalLayoutTests(antdRenderers, (host) => {
+  const headers = host.querySelectorAll('.ant-collapse-header');
+  (headers[headers.length - 1] as HTMLElement)?.click();
 });

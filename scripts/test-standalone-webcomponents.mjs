@@ -1,3 +1,8 @@
+import { checkCustomRegistration } from './test-support/custom-registration.mjs';
+import {
+  startIntegrationCoverage,
+  stopIntegrationCoverage,
+} from './browser-coverage.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -34,11 +39,15 @@ const serve = async (style) => {
         window.lastChange = event.detail.data;
       });
     </script></body></html>`;
+  const pages = new Map([
+    ['/', html],
+    ['/manual', '<!doctype html><html><body></body></html>'],
+  ]);
   const server = createServer(async (request, response) => {
     const pathname = new URL(request.url, 'http://localhost').pathname;
-    if (pathname === '/') {
+    if (pages.has(pathname)) {
       response.setHeader('content-type', 'text/html');
-      response.end(html);
+      response.end(pages.get(pathname));
       return;
     }
     const file = path.resolve(directory, `.${decodeURIComponent(pathname)}`);
@@ -68,7 +77,20 @@ try {
   for (const style of styles) {
     const { server, tag } = await serve(style);
     try {
+      const manualPage = await browser.newPage();
+      await manualPage.goto(`http://127.0.0.1:${server.address().port}/manual`);
+      await checkCustomRegistration(manualPage, {
+        url: `http://127.0.0.1:${server.address().port}/define.js`,
+        registerName:
+          style === 'antd'
+            ? 'registerJsonFormsAntd'
+            : 'registerJsonFormsShadcn',
+        tagName: `json-forms-${style}`,
+        defaultTag: tag,
+      });
+      await manualPage.close();
       const page = await browser.newPage();
+      await startIntegrationCoverage(page);
       const pageErrors = [];
       page.on('pageerror', (error) => pageErrors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
@@ -78,6 +100,7 @@ try {
       await input.fill('Grace');
       await page.waitForFunction(() => window.lastChange?.name === 'Grace');
       assert.deepEqual(pageErrors, []);
+      await stopIntegrationCoverage(page);
       await page.close();
       console.log(`${tag}: standalone render and change event passed`);
     } finally {

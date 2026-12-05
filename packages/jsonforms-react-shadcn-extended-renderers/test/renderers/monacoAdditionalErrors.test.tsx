@@ -1,3 +1,4 @@
+import { conditionalWholeValueEditorTest } from '../../../jsonforms-react-extended-renderers/test/support/conditionalWholeValue';
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -38,9 +39,9 @@ import {
 } from '@chobantonov/jsonforms-react-shadcn-renderers';
 import {
   ExtendedJsonForms,
-  createAdditionalErrorStore,
   monacoControlTester,
 } from '@chobantonov/jsonforms-react-extended-renderers';
+import { createAdditionalErrorStore } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
 import { ShadcnMonacoControlRenderer } from '../../src/renderers/ShadcnMonacoControlRenderer';
 
 (globalThis as any).ResizeObserver =
@@ -519,3 +520,12 @@ it('keeps malformed JSON drafts and publishes only syntax errors in schema-aware
     container.remove();
   }
 });
+
+conditionalWholeValueEditorTest(
+  [
+    ...shadcnRenderers,
+    { tester: monacoControlTester, renderer: ShadcnMonacoControlRenderer },
+  ],
+  shadcnCells,
+  harness,
+);

@@ -1,3 +1,5 @@
+import { useTextInput } from '@chobantonov/jsonforms-react-renderer-common/controls/useTextInput';
+import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import {
   and,
   ControlProps,
@@ -11,11 +13,9 @@ import {
   WithClassname,
 } from '@jsonforms/core';
 import { Control, withJsonFormsControlProps } from '@jsonforms/react';
-import merge from 'lodash/merge';
 import React, { useMemo, useState } from 'react';
-import { useDebouncedChange } from '../util';
 import { InputControl } from './InputControl';
-import { AutoComplete } from 'antd';
+import { AutoComplete, Input } from 'antd';
 
 interface AutoCompleteOption {
   value: string;
@@ -30,22 +30,11 @@ const findTextSchema = (schemas: JsonSchema[]) =>
   schemas.find((s) => s.type === 'string' && s.enum === undefined);
 
 const AntdAutocompleteInputText = (props: EnumCellProps & WithClassname) => {
-  const {
-    data,
-    config,
-    className,
-    id,
-    enabled,
-    uischema,
-    path,
-    handleChange,
-    schema,
-  } = props;
+  const { config, className, id, enabled, uischema, schema } = props;
   const enumSchema = findEnumSchema(schema.anyOf ?? []);
   const stringSchema = findTextSchema(schema.anyOf ?? []);
-  const maxLength = stringSchema?.maxLength;
   const appliedUiSchemaOptions = useMemo(
-    () => merge({}, config, uischema.options),
+    () => mergeRendererOptions(config, uischema.options),
     [config, uischema.options],
   );
   const options: AutoCompleteOption[] = (enumSchema?.enum ?? []).map(
@@ -55,13 +44,7 @@ const AntdAutocompleteInputText = (props: EnumCellProps & WithClassname) => {
   );
   const [filteredOptions, setFilteredOptions] =
     useState<AutoCompleteOption[]>(options);
-  const [inputText, onChange] = useDebouncedChange(
-    handleChange,
-    '',
-    data,
-    path,
-    (ev: any) => ev || undefined,
-  );
+  const text = useTextInput({ ...props, schema: stringSchema ?? schema }, 300);
   const onSearch = (searchText: string) => {
     setFilteredOptions(
       !searchText
@@ -74,19 +57,26 @@ const AntdAutocompleteInputText = (props: EnumCellProps & WithClassname) => {
   const inputStyle = { width: '100%' };
   return (
     <AutoComplete
-      value={inputText}
+      value={text.value}
       onSearch={onSearch}
-      onChange={onChange}
-      onSelect={onChange}
+      onChange={text.change}
+      onSelect={text.change}
       options={filteredOptions}
       className={className}
       id={id}
-      disabled={!enabled}
+      disabled={!enabled || props.readonly}
       autoFocus={appliedUiSchemaOptions.focus}
-      maxLength={maxLength}
       style={inputStyle}
-      allowClear={enabled}
-    />
+      allowClear={enabled && !props.readonly}
+      onBlur={text.blur}
+    >
+      <Input
+        onCompositionStart={text.compositionStart}
+        onCompositionEnd={(event) =>
+          text.compositionEnd(event.currentTarget.value)
+        }
+      />
+    </AutoComplete>
   );
 };
 

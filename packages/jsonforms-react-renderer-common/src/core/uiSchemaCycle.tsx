@@ -1,3 +1,4 @@
+import { useJsonForms } from '@jsonforms/react';
 import { UISchemaElement } from '@jsonforms/core';
 import React, { useContext, useEffect, useMemo } from 'react';
 
@@ -43,8 +44,13 @@ import React, { useContext, useEffect, useMemo } from 'react';
 
 const emptyStack: ReadonlySet<string> = new Set();
 
-const UiSchemaCycleContext =
-  React.createContext<ReadonlySet<string>>(emptyStack);
+const UiSchemaCycleContext = React.createContext<
+  | {
+      form: ReturnType<typeof useJsonForms>['dispatch'];
+      stack: ReadonlySet<string>;
+    }
+  | undefined
+>(undefined);
 
 /** Stable code, so a host can grep for it. */
 export const UI_SCHEMA_CYCLE_DIAGNOSTIC = 'uischema.registryCycle';
@@ -57,9 +63,12 @@ export const UI_SCHEMA_CYCLE_DIAGNOSTIC = 'uischema.registryCycle';
  * label, so the descendant sees a copy of what the ancestor dispatched.
  */
 const signatureOf = (uischema: UISchemaElement, path: string) =>
-  `${path}::${uischema?.type ?? ''}::${
-    (uischema as { scope?: string })?.scope ?? ''
-  }`;
+  JSON.stringify([
+    path,
+    uischema?.type,
+    (uischema as { scope?: string })?.scope,
+    (uischema as { name?: string })?.name,
+  ]);
 
 export interface UiSchemaCycleGuard {
   /** True when dispatching this element here would re-enter the same renderer. */
@@ -74,7 +83,10 @@ export const useUiSchemaCycleGuard = (
   /** Named in the diagnostic, so the message says which renderer noticed. */
   renderer: string,
 ): UiSchemaCycleGuard => {
-  const seen = useContext(UiSchemaCycleContext);
+  const ancestor = useContext(UiSchemaCycleContext);
+  const form = useJsonForms().dispatch;
+  const seen =
+    ancestor?.form === form ? (ancestor?.stack ?? emptyStack) : emptyStack;
   const signature = uischema ? signatureOf(uischema, path) : undefined;
   const cycle = signature !== undefined && seen.has(signature);
 
@@ -115,8 +127,12 @@ export const UiSchemaCycleProvider = ({
 }: {
   stack: ReadonlySet<string>;
   children: React.ReactNode;
-}) => (
-  <UiSchemaCycleContext.Provider value={stack}>
-    {children}
-  </UiSchemaCycleContext.Provider>
-);
+}) => {
+  const form = useJsonForms().dispatch;
+  const value = useMemo(() => ({ form, stack }), [form, stack]);
+  return (
+    <UiSchemaCycleContext.Provider value={value}>
+      {children}
+    </UiSchemaCycleContext.Provider>
+  );
+};

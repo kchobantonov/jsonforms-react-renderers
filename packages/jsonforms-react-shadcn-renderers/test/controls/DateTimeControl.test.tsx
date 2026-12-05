@@ -17,7 +17,11 @@ const props = {
   required: true,
   rootSchema: { type: 'object' },
   schema: { type: 'string', format: 'date-time' },
-  uischema: { type: 'Control', scope: '#/properties/appointment' },
+  uischema: {
+    type: 'Control',
+    scope: '#/properties/appointment',
+    options: { dateTimeFormat: 'YYYY-MM-DD HH:mm' },
+  },
   visible: true,
 } as ControlProps;
 
@@ -37,7 +41,7 @@ describe('ShadcnDateTimeControl', () => {
     );
 
     expect(markup).toContain('type="button"');
-    expect(markup).toContain('Aug');
+    expect(markup).toContain(localDateTime(props.data));
     expect(markup).toContain(localDateTime(props.data).slice(11));
     expect(markup).not.toContain('datetime-local');
     expect(markup).toContain('aria-label="Clear date and time"');
@@ -53,7 +57,9 @@ describe('ShadcnDateTimeControl', () => {
     await act(async () => root.render(<ShadcnDateTimeControl {...props} />));
     await act(async () => {
       container
-        .querySelector<HTMLButtonElement>('#shadcn-jsonforms-appointment')
+        .querySelector<HTMLButtonElement>(
+          '#shadcn-jsonforms-appointment-picker',
+        )
         ?.click();
     });
 
@@ -99,9 +105,11 @@ describe('ShadcnDateTimeControl', () => {
           ),
         );
         const trigger = container.querySelector<HTMLButtonElement>(
-          '#shadcn-jsonforms-appointment',
+          '#shadcn-jsonforms-appointment-picker',
         )!;
-        expect(trigger.textContent).toBe(localDateTime(data));
+        expect(container.querySelector('input')?.value).toBe(
+          localDateTime(data),
+        );
         await act(async () => trigger.click());
         expect(
           document.querySelector<HTMLInputElement>('input[aria-label="Hours"]')!

@@ -1,3 +1,4 @@
+import { layoutChildKey } from '@chobantonov/jsonforms-react-renderer-common/layout/layoutIdentity';
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 import {
   Layout,
@@ -64,7 +65,7 @@ export const ShadcnSplitLayout = (props: LayoutProps) => {
       }}
     >
       {elements.map((element, index) => (
-        <React.Fragment key={index}>
+        <React.Fragment key={layoutChildKey(elements, index)}>
           {index > 0 && (
             <ResizableHandle
               withHandle

@@ -8,7 +8,7 @@ import React from 'react';
 import type { RankedTester } from '@jsonforms/core';
 import { Typography, theme as antTheme } from 'antd';
 import { ControlFormItem } from '../util/cellMode';
-import { tupleControlTester } from '../util/tuple';
+import { tupleControlTester } from '@chobantonov/jsonforms-react-renderer-common/tuple/tupleSchema';
 import { TupleAdditionalItems } from './TupleAdditionalItems';
 import { TupleField } from './TupleField';
 
