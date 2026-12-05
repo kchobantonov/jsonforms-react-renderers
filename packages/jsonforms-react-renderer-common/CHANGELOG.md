@@ -1,5 +1,52 @@
 # @chobantonov/jsonforms-react-renderer-common
 
+## 1.0.0
+
+### Major Changes
+
+- 7c7f6b0: Adopt extended spec 1.0.0 Group placement. Author cover, header and footer as direct `elements` children with `slot`; Group-level region fields are no longer rendered. Preserve first authored slot ownership through conditional and rule filtering, keep fallback children in the body, resolve visible nested heading labels, and aggregate Group indicators through bindings in all regions.
+
+### Minor Changes
+
+- d213f4f: Support conditionalFields directly on object-context layouts in both React
+  renderer sets. Preserve authored placement across groups, columns and
+  categorization variants while updating conditional required indicators and
+  filtering inactive branch-only bindings. Keep original document validation,
+  inactive values and independent nested object/array-item conditions.
+- 6c461a5: Preserve authored template child addresses during conditional projection. Known
+  inactive JSX, TSX and Ractive slots render empty content without mounting fields,
+  activating fallback or reporting unknown names. Avoid compacted numeric aliases.
+  Support TemplateLayout, Template and Slot object-boundary entry and retain the
+  owning projection through registered templates. Keep unknown-name diagnostics and
+  preserve surviving field identity and focus across branch changes.
+- 2d24642: Add side-effect-free `/define` and standalone `define.js` entries for explicit custom tag registration. Registration accepts per-tag property defaults, preserves instance overrides and pre-upgrade properties, and gives every alias its own constructor. Removing an attribute or assigning `undefined` restores the registered default; mutable defaults are isolated across instances. Existing automatic registration entries remain available.
+- 73d4888: Align spec-defined TODO behavior across native controls, cells and collections: preserve numeric and Unicode input, flush completed edits, retain invalid temporal/duration drafts, enforce option precedence and bounds, expose requiredness independently of stars and surface object errors. Preserve file size-error ownership and cancel stale reads. Add template/adornment diagnostics and form-scoped cycle guards.
+  
+  Expose ExtendedJsonForms.onValidityChange for combined schema/additional errors and pending-editor state; consuming actions resolve committable edits before reading current data and stop on unresolved edits.
+
+### Patch Changes
+
+- 5b7f9f8: Keep Group body editors mounted when conditional filtering empties authored header, footer or cover regions. Report inherited conditional projection failures only at their owning boundary. Verify JSON Forms core readOnly compatibility and precedence.
+- 6736d30: Keep unsupported named temporal formats available for unmasked entry instead of interpreting repeated month tokens as numeric fields. Add common-package coverage for temporal parsing/masks, numeric and text drafts, required accessibility and owned additional errors.
+- dbe33af: Refresh compatible renderer dependencies, including Ant Design icons, Base UI, Radix UI,
+  AG Grid, Day.js, Lucide, resizable panels, and Tailwind utilities. Keep the AG Grid
+  packages aligned and preserve the extended-spec 0.2.0 contract.
+- df66c0f: Discover conditional fields through supported references and ordinary allOf field
+  contributions, with completed-search caches isolated by the original reference
+  root. Rank scoped object Controls using their own schema and preserve diagnostics
+  for missing conditional references. Add native parity coverage for nullable object
+  layouts and referenced or unconditional allOf fields.
+- df66c0f: Cache immutable conditional-schema detection and retain presentation identity while
+  branch decisions are unchanged. Filter layouts with structural sharing and preserve
+  authored child occurrence keys across conditional and rule filtering, including
+  Group regions and split layouts. Restore authored schemas before selecting
+  same-object whole-value editors; object field editors retain inherited projections.
+  Keep the lightweight ownership boundary when disabled so nested overrides and live
+  configuration changes cannot corrupt editor state. No traversal or condition
+  evaluation runs on its disabled path after schema detection has been cached.
+- 73d4888: Preserve literal dotted and empty mixed-tree keys when selecting and editing a node, retain configuration in isolated editors, and preserve dotted/space-bearing names during tree rename. Use own schema properties when resolving tree nodes and label rename permissions. Cancel text writes when permissions change before delivery, hide readonly clear actions, and guard Ant Design non-text mutations under separate readonly state.
+- ef7b0d0: Clear pending debounced edits when delivery already matches the current stored value, including timer and explicit flush delivery. Notify combined-validity listeners without waiting for a data change, and preserve newer drafts and writes still awaiting model feedback.
+
 ## 0.1.0
 
 ### Minor Changes
