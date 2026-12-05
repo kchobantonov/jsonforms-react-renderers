@@ -1,8 +1,8 @@
 # React renderer features
 
-The installed `@chobantonov/jsonforms-extended-spec@1.0.0` package defines
+The installed `@chobantonov/jsonforms-extended-spec@1.1.0` package defines
 shared behavior and UI Schema options. Its
-[renderer and demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/renderer-and-demo.md)
+[renderer and demo guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/renderer-and-demo.md)
 defines host and demo requirements. This page records React-specific use and
 limits for the Ant Design and shadcn sets. See the [documentation guide](README.md)
 for verification and open work.

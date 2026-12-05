@@ -157,7 +157,8 @@ describe('the group-layout spec example', () => {
       (alternatePhone). Insurance holds none, so it must not be marked - which
       is what makes the indicator worth anything.
     */
-    expect(view.indicators()).toBe(4);
+    // The 1.1.0 fixture also includes a populated footer-only binding.
+    expect(view.indicators()).toBe(5);
     expect(
       view.groupFor('Insurance')?.querySelector('[data-group-indicator]'),
     ).toBeNull();

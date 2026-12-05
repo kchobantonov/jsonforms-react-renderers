@@ -12,7 +12,7 @@ catalog:
   '@ant-design/icons': 6.3.4
   '@base-ui/react': ^1.9.0
   '@bcoe/v8-coverage': 1.0.2
-  '@chobantonov/jsonforms-extended-spec': 1.0.0
+  '@chobantonov/jsonforms-extended-spec': 1.1.0
   '@jsonforms/core': 3.9.0-alpha.4
   '@jsonforms/examples': 3.9.0-alpha.4
   '@jsonforms/react': 3.9.0-alpha.4
