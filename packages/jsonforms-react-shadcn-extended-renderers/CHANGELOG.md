@@ -1,5 +1,58 @@
 # @chobantonov/jsonforms-react-shadcn-extended-renderers
 
+## 1.0.0
+
+### Minor Changes
+
+- df66c0f: Support the spec 0.3.0 Label textParamSpans option in both React renderer sets.
+  Wrap nonempty named substitutions with data-text-param spans, honoring local
+  boolean overrides of the host default without enabling interpolation or data
+  access. Preserve Markdown structure and URL decisions, using unmarked output
+  when marker tracking cannot preserve the original rendered structure.
+
+### Patch Changes
+
+- dbe33af: Refresh compatible renderer dependencies, including Ant Design icons, Base UI, Radix UI,
+  AG Grid, Day.js, Lucide, resizable panels, and Tailwind utilities. Keep the AG Grid
+  packages aligned and preserve the extended-spec 0.2.0 contract.
+- df66c0f: Cache immutable conditional-schema detection and retain presentation identity while
+  branch decisions are unchanged. Filter layouts with structural sharing and preserve
+  authored child occurrence keys across conditional and rule filtering, including
+  Group regions and split layouts. Restore authored schemas before selecting
+  same-object whole-value editors; object field editors retain inherited projections.
+  Keep the lightweight ownership boundary when disabled so nested overrides and live
+  configuration changes cannot corrupt editor state. No traversal or condition
+  evaluation runs on its disabled path after schema detection has been cached.
+- 6c461a5: Preserve authored template child addresses during conditional projection. Known
+  inactive JSX, TSX and Ractive slots render empty content without mounting fields,
+  activating fallback or reporting unknown names. Avoid compacted numeric aliases.
+  Support TemplateLayout, Template and Slot object-boundary entry and retain the
+  owning projection through registered templates. Keep unknown-name diagnostics and
+  preserve surviving field identity and focus across branch changes.
+- 73d4888: Align spec-defined TODO behavior across native controls, cells and collections: preserve numeric and Unicode input, flush completed edits, retain invalid temporal/duration drafts, enforce option precedence and bounds, expose requiredness independently of stars and surface object errors. Preserve file size-error ownership and cancel stale reads. Add template/adornment diagnostics and form-scoped cycle guards.
+  
+  Expose ExtendedJsonForms.onValidityChange for combined schema/additional errors and pending-editor state; consuming actions resolve committable edits before reading current data and stop on unresolved edits.
+- Updated dependencies [5b7f9f8]
+- Updated dependencies [e14c2ba]
+- Updated dependencies [2d24642]
+- Updated dependencies [6736d30]
+- Updated dependencies [dbe33af]
+- Updated dependencies [df66c0f]
+- Updated dependencies [d213f4f]
+- Updated dependencies [df66c0f]
+- Updated dependencies [6c461a5]
+- Updated dependencies [244f58e]
+- Updated dependencies [7c7f6b0]
+- Updated dependencies [df66c0f]
+- Updated dependencies [73d4888]
+- Updated dependencies [2d24642]
+- Updated dependencies [ef7b0d0]
+- Updated dependencies [ef7b0d0]
+- Updated dependencies [73d4888]
+  - @chobantonov/jsonforms-react-renderer-common@1.0.0
+  - @chobantonov/jsonforms-react-shadcn-renderers@1.0.0
+  - @chobantonov/jsonforms-react-extended-renderers@1.0.0
+
 ## 0.1.0
 
 ### Minor Changes

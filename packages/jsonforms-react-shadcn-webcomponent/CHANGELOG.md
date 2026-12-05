@@ -1,5 +1,38 @@
 # @chobantonov/jsonforms-react-shadcn-webcomponent
 
+## 1.0.0
+
+### Minor Changes
+
+- 2d24642: Add side-effect-free `/define` and standalone `define.js` entries for explicit custom tag registration. Registration accepts per-tag property defaults, preserves instance overrides and pre-upgrade properties, and gives every alias its own constructor. Removing an attribute or assigning `undefined` restores the registered default; mutable defaults are isolated across instances. Existing automatic registration entries remain available.
+
+### Patch Changes
+
+- dbe33af: Refresh compatible renderer dependencies, including Ant Design icons, Base UI, Radix UI,
+  AG Grid, Day.js, Lucide, resizable panels, and Tailwind utilities. Keep the AG Grid
+  packages aligned and preserve the extended-spec 0.2.0 contract.
+- Updated dependencies [5b7f9f8]
+- Updated dependencies [e14c2ba]
+- Updated dependencies [2d24642]
+- Updated dependencies [6736d30]
+- Updated dependencies [dbe33af]
+- Updated dependencies [df66c0f]
+- Updated dependencies [d213f4f]
+- Updated dependencies [df66c0f]
+- Updated dependencies [6c461a5]
+- Updated dependencies [244f58e]
+- Updated dependencies [7c7f6b0]
+- Updated dependencies [df66c0f]
+- Updated dependencies [73d4888]
+- Updated dependencies [2d24642]
+- Updated dependencies [ef7b0d0]
+- Updated dependencies [ef7b0d0]
+- Updated dependencies [73d4888]
+  - @chobantonov/jsonforms-react-renderer-common@1.0.0
+  - @chobantonov/jsonforms-react-shadcn-renderers@1.0.0
+  - @chobantonov/jsonforms-react-extended-renderers@1.0.0
+  - @chobantonov/jsonforms-react-shadcn-extended-renderers@1.0.0
+
 ## 0.1.0
 
 ### Minor Changes
