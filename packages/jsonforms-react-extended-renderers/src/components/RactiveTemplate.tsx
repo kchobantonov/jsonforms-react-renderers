@@ -6,6 +6,13 @@ import { UrlPolicy, defaultUrlPolicy } from '../util/urlPolicy';
 
 Ractive.DEBUG = false;
 
+// Ractive copies partials by assignment into a registry inheriting from its
+// constructor. Isolate that registry from Object.prototype so `__proto__`
+// remains an own partial, including when Ractive caches its parsed form.
+// Keep the host application's Ractive constructor and registries untouched.
+const TemplateRactive = Ractive.extend();
+TemplateRactive.partials = Object.create(null);
+
 /**
  * The Ractive template profile, rendered inside React.
  *
@@ -111,7 +118,7 @@ export const RactiveTemplate = ({
     const container = host.current;
     if (!container) return undefined;
     try {
-      instance.current = new Ractive({
+      instance.current = new TemplateRactive({
         el: container,
         template,
         partials,
@@ -152,7 +159,7 @@ export const RactiveTemplate = ({
     <>
       <div ref={host} data-ractive-template />
       {placeholders.map(({ name, el }) =>
-        slots[name] === undefined
+        !Object.prototype.hasOwnProperty.call(slots, name)
           ? null
           : createPortal(slots[name], el, `slot-${name}`),
       )}

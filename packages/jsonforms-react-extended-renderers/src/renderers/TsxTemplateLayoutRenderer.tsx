@@ -155,7 +155,10 @@ const SlotContext = React.createContext<SlotContextValue | undefined>(
 );
 const Slot = ({ name, children: fallback }: SlotProps) => {
   const current = React.useContext(SlotContext);
-  const element = current?.byName[name];
+  const element =
+    current && Object.prototype.hasOwnProperty.call(current.byName, name)
+      ? current.byName[name]
+      : undefined;
   if (!current || !element) {
     // oxlint-disable-next-line no-console
     console.warn(
@@ -195,7 +198,7 @@ export const TsxTemplateLayoutRendererComponent = (
 
   const effectiveChildren = useDynamicElements(children, path ?? '');
   const byName = useMemo(() => {
-    const map: Record<string, ExtendedUISchemaElement> = {};
+    const map: Record<string, ExtendedUISchemaElement> = Object.create(null);
     effectiveChildren.forEach((element, index) => {
       const name = names[index];
       if (name !== undefined) {

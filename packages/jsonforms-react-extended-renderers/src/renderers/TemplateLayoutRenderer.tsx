@@ -165,7 +165,7 @@ export const TemplateLayoutRenderer = ({
   }, [cells, enabled, renderers, schema, effectiveChildren, childNames, path]);
 
   const elementsByName = useMemo(() => {
-    const map: Record<string, any> = {};
+    const map: Record<string, any> = Object.create(null);
     namedElements.forEach((element, index) => {
       const name = childNames[index];
       if (name !== undefined) {
@@ -178,7 +178,10 @@ export const TemplateLayoutRenderer = ({
   const proxyElements = useMemo(() => {
     return new Proxy(namedElements, {
       get(target, prop: string | symbol) {
-        if (typeof prop === 'string' && elementsByName[prop]) {
+        if (
+          typeof prop === 'string' &&
+          Object.prototype.hasOwnProperty.call(elementsByName, prop)
+        ) {
           return elementsByName[prop];
         }
         return Reflect.get(target, prop);

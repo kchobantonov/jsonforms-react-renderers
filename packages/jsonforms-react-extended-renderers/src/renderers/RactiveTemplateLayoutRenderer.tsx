@@ -93,17 +93,26 @@ export const RactiveTemplateLayoutRenderer = (
 
   /* One placeholder partial per child, so `{{> body}}` resolves. */
   const partials = useMemo(() => {
-    const map: Record<string, string> = {};
+    const map: Record<string, string> = Object.create(null);
     for (const name of JSON.parse(nameKey) as (string | null)[]) {
       if (name !== null) {
-        map[name] = `<div ${SLOT_ATTR}="${name}"></div>`;
+        // This is Ractive source: HTML quoting alone does not protect mustaches.
+        const escapedName = name
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/{/g, '&#123;')
+          .replace(/}/g, '&#125;')
+          .replace(/\[/g, '&#91;')
+          .replace(/]/g, '&#93;');
+        map[name] = `<div ${SLOT_ATTR}="${escapedName}"></div>`;
       }
     }
     return map;
   }, [nameKey]);
 
   const slots = useMemo(() => {
-    const map: Record<string, React.ReactNode> = {};
+    const map: Record<string, React.ReactNode> = Object.create(null);
     const childNames = resolveChildNames(children).names;
     children.forEach((element, index) => {
       const name = childNames[index];
