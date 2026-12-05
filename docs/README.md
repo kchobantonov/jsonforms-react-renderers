@@ -1,8 +1,8 @@
 # Documentation guide
 
-The installed `@chobantonov/jsonforms-extended-spec@1.1.0` package defines the
-[portable contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/spec.md),
-schemas, examples, and [implementation guidance](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/implementation-guide.md). The package
+The installed `@chobantonov/jsonforms-extended-spec@1.1.1` package defines the
+[portable contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.1/docs/spec.md),
+schemas, examples, and [implementation guidance](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.1/docs/implementation-guide.md). The package
 version in the manifests and lockfile identifies the contract used here. These
 docs describe React-specific capabilities, integration, and verification.
 
