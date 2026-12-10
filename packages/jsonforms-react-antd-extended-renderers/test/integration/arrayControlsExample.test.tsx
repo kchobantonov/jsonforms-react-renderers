@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { ConfigProvider } from 'antd';
 import { JsonForms } from '@jsonforms/react';
 import { createAjv, createDefaultValue } from '@jsonforms/core';
@@ -141,8 +141,13 @@ describe('the array example', () => {
 });
 
 describe('the scalar and composite cells tab', () => {
-  // Coverage on a busy runner includes cold grid loading, rendering and cleanup.
-  // Keep a local budget above the bounded grid waits without slowing other tests.
+  // Give cold module transformation its own budget under coverage on busy CI.
+  // The real lazy renderer still mounts below; its cell waits and assertions
+  // should not share their test budget with loading AG Grid's module graph.
+  beforeAll(async () => {
+    await import('../../../jsonforms-react-extended-renderers/src/renderers/AgGridControlRenderer.impl');
+  }, 60_000);
+
   it('renders both views and paginates the grid without dropping stored rows', async () => {
     // Start on this category so Antd does not retain an unrelated table panel.
     const view = draw(undefined, 'cells');
