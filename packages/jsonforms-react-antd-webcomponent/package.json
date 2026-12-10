@@ -1,6 +1,6 @@
 {
   "name": "@chobantonov/jsonforms-react-antd-webcomponent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ant Design-based JSON Forms React web component",
   "repository": {
     "type": "git",
