@@ -1,5 +1,14 @@
 # @chobantonov/jsonforms-react-antd-extended-renderers
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [0730316]
+  - @chobantonov/jsonforms-react-renderer-common@1.1.0
+  - @chobantonov/jsonforms-react-antd-renderers@1.1.0
+  - @chobantonov/jsonforms-react-extended-renderers@1.1.0
+
 ## 1.0.0
 
 ### Minor Changes

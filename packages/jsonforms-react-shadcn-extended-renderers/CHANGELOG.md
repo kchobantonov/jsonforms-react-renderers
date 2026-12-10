@@ -1,5 +1,22 @@
 # @chobantonov/jsonforms-react-shadcn-extended-renderers
 
+## 1.1.0
+
+### Minor Changes
+
+- 0730316: Support UI options.format: file on string Controls in Ant Design and shadcn renderers without changing schema-driven storage. URI file pickers retain complete data URIs without requiring a Base64 contentEncoding constraint.
+  
+  Pass explicit file presentation through array uploads, adornment capability, cell dispatch and grid filename-only search/sort handling.
+  
+  Adopt the published jsonforms-extended-spec 1.2.0 contract and shared examples.
+
+### Patch Changes
+
+- Updated dependencies [0730316]
+  - @chobantonov/jsonforms-react-renderer-common@1.1.0
+  - @chobantonov/jsonforms-react-extended-renderers@1.1.0
+  - @chobantonov/jsonforms-react-shadcn-renderers@1.1.0
+
 ## 1.0.0
 
 ### Minor Changes

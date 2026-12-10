@@ -1,6 +1,6 @@
 {
   "name": "@chobantonov/jsonforms-react-antd-extended-renderers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Extended Ant Design renderers for JSON Forms React",
   "repository": {
     "type": "git",

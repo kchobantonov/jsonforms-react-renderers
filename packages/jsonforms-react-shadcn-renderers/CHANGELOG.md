@@ -1,5 +1,12 @@
 # @chobantonov/jsonforms-react-shadcn-renderers
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [0730316]
+  - @chobantonov/jsonforms-react-renderer-common@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

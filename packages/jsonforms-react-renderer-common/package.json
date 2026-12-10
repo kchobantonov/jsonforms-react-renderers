@@ -1,6 +1,6 @@
 {
   "name": "@chobantonov/jsonforms-react-renderer-common",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "UI-independent JSON Forms React renderer behavior",
   "license": "MIT",
   "main": "lib/index.cjs.js",
