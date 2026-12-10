@@ -7,7 +7,6 @@ it('preserves a complete data URI for the supplier logo and passes URI validatio
   const schema = {
     type: 'string',
     format: 'uri',
-    contentEncoding: 'base64',
     contentMediaType: 'image/*',
   } as const;
   const value = await readFile(file, schema);

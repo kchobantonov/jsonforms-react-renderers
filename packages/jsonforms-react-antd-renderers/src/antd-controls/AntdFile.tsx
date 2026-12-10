@@ -316,7 +316,7 @@ export const AntdFile = React.memo(function AntdFile(
     }
   };
 
-  if (fileItemSchema(props.schema, props.rootSchema)) {
+  if (fileItemSchema(props.schema, props.rootSchema, props.uischema.options)) {
     return (
       <FileArrayInput
         {...props}

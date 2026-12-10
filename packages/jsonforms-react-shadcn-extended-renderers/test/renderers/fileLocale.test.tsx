@@ -7,38 +7,51 @@ import {
 } from '@chobantonov/jsonforms-react-shadcn-renderers';
 import { shadcnExtendedRenderers } from '../../src';
 
-it('translates the file control using the bundled locale without a host catalog', async () => {
-  const container = document.createElement('div');
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    await act(async () =>
-      root.render(
-        <JsonForms
-          schema={{
-            type: 'object',
-            properties: {
-              doc: { type: 'string', contentEncoding: 'base64' } as any,
-            },
-          }}
-          uischema={{ type: 'Control', scope: '#/properties/doc' }}
-          data={{}}
-          i18n={{ locale: 'bg' }}
-          renderers={[...shadcnExtendedRenderers, ...shadcnRenderers]}
-          cells={shadcnCells}
-        />,
-      ),
-    );
-    const labels = Array.from(container.querySelectorAll('button'))
-      .map(
-        (button) =>
-          `${button.textContent} ${button.getAttribute('aria-label')}`,
-      )
-      .join(' ');
-    expect(labels).toContain('Изберете файл');
-    expect(labels).not.toContain('Select File');
-  } finally {
-    act(() => root.unmount());
-    container.remove();
-  }
-});
+it.each([false, true])(
+  'selects and translates native shadcn URI uploads with array mode %s',
+  async (multiple) => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    try {
+      await act(async () =>
+        root.render(
+          <JsonForms
+            schema={{
+              type: 'object',
+              properties: {
+                doc: multiple
+                  ? { type: 'array', items: { type: 'string', format: 'uri' } }
+                  : { type: 'string', format: 'uri' },
+              },
+            }}
+            uischema={{
+              type: 'Control',
+              scope: '#/properties/doc',
+              options: { format: 'file' },
+            }}
+            data={{}}
+            i18n={{ locale: 'bg' }}
+            renderers={[...shadcnExtendedRenderers, ...shadcnRenderers]}
+            cells={shadcnCells}
+          />,
+        ),
+      );
+      const labels = Array.from(container.querySelectorAll('button'))
+        .map(
+          (button) =>
+            `${button.textContent} ${button.getAttribute('aria-label')}`,
+        )
+        .join(' ');
+      expect(
+        container.querySelector<HTMLInputElement>('input[type="file"]')!
+          .multiple,
+      ).toBe(multiple);
+      expect(labels).toContain('Изберете файл');
+      expect(labels).not.toContain('Select File');
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+    }
+  },
+);

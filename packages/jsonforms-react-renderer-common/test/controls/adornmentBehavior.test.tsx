@@ -56,6 +56,7 @@ describe('input adornment validation and accessibility', () => {
     { slider: true },
     { variant: 'otp' },
     { format: 'code' },
+    { format: 'file' },
     { format: 'radio' },
     { showRadio: true },
   ])('rejects unsupported variant %j', (options) =>

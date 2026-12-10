@@ -403,7 +403,14 @@ export const createAgGridControl = ({
             const value = object ? row?.[field] : row;
             if (summary?.type === 'Control')
               return controlSummaryRef.current(summary, value, schema);
-            return fileFilterValue(value, schema, props.rootSchema) ?? value;
+            return (
+              fileFilterValue(
+                value,
+                schema,
+                props.rootSchema,
+                cellOptions?.[field],
+              ) ?? value
+            );
           },
           cellRenderer: (event: { data: { index: number } }) => {
             const rowBound = props.uischema.options?.columnDefs?.some(

@@ -16,8 +16,8 @@ catalogs:
       specifier: 1.0.2
       version: 1.0.2
     '@chobantonov/jsonforms-extended-spec':
-      specifier: 1.1.1
-      version: 1.1.1
+      specifier: 1.2.0
+      version: 1.2.0
     '@jsonforms/core':
       specifier: 3.9.0-alpha.4
       version: 3.9.0-alpha.4
@@ -169,7 +169,7 @@ importers:
         version: 3.1.0
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.40.0)(typescript@6.0.3)(yaml@2.9.1))
@@ -383,7 +383,7 @@ importers:
         version: 6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-react-antd-renderers':
         specifier: workspace:*
         version: link:../jsonforms-react-antd-renderers
@@ -462,7 +462,7 @@ importers:
         version: 0.8.0(enzyme@3.11.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@jsonforms/core':
         specifier: 'catalog:'
         version: 3.9.0-alpha.4
@@ -583,7 +583,7 @@ importers:
     dependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-react-extended-renderers':
         specifier: workspace:*
         version: link:../jsonforms-react-extended-renderers
@@ -678,7 +678,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@jsonforms/core':
         specifier: 'catalog:'
         version: 3.9.0-alpha.4
@@ -745,7 +745,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@jsonforms/core':
         specifier: 'catalog:'
         version: 3.9.0-alpha.4
@@ -800,7 +800,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-react-extended-renderers':
         specifier: workspace:*
         version: link:../jsonforms-react-extended-renderers
@@ -882,7 +882,7 @@ importers:
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@18.3.32)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 1.1.1(@jsonforms/core@3.9.0-alpha.4)
+        version: 1.2.0(@jsonforms/core@3.9.0-alpha.4)
       '@jsonforms/core':
         specifier: 'catalog:'
         version: 3.9.0-alpha.4
@@ -1227,8 +1227,8 @@ packages:
     resolution: {integrity: sha512-kB0RCF6bybhXpkCi9Gc9gGksYRN/txIrTt6zJwMxhlcr1lCdZvhJz7QaMVLDaLPHBn+Jnr0CPivPPHfez5kLDA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@chobantonov/jsonforms-extended-spec@1.1.1':
-    resolution: {integrity: sha512-N4zVJLiyp4I1lJAieCcHs5yJTZzfnzm41n9Pfde0k0iJdB0J0YanSLnhCIHGsoL8zT7jZ6mqtQOhQBh5GAAjZQ==}
+  '@chobantonov/jsonforms-extended-spec@1.2.0':
+    resolution: {integrity: sha512-K3EIiWK6u4KlsbfBg0R7x+bTN9yaM6zPNjZkJLYJQzi7yG+BBGNbvrpd9CW84sqoeridTmlmUR056mr7sLf+6g==}
     engines: {node: '>=22'}
     peerDependencies:
       '@jsonforms/core': ^3.9.0-alpha.2
@@ -5216,7 +5216,7 @@ snapshots:
       human-id: 4.2.2
       yaml: 2.9.1
 
-  '@chobantonov/jsonforms-extended-spec@1.1.1(@jsonforms/core@3.9.0-alpha.4)':
+  '@chobantonov/jsonforms-extended-spec@1.2.0(@jsonforms/core@3.9.0-alpha.4)':
     optionalDependencies:
       '@jsonforms/core': 3.9.0-alpha.4
 

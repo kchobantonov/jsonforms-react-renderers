@@ -200,3 +200,48 @@ it('places clear-all last and reveals it on hover or focus within the field', ()
   );
   expect(clear.style.opacity).toBe('1');
 });
+
+it('uploads URI array items selected through the file presentation option', async () => {
+  const c = mount(
+    false,
+    [],
+    { minItems: 0, maxItems: 3, items: { type: 'string', format: 'uri' } },
+    {
+      uischema: {
+        type: 'Control',
+        scope: '#',
+        options: { restrict: false, format: 'file' },
+      },
+    },
+  );
+  await c.select(['a', 'b']);
+  expect(c.data()).toEqual([
+    'data:text/plain;base64,YQ==',
+    'data:text/plain;base64,Yg==',
+  ]);
+});
+
+it('resolves referenced URI array items with the file option but rejects unsupported items', () => {
+  const schema = {
+    type: 'array',
+    items: { $ref: '#/definitions/image' },
+    definitions: {
+      image: { type: 'string', format: 'uri' },
+    },
+  } as any;
+  const ui = { type: 'Control', scope: '#', options: { format: 'file' } };
+  expect(fileArrayTester(ui, schema, { rootSchema: schema, config: {} })).toBe(
+    7,
+  );
+  for (const items of [
+    false,
+    true,
+    { type: 'number' },
+    [{ type: 'string', format: 'uri' }],
+  ]) {
+    const unsupported = { type: 'array', items } as any;
+    expect(
+      fileArrayTester(ui, unsupported, { rootSchema: unsupported, config: {} }),
+    ).toBe(-1);
+  }
+});

@@ -10,21 +10,30 @@ import {
   RankedTester,
   Resolve,
   and,
+  isStringControl,
+  optionIs,
   rankWith,
   schemaMatches,
   uiTypeIs,
 } from '@jsonforms/core';
 import { useI18n } from '../locale/translate';
 
-export const isFileString = (schema: JsonSchema) =>
+const explicitFileControlTester: RankedTester = rankWith(
+  4,
+  and(isStringControl, optionIs('format', 'file')),
+);
+
+export const isFileString = (schema: JsonSchema, options?: unknown) =>
   schema.type === 'string' &&
   ((schema as any).contentEncoding === 'base64' ||
     schema.format === 'binary' ||
-    schema.format === 'byte');
+    schema.format === 'byte' ||
+    (options as { format?: unknown } | undefined)?.format === 'file');
 
 export const fileItemSchema = (
   schema: JsonSchema,
   rootSchema: JsonSchema,
+  options?: unknown,
 ): JsonSchema | undefined => {
   if (
     schema.type !== 'array' ||
@@ -37,15 +46,30 @@ export const fileItemSchema = (
   const resolved = item.$ref
     ? Resolve.schema(rootSchema, item.$ref, rootSchema)
     : item;
-  return resolved && isFileString(resolved) ? resolved : undefined;
+  return resolved && isFileString(resolved, options) ? resolved : undefined;
 };
 export const fileArrayTester: RankedTester = rankWith(
   7,
-  and(
-    uiTypeIs('Control'),
-    schemaMatches((schema, root) => Boolean(fileItemSchema(schema, root))),
+  and(uiTypeIs('Control'), (ui, schema, context) =>
+    schemaMatches((resolved, root) =>
+      Boolean(fileItemSchema(resolved, root, ui.options)),
+    )(ui, schema, context),
   ),
 );
+
+const singleFileTester = rankWith(
+  2,
+  and(
+    uiTypeIs('Control'),
+    schemaMatches((schema) => isFileString(schema)),
+  ),
+);
+export const fileControlTester: RankedTester = (ui, schema, context) =>
+  Math.max(
+    explicitFileControlTester(ui, schema, context),
+    singleFileTester(ui, schema, context),
+    fileArrayTester(ui, schema, context),
+  );
 
 export const encodeFile = (
   file: File,
@@ -137,7 +161,11 @@ export const FileArrayInput = (
     setError('');
   }
   const [names, setNames] = useState<Map<string, string>>(new Map());
-  const item = fileItemSchema(props.schema, props.rootSchema);
+  const item = fileItemSchema(
+    props.schema,
+    props.rootSchema,
+    props.uischema.options,
+  );
   if (!item || props.visible === false) return null;
   const values: unknown[] = Array.isArray(props.data) ? props.data : [];
   const options = { ...props.config, ...props.uischema.options };

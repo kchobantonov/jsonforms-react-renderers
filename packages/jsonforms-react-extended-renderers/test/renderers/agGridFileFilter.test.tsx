@@ -17,48 +17,54 @@ vi.mock('ag-grid-react', () => ({
 import { extendedAgGridTester } from '../../src/util/editorControls';
 import { createAgGridControlRenderer } from '../../src/renderers/AgGridControlRenderer';
 
-it('supplies only filenames as the default grid filter values', async () => {
-  const root = createRoot(document.createElement('div'));
-  const file = { type: 'string', format: 'binary' };
-  const value = 'data:text/plain;filename=receipt.txt;base64,c2VjcmV0';
-  const Renderer = createAgGridControlRenderer({
-    Frame: ({ children }: any) => <div>{children}</div>,
-    Button: ({ children }: any) => <button>{children}</button>,
-  });
-  try {
-    await act(async () =>
-      root.render(
-        <JsonForms
-          schema={{
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                file,
-                files: { type: 'array', items: file },
+it.each(['binary', 'uri'])(
+  'supplies only filenames for %s file columns',
+  async (format) => {
+    const root = createRoot(document.createElement('div'));
+    const file = { type: 'string', format };
+    const value = 'data:text/plain;filename=receipt.txt;base64,c2VjcmV0';
+    const Renderer = createAgGridControlRenderer({
+      Frame: ({ children }: any) => <div>{children}</div>,
+      Button: ({ children }: any) => <button>{children}</button>,
+    });
+    try {
+      await act(async () =>
+        root.render(
+          <JsonForms
+            schema={{
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  file,
+                  files: { type: 'array', items: file },
+                },
               },
-            },
-          }}
-          data={[{ file: value, files: [value] }]}
-          uischema={{
-            type: 'Control',
-            scope: '#',
-            options: { variant: 'ag-grid' },
-          }}
-          renderers={[{ tester: extendedAgGridTester, renderer: Renderer }]}
-        />,
-      ),
-    );
-    await flushUntil(() => Boolean(captured.props));
-    for (const field of ['file', 'files']) {
-      const column = captured.props.columnDefs.find(
-        (entry: any) => entry.colId === field,
+            }}
+            data={[{ file: value, files: [value] }]}
+            uischema={{
+              type: 'Control',
+              scope: '#',
+              options: {
+                variant: 'ag-grid',
+                cells: { file: { format: 'file' }, files: { format: 'file' } },
+              },
+            }}
+            renderers={[{ tester: extendedAgGridTester, renderer: Renderer }]}
+          />,
+        ),
       );
-      expect(column.valueGetter({ data: captured.props.rowData[0] })).toBe(
-        'receipt.txt',
-      );
+      await flushUntil(() => Boolean(captured.props));
+      for (const field of ['file', 'files']) {
+        const column = captured.props.columnDefs.find(
+          (entry: any) => entry.colId === field,
+        );
+        expect(column.valueGetter({ data: captured.props.rowData[0] })).toBe(
+          'receipt.txt',
+        );
+      }
+    } finally {
+      act(() => root.unmount());
     }
-  } finally {
-    act(() => root.unmount());
-  }
-});
+  },
+);

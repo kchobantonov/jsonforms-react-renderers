@@ -12,19 +12,10 @@ import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/tra
 import {
   FileArrayInput,
   encodeFile,
-  fileArrayTester,
   fileItemSchema,
   attachmentName,
 } from '@chobantonov/jsonforms-react-renderer-common/controls/FileArrayInput';
-import {
-  ControlProps,
-  JsonSchema,
-  RankedTester,
-  and,
-  rankWith,
-  schemaMatches,
-  uiTypeIs,
-} from '@jsonforms/core';
+import { ControlProps, JsonSchema } from '@jsonforms/core';
 import { withJsonFormsControlProps } from '@jsonforms/react';
 import {
   InputShell,
@@ -52,22 +43,10 @@ export type JsonSchemaWithContent = JsonSchema & {
   formatExclusiveMaximum?: number;
 };
 
-export const isStringFileSchema = (schema: JsonSchema): boolean =>
-  schema.type === 'string' &&
-  ((schema as JsonSchemaWithContent).contentEncoding === 'base64' ||
-    schema.format === 'binary' ||
-    schema.format === 'byte');
-
-const singleFileTester: RankedTester = rankWith(
-  2,
-  and(uiTypeIs('Control'), schemaMatches(isStringFileSchema)),
-);
-
-export const fileControlTester: RankedTester = (ui, schema, context) =>
-  Math.max(
-    singleFileTester(ui, schema, context),
-    fileArrayTester(ui, schema, context),
-  );
+export {
+  fileControlTester,
+  isFileString as isStringFileSchema,
+} from '@chobantonov/jsonforms-react-renderer-common/controls/FileArrayInput';
 
 const ShadcnSingleFileControl = (props: ControlProps) => {
   const fileInput = React.useRef<HTMLInputElement>(null);
@@ -219,7 +198,7 @@ const ShadcnSingleFileControl = (props: ControlProps) => {
 
 export const ShadcnFileControl = (props: ControlProps) => {
   const cell = React.useContext(ShadcnCellMode);
-  if (!fileItemSchema(props.schema, props.rootSchema))
+  if (!fileItemSchema(props.schema, props.rootSchema, props.uischema.options))
     return <ShadcnSingleFileControl {...props} />;
   if (!props.visible) return null;
   const id = makeId(props.path, props.label);

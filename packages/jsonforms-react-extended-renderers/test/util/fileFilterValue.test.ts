@@ -26,3 +26,15 @@ it('searches all filenames in referenced file arrays', () => {
     fileFilterValue('ordinary text', { type: 'string' }, {}),
   ).toBeUndefined();
 });
+
+it('uses cell presentation options for URI files and referenced URI arrays', () => {
+  const uri = { type: 'string', format: 'uri' };
+  const root = { definitions: { image: uri } };
+  const array = { type: 'array', items: { $ref: '#/definitions/image' } };
+  const value = 'data:image/png;base64,c2VjcmV0';
+  const options = { format: 'file' };
+  expect(fileFilterValue(value, uri, root, options)).toBe('');
+  expect(fileFilterValue([value], array, root, options)).toBe('');
+  expect(fileFilterValue(value, uri, root)).toBeUndefined();
+  expect(fileFilterValue([value], array, root)).toBeUndefined();
+});

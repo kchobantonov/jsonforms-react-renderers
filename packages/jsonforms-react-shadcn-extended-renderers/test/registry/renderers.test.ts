@@ -116,3 +116,16 @@ describe('extended value helpers', () => {
     expect(normalizeColor('invalid')).toBe('#000000');
   });
 });
+
+it.each([
+  [{ type: 'string', format: 'uri' }, { format: 'file' }, 4],
+  [{ type: 'string', format: 'uri' }, {}, -1],
+  [{ type: 'number' }, { format: 'file' }, -1],
+])('selects explicit string file presentation %j', (schema, options, rank) => {
+  expect(
+    fileControlTester({ type: 'Control', scope: '#', options }, schema as any, {
+      rootSchema: schema as any,
+      config: {},
+    }),
+  ).toBe(rank);
+});
