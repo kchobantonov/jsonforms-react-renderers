@@ -23,6 +23,11 @@ Release per package. Keep that environment variable inherited by `changeset
 publish`. Action v1 parses older CLI log messages and can report a successful npm
 publish without detecting any packages for GitHub Releases.
 
+Keep package manifests tracked with Git mode `100644` (non-executable). The v2
+action's default API commit path rejects executable files when creating the
+release PR. Release-policy tests check the tracked manifest modes, so stage file
+mode corrections before running them locally.
+
 The release-policy tests check this configuration locally. Creating tags and
 GitHub Releases still needs verification on the next actual release. Updating the
 workflow does not backfill previously missing GitHub Releases; those require a

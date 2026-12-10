@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
@@ -15,6 +16,23 @@ const packages = ['apps', 'packages'].flatMap((parent) =>
   ),
 );
 const names = new Set(packages.map((pkg) => pkg.name));
+
+test('tracked package manifests are non-executable for release API commits', () => {
+  const entries = execFileSync('git', ['ls-files', '--stage', '-z'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  for (const entry of entries.split('\0').filter(Boolean)) {
+    const [metadata, file] = entry.split('\t');
+    if (file === 'package.json' || file.endsWith('/package.json')) {
+      assert.equal(
+        metadata.split(' ')[0],
+        '100644',
+        `${file} must be tracked as a non-executable file`,
+      );
+    }
+  }
+});
 
 test('release workflow uses the Changesets CLI 3 action contract', () => {
   assert.match(workspace.devDependencies['@changesets/cli'], /^\^3\./);
