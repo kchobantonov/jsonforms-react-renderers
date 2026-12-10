@@ -16,6 +16,18 @@ plan. Add any new public package to the fixed group before its first release.
 The release tests verify group membership. Do not use Lerna or manually created
 GitHub releases to publish.
 
+The workflow uses Changesets CLI 3 with `changesets/action@v2`. The action passes
+`CHANGESETS_OUTPUT` through the custom publish script to receive structured
+publication events, then pushes the corresponding tags and creates a GitHub
+Release per package. Keep that environment variable inherited by `changeset
+publish`. Action v1 parses older CLI log messages and can report a successful npm
+publish without detecting any packages for GitHub Releases.
+
+The release-policy tests check this configuration locally. Creating tags and
+GitHub Releases still needs verification on the next actual release. Updating the
+workflow does not backfill previously missing GitHub Releases; those require a
+separate recovery using the original release commit and package changelogs.
+
 ## Version policy
 
 The public packages share a version with each other, independently of JSON

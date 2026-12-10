@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { parse } from 'yaml';
 import { packageBuild } from '../../vite/package-build.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -14,6 +15,28 @@ const packages = ['apps', 'packages'].flatMap((parent) =>
   ),
 );
 const names = new Set(packages.map((pkg) => pkg.name));
+
+test('release workflow uses the Changesets CLI 3 action contract', () => {
+  assert.match(workspace.devDependencies['@changesets/cli'], /^\^3\./);
+  const workflow = parse(
+    readFileSync(new URL('.github/workflows/release.yml', root), 'utf8'),
+  );
+  const step = workflow.jobs.release.steps.find(
+    (entry) => entry.id === 'changesets',
+  );
+  assert.equal(step.uses, 'changesets/action@v2');
+  assert.deepEqual(step.with, {
+    'pr-title': 'task: release',
+    'commit-message': 'chore: release packages',
+    'version-script': 'pnpm run changeset:version',
+    'publish-script': 'pnpm run changeset:publish',
+    'create-github-releases': true,
+  });
+  // The action supplies this path; the publish command must inherit it so CLI 3
+  // can report the packages whose tags and GitHub Releases need to be created.
+  assert.equal(step.env.CHANGESETS_OUTPUT, undefined);
+  assert.match(workspace.scripts['changeset:publish'], /&& changeset publish$/);
+});
 
 test('release configuration excludes every private host and includes every public package', () => {
   assert.equal(workspace.private, true);
