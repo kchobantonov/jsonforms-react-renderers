@@ -1,5 +1,17 @@
 # @chobantonov/jsonforms-react-renderer-common
 
+## 1.2.0
+
+### Patch Changes
+
+- ea979ce: Update JSON Forms core and React to 3.9.0 and use the matching upstream examples in the demos.
+- ea979ce: Anchor fallback number slider steps at the lower bound, explain and disable grids that lose precision, and allow explicit commits when only one value is selectable. Allow users to confirm provisional values without moving the thumb, and account for native widget rounding. In React Ant Design, confirming the preview of a stored numeric string commits its numeric value.
+- ea979ce: Load fonts supplied by Web Component styles in the owning document. Identical font faces share a registration, and each component can update or remove its own fonts without dropping faces still used by other components.
+  
+  Use the browser CSS parser to discover direct faces and supported stylesheet imports while keeping form selectors inside the shadow root.
+  
+  Resolve nested font stylesheet imports with cycle protection and preserve custom font precedence when bundled fonts finish loading later.
+
 ## 1.1.0
 
 ### Minor Changes

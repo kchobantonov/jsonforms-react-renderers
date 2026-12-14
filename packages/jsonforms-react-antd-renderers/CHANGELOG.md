@@ -1,5 +1,15 @@
 # @chobantonov/jsonforms-react-antd-renderers
 
+## 1.2.0
+
+### Patch Changes
+
+- ea979ce: Anchor fallback number slider steps at the lower bound, explain and disable grids that lose precision, and allow explicit commits when only one value is selectable. Allow users to confirm provisional values without moving the thumb, and account for native widget rounding. In React Ant Design, confirming the preview of a stored numeric string commits its numeric value.
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+  - @chobantonov/jsonforms-react-renderer-common@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
