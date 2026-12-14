@@ -19,6 +19,7 @@ import {
   markupLabelTester,
   extendedAgGridTester,
   monacoControlTester,
+  signatureControlTester,
   sharedSplitLayoutTester,
   spacerRendererTester,
   imageViewRendererTester,
@@ -63,6 +64,7 @@ describe('Ant Design renderer registries', () => {
   it('contains the complete extended renderer set', () => {
     expect(antdExtendedRenderers.map(({ tester }) => tester)).toEqual([
       extendedAgGridTester,
+      signatureControlTester,
       monacoControlTester,
       antdButtonRendererTester,
       antdColorControlTester,
