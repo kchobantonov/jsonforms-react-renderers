@@ -20,7 +20,7 @@
   "updateInternalDependencies": "patch",
   "ignore": [
     "jsonforms-react-antd-demo",
-    "@chobantonov/jsonforms-react-examples-app",
+    "jsonforms-react-pages-shell",
     "jsonforms-react-shadcn-demo",
     "@chobantonov/jsonforms-react-demo-common"
   ]

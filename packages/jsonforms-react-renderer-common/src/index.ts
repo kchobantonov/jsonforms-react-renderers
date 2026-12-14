@@ -5,6 +5,7 @@ export * from './collections/arrayChoices';
 export * from './composition/combinators';
 export * from './composition/scalarComposition';
 export * from './controls/numeric';
+export { sliderState } from './controls/slider';
 export * from './controls/useClearAffordance';
 export * from './controls/useDebouncedChange';
 export * from './controls/useFocus';

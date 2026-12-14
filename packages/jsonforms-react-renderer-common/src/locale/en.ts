@@ -200,6 +200,9 @@ export const enRendererLocale = {
   // and composite.summary.unset, but its own key, so a catalog can phrase the
   // three differently where the grammar needs it to.
   'control.notSet': 'Not set',
+  'slider.precisionLimit':
+    'This range cannot be represented accurately by the slider',
+  'slider.unavailable': 'No selectable values in this range',
 
   // Password reveal. The name states the action the control will perform, not
   // the state it is in.

@@ -240,21 +240,21 @@ describe('Ant Design slider control', () => {
     expect(slider.props().value).toBe(4);
   });
 
-  it('should honor multipleOf', () => {
+  it('uses zero-based schema multiples when the minimum is off-grid', () => {
     const schemaWithMultipleOf = {
       type: 'object',
       properties: {
         foo: {
           type: 'number',
           maximum: 10,
-          minimum: 2,
+          minimum: 1,
           default: 6,
           multipleOf: 2,
         },
       },
     };
     const data = {
-      foo: 6,
+      foo: 2,
     };
     wrapper = mount(
       <JsonForms
@@ -266,7 +266,33 @@ describe('Ant Design slider control', () => {
     );
     expect(wrapper.find(SliderControl).length).toBeTruthy();
     const input = wrapper.find(Slider).first();
-    expect(input.props().step).toBe(2);
+    expect(input.props()).toMatchObject({ min: 2, max: 10, step: 2, value: 2 });
+  });
+
+  it('keeps a disabled slider when exact endpoints conceal interior rounding', () => {
+    wrapper = mount(
+      <JsonForms
+        data={{ foo: 567355943585.8864 }}
+        schema={{
+          type: 'object',
+          properties: {
+            foo: {
+              type: 'number',
+              minimum: 0,
+              maximum: 600000000000,
+              multipleOf: 0.0003,
+              default: 0,
+            },
+          },
+        }}
+        uischema={uischema}
+        renderers={antdRenderers}
+      />,
+    );
+    expect(wrapper.find(Slider).first().prop('disabled')).toBe(true);
+    expect(wrapper.text()).toContain(
+      'This range cannot be represented accurately by the slider',
+    );
   });
 
   it('should not update with undefined value', () => {

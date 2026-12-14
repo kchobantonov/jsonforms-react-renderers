@@ -197,6 +197,8 @@ export const bgRendererLocale = {
 
   'control.clearValue': 'Изчистване на стойността',
   'control.notSet': 'Не е зададено',
+  'slider.precisionLimit': 'Плъзгачът не може да представи точно този диапазон',
+  'slider.unavailable': 'В този диапазон няма избираеми стойности',
   'password.show': 'Показване на паролата',
   'password.hide': 'Скриване на паролата',
   'boolean.notSet': 'Не е зададено',

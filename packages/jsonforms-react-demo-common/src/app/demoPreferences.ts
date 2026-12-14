@@ -130,11 +130,25 @@ const decodeDemoHashRoute = (route: string) => {
   }
 };
 
-export const encodeDemoHashRoute = (route: string) => encodeURIComponent(route);
+const exampleRoutePrefix = '/examples/';
+
+export const encodeDemoHashRoute = (route: string) =>
+  route ? exampleRoutePrefix + encodeURIComponent(route) : '';
 
 export const splitDemoHash = (hash: string) => {
-  const [route = '', query = ''] = hash.replace(/^#/, '').split('?');
-  return { route: decodeDemoHashRoute(route), query };
+  const separator = hash.indexOf('?');
+  const path = (separator === -1 ? hash : hash.slice(0, separator)).replace(
+    /^#/,
+    '',
+  );
+  const query = separator === -1 ? '' : hash.slice(separator + 1);
+  const route = path.startsWith(exampleRoutePrefix)
+    ? path.slice(exampleRoutePrefix.length)
+    : '';
+  return {
+    route: route.includes('/') ? '' : decodeDemoHashRoute(route),
+    query,
+  };
 };
 
 const combinedSearchParams = (location: LocationLike) => {

@@ -4,7 +4,8 @@ import { useMonacoShadowStyles } from '../util/useMonacoShadowStyles';
 import React, { useEffect, useId, useState, useRef } from 'react';
 import { ControlProps } from '@jsonforms/core';
 import { useJsonForms } from '@jsonforms/react';
-import Editor from '@monaco-editor/react';
+import Editor, { type Monaco } from '@monaco-editor/react';
+import { createMonacoSchemaRegistration } from '../util/monacoSchema';
 import {
   EditorRendererComponents,
   EditorSurfaceProps,
@@ -12,6 +13,8 @@ import {
 import {
   decodeEditorValue,
   encodeEditorValue,
+  isJsonContentString,
+  getJsonContentSchema,
   resolveEditorLanguage,
 } from '../util/editorControls';
 import { useOwnedAdditionalErrors } from '@chobantonov/jsonforms-react-renderer-common/validation/additionalErrors';
@@ -21,6 +24,8 @@ import {
   editorSummaryError,
   resolvePropagateErrors,
 } from '../util/editorDiagnostics';
+
+let nextModelId = 0;
 
 const PlainSurface = ({ children, maximized }: EditorSurfaceProps) => (
   <div style={{ position: 'relative', height: maximized ? '100%' : undefined }}>
@@ -57,8 +62,16 @@ export const createMonacoControl = ({
     // Monaco's own vocabulary lives here, not in the shared appearance hook.
     const theme = customTheme ?? (isDark ? 'vs-dark' : 'vs');
     useMonacoShadowStyles(anchor);
-    const language = resolveEditorLanguage(options, context.core?.data);
-    const convert = language === 'json' && options.convertJson === true;
+    const language = resolveEditorLanguage(
+      options,
+      context.core?.data,
+      props.schema,
+    );
+    const jsonContent = isJsonContentString(props.schema);
+    const convert =
+      language === 'json' && options.convertJson === true && !jsonContent;
+    const contentSchema =
+      language === 'json' ? getJsonContentSchema(props.schema) : undefined;
     const encoded = encodeEditorValue(props.data, convert);
     const [text, setText] = useState(encoded);
     const lastCommitted = useRef<string>();
@@ -86,62 +99,35 @@ export const createMonacoControl = ({
       that component's renders, which is exactly the lifetime an owner needs.
     */
     const owner = useId();
-    const [monacoApi, setMonacoApi] = useState<any>(null);
-    const modelUri = `inmemory://jsonforms/mixed-${encodeURIComponent(
-      owner,
-    )}.json`;
-    const schemaValidation = options.validateJsonSchema === true;
+    const [monacoApi, setMonacoApi] = useState<Monaco | null>(null);
+    const [modelUri] = useState(
+      () => `inmemory://jsonforms/code-${++nextModelId}.json`,
+    );
+    const schemaValidation =
+      options.validateJsonSchema === true && !jsonContent;
+    const editorSchema =
+      contentSchema ??
+      (language === 'json' && schemaValidation ? props.schema : undefined);
+    const rootSchema = context.core?.schema ?? props.rootSchema;
     useEffect(() => {
-      if (!monacoApi || !schemaValidation) return;
-      const defaults = monacoApi.languages.json.jsonDefaults;
-      const rootUri = `${modelUri}.root-schema.json`;
-      const sectionUri = `${modelUri}.schema.json`;
-      // Local references in the section still refer to the document schema.
-      const rebase = (value: any): any => {
-        if (Array.isArray(value)) return value.map(rebase);
-        if (!value || typeof value !== 'object') return value;
-        return Object.fromEntries(
-          Object.entries(value).map(([key, child]) => [
-            key,
-            key === '$ref' && typeof child === 'string' && child.startsWith('#')
-              ? rootUri + child
-              : rebase(child),
-          ]),
-        );
-      };
-      const registrations = [
-        { uri: rootUri, schema: { ...context.core?.schema, $id: rootUri } },
-        {
-          uri: sectionUri,
-          fileMatch: [modelUri],
-          schema: rebase(props.schema),
-        },
-      ];
-      const owned = (entry: { uri: string }) =>
-        entry.uri === rootUri || entry.uri === sectionUri;
-      defaults.setDiagnosticsOptions({
-        ...defaults.diagnosticsOptions,
-        validate: true,
-        schemas: [
-          ...(defaults.diagnosticsOptions.schemas ?? []).filter(
-            (entry) => !owned(entry),
-          ),
-          ...registrations,
-        ],
-      });
-      return () =>
-        defaults.setDiagnosticsOptions({
-          ...defaults.diagnosticsOptions,
-          schemas: (defaults.diagnosticsOptions.schemas ?? []).filter(
-            (entry) => !owned(entry),
-          ),
-        });
+      if (!monacoApi || !props.visible || editorSchema === undefined) return;
+      const registration = createMonacoSchemaRegistration(
+        monacoApi.languages.json.jsonDefaults,
+        modelUri,
+      );
+      registration.update(
+        editorSchema,
+        rootSchema,
+        contentSchema !== undefined,
+      );
+      return registration.clear;
     }, [
       monacoApi,
-      schemaValidation,
       modelUri,
-      props.schema,
-      context.core?.schema,
+      props.visible,
+      editorSchema,
+      rootSchema,
+      contentSchema,
     ]);
     const propagate = resolvePropagateErrors(
       props.uischema.options,
@@ -201,7 +187,7 @@ export const createMonacoControl = ({
     useEffect(() => {
       // Schema-validated drafts survive blur and echoes of committed data;
       // a changed external value replaces the draft even while focused.
-      if (schemaValidation) {
+      if (schemaValidation || jsonContent) {
         if (lastExternal.current !== encoded) {
           lastExternal.current = encoded;
           if (lastCommitted.current !== encoded) {
@@ -218,7 +204,7 @@ export const createMonacoControl = ({
       if (lastCommitted.current !== encoded) setText(encoded);
       setInvalid(false);
       /* eslint-enable react/set-state-in-effect */
-    }, [encoded, language, convert, focused, schemaValidation]);
+    }, [encoded, language, convert, focused, schemaValidation, jsonContent]);
 
     useEffect(() => {
       // Toggling maximize swaps the container between fixed and inline layout.
@@ -278,7 +264,7 @@ export const createMonacoControl = ({
             maximized={maximized}
           >
             <Editor
-              path={schemaValidation ? modelUri : undefined}
+              path={modelUri}
               value={text}
               language={language}
               width={options.width}

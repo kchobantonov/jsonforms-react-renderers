@@ -1,6 +1,7 @@
 import type { ValidationMode } from '@jsonforms/core';
 import { parseJson, type JsonInput } from './input';
 import { cloneElementDefaults } from './registration';
+import { createWebComponentFonts } from './fonts';
 
 export type FormElementState = {
   external?: JsonInput;
@@ -43,6 +44,21 @@ export const formAttributes = [
 export abstract class FormElement extends HTMLElement {
   protected abstract state: FormElementState;
   private registrationDefaults: FormElementState = {};
+  private fonts?: ReturnType<typeof createWebComponentFonts>;
+
+  protected syncFonts(namespace: string, baseCss = '') {
+    if (!this.isConnected) return;
+    this.fonts ??= createWebComponentFonts(namespace);
+    this.fonts.update(
+      this.ownerDocument,
+      baseCss,
+      this.state.customStyle ?? '',
+    );
+  }
+
+  protected releaseFonts() {
+    this.fonts?.dispose();
+  }
 
   protected initializeDefaults(defaults: FormElementState) {
     this.registrationDefaults = cloneElementDefaults({

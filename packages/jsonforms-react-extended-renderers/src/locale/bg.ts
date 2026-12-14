@@ -13,6 +13,20 @@ import type { ExtendedLocaleCatalog } from '../util/extendedLocale';
  * pattern the control does not accept.
  */
 export const bgExtendedLocale: ExtendedLocaleCatalog = {
+  'signature.sign': 'Докоснете, за да подпишете',
+  'signature.replace': 'Подпишете отново',
+  'signature.clearDrawing': 'Изчистете',
+  'signature.remove': 'Премахнете запазения подпис',
+  'signature.accept': 'Приемете',
+  'signature.cancel': 'Отказ',
+  'signature.preview': 'Запазен подпис',
+  'signature.surface': 'Поле за рисуване на подпис',
+  'signature.empty': 'Няма подпис',
+  'signature.draftEmpty': 'Нарисувайте подпис, за да го приемете.',
+  'signature.draftReady': 'Подписът е готов за приемане.',
+  'signature.previewError': 'Запазеният подпис не може да се покаже.',
+  'signature.drawingError': 'Рисуването на подпис не е достъпно.',
+  'signature.exportError': 'Рисунката не може да се запази. Опитайте отново.',
   'array.addRow': 'Добавяне на ред',
   'array.removeSelected': 'Премахване на избраните',
   'grid.loading': 'Таблицата се зарежда...',

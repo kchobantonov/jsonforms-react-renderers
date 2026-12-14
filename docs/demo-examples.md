@@ -7,9 +7,9 @@ fixtures or be registered by a host.
 
 ## Portable example coverage
 
-This guide covers the 51 fixtures in `@chobantonov/jsonforms-extended-spec@1.2.0`.
-Open a fixture in either demo with the URL hash `#spec-<id>`, for example
-`#spec-ag-grid`. The tables describe authored scenarios. See the integration
+This guide covers the fixtures in `@chobantonov/jsonforms-extended-spec@1.3.0`.
+Open a fixture in either demo with the URL hash `#/examples/spec-<id>`, for example
+`#/examples/spec-ag-grid`. The tables describe authored scenarios. See the integration
 tests for renderer support and each fixture’s README for host requirements.
 
 | Feature                                                                         | Spec coverage                                                                                                                                                                    |

@@ -38,9 +38,9 @@ A layout does not establish a new binding or infer nested object boundaries from
 its visual groups. Keep an object Control when entering another object.
 
 The portable contract, authoring schemas, example and acceptance vectors are in
-`@chobantonov/jsonforms-extended-spec@1.2.0`, pinned in the package manifests and
+`@chobantonov/jsonforms-extended-spec@1.3.0`, pinned in the package manifests and
 lockfile. The React demos load its canonical Direct layout tab at
-`#spec-conditional-fields` directly from the installed package. Renderer support
+`#/examples/spec-conditional-fields` directly from the installed package. Renderer support
 on other platforms must be established by their own acceptance tests.
 
 Executed coverage lives in `complex/conditionalFields.test.tsx` in each renderer

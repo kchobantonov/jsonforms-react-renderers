@@ -14,12 +14,6 @@
   ],
   "workspaces": {
     "settings": {
-      "apps/jsonforms-react-examples-app": {
-        "ignoreDependencies": [
-          "jsonforms-react-antd-demo",
-          "jsonforms-react-shadcn-demo"
-        ]
-      },
       "apps/jsonforms-react-shadcn-demo": {
         "ignoreDependencies": [
           "@base-ui/react",

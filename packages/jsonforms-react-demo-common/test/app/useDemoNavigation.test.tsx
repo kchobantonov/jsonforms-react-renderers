@@ -35,11 +35,11 @@ it('restores the example and active tab together on browser navigation', () => {
     );
   }
   try {
-    window.history.replaceState(null, '', '#first');
+    window.history.replaceState(null, '', '#/examples/first');
     act(() => root.render(<Demo />));
     expect(container.textContent).toBe('first/demo');
     act(() => {
-      window.history.pushState(null, '', '#second?active-tab=schema');
+      window.history.pushState(null, '', '#/examples/second?active-tab=schema');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     expect(load).toHaveBeenCalledWith(1);

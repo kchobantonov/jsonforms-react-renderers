@@ -2,10 +2,12 @@ import {
   extendedAgGridTester,
   markupLabelTester,
   monacoControlTester,
+  signatureControlTester,
   createExtendedRenderers,
 } from '@chobantonov/jsonforms-react-extended-renderers';
 import { AntdAgGridControlRenderer } from './renderers/AntdAgGridControlRenderer';
 import { AntdMonacoControlRenderer } from './renderers/AntdMonacoControlRenderer';
+import { AntdSignatureControlRenderer } from './renderers/AntdSignatureControlRenderer';
 import {
   JsonFormsCellRendererRegistryEntry,
   JsonFormsRendererRegistryEntry,
@@ -40,6 +42,7 @@ export const createAntdExtendedRenderers = (
 ): JsonFormsRendererRegistryEntry[] => {
   return [
     { tester: extendedAgGridTester, renderer: AntdAgGridControlRenderer },
+    { tester: signatureControlTester, renderer: AntdSignatureControlRenderer },
     { tester: monacoControlTester, renderer: AntdMonacoControlRenderer },
     {
       tester: antdButtonRendererTester,

@@ -141,7 +141,7 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./apps/jsonforms-react-examples-app/dist
+          path: ./apps/jsonforms-react-pages-shell/dist
 
   deploy:
     name: Deploy to GitHub Pages

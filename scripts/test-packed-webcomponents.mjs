@@ -1,3 +1,4 @@
+import { testWebComponentFonts } from './test-support/web-component-fonts.mjs';
 import { publishedSourceMaps } from '../vite/workspace-coverage.mjs';
 import {
   startIntegrationCoverage,
@@ -185,6 +186,7 @@ try {
             ?.disabled === true,
         tagName,
       );
+      if (!manual) await testWebComponentFonts(page, tagName);
       assert.deepEqual(errors, [], `${style}: browser runtime errors`);
       console.log(
         `Packed ${style} (${manual ? 'manual' : 'automatic'}): render, edit, change event, readonly passed`,

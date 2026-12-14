@@ -3,6 +3,20 @@
  * JSON Forms translator, so a host can override any of them per locale.
  */
 export const extendedI18nDefaults = {
+  'signature.sign': 'Tap to sign',
+  'signature.replace': 'Sign again',
+  'signature.clearDrawing': 'Clear',
+  'signature.remove': 'Remove saved signature',
+  'signature.accept': 'Accept',
+  'signature.cancel': 'Cancel',
+  'signature.preview': 'Saved signature',
+  'signature.surface': 'Signature drawing area',
+  'signature.empty': 'No signature',
+  'signature.draftEmpty': 'Draw a signature to enable Accept.',
+  'signature.draftReady': 'Signature ready to accept.',
+  'signature.previewError': 'Unable to preview the saved signature.',
+  'signature.drawingError': 'Signature drawing is unavailable.',
+  'signature.exportError': 'Unable to save the drawing. Try again.',
   'array.addRow': 'Add row',
   'array.removeSelected': 'Remove selected',
   'grid.loading': 'Loading data grid...',

@@ -173,6 +173,7 @@ export class JsonFormsAntdElement extends FormElement {
       ) {
         return;
       }
+      this.releaseFonts();
       root?.unmount();
       if (root === this.root) this.root = undefined;
     });
@@ -210,6 +211,7 @@ export class JsonFormsAntdElement extends FormElement {
 
   private render() {
     if (!this.root) return;
+    this.syncFonts(JSON_FORMS_ANTD_TAG);
 
     const input = this.readFormInput();
     if (!input) return;
@@ -264,8 +266,8 @@ export class JsonFormsAntdElement extends FormElement {
             :host { display: block; color-scheme: ${dark ? 'dark' : 'light'}; }
             .jsonforms-react-antd { box-sizing: border-box; min-width: 0; color-scheme: light; background: #fff; color: rgba(0, 0, 0, 0.88); }
             .jsonforms-react-antd.dark { color-scheme: dark; background: #141414; color: rgba(255, 255, 255, 0.88); }
-            ${this.state.customStyle ?? ''}
           `}</style>
+            <style>{this.state.customStyle ?? ''}</style>
             <slot name='styles' />
             <slot name='form-header' />
             <Form

@@ -1,8 +1,9 @@
+import { sliderState } from '@chobantonov/jsonforms-react-renderer-common';
 import { guardedControlChange } from '@chobantonov/jsonforms-react-renderer-common/controls/mutation';
 import { mergeRendererOptions } from '@chobantonov/jsonforms-react-renderer-common/core/rendererOptions';
 import React from 'react';
 import { CellProps, WithClassname } from '@jsonforms/core';
-import { Slider } from 'antd';
+import { Slider, type SliderSingleProps } from 'antd';
 import { useI18n } from '@chobantonov/jsonforms-react-renderer-common/locale/translate';
 
 /**
@@ -41,8 +42,7 @@ export const hasSliderValue = (value: unknown): boolean =>
     Number.isFinite(Number(value)));
 
 export const AntdSlider = React.memo(function AntdSlider(
-  props: CellProps &
-    WithClassname & { inputProps?: React.ComponentProps<typeof Slider> },
+  props: CellProps & WithClassname & { inputProps?: SliderSingleProps },
 ) {
   const { data, id, enabled, uischema, path, config, schema, inputProps } =
     props;
@@ -50,38 +50,87 @@ export const AntdSlider = React.memo(function AntdSlider(
   const t = useI18n();
   const appliedUiSchemaOptions = mergeRendererOptions(config, uischema.options);
 
-  const sliderStyle: { [x: string]: any } = {
-    marginTop: '7px',
+  const hasPreviewValue = hasSliderValue(data);
+  const current = hasPreviewValue ? resolveSliderValue(data, NaN) : undefined;
+  const slider = sliderState(schema, current);
+  // rc-slider counts digits after the decimal point in the number's string.
+  // Scientific notation can leave it unable to round an otherwise valid grid.
+  const trackValues = [slider.minimum, slider.maximum, slider.step];
+  const widgetDigits = Math.max(
+    ...trackValues.map((value) => (String(value).split('.')[1] ?? '').length),
+  );
+  const precisionLimited =
+    slider.precisionLimited ||
+    (slider.usable &&
+      !slider.singleValue &&
+      trackValues.some(
+        (value) => Number(value.toFixed(widgetDigits)) !== value,
+      ));
+  const unavailable = !slider.usable || precisionLimited;
+  const disabled = !enabled || props.readonly || unavailable;
+  const diagnostic = unavailable
+    ? t(precisionLimited ? 'slider.precisionLimit' : 'slider.unavailable')
+    : undefined;
+  const commit = (value: number) => {
+    if (!disabled && value !== data && slider.accepts(value))
+      handleChange(path, value);
   };
-
-  // data -> schema.default -> schema.minimum -> 0, each checked rather than
-  // trusted: the range tester requires a default, but not that it is a number.
-  const committed = hasSliderValue(data);
-  const effectiveValue = resolveSliderValue(
-    data,
-    resolveSliderValue(schema.default, schema.minimum ?? 0),
+  // rc-slider divides by the track width. Give a singleton a drawing range
+  // whose coordinates never reach form data.
+  const trackMaximum = slider.singleValue
+    ? slider.minimum + Math.max(1, Math.abs(slider.minimum) * Number.EPSILON)
+    : slider.maximum;
+  const marks = Object.fromEntries(
+    (unavailable
+      ? []
+      : slider.singleValue
+        ? [slider.minimum]
+        : [slider.minimum, slider.maximum]
+    ).map((bound) => [
+      bound,
+      {
+        label: bound,
+        style: { whiteSpace: 'nowrap' as const },
+      },
+    ]),
   );
 
-  const marks = {
-    [schema.minimum!]: {
-      label: schema.minimum,
-      style: { whiteSpace: 'nowrap' as const },
-    },
-    [schema.maximum!]: {
-      label: schema.maximum,
-      style: { whiteSpace: 'nowrap' as const },
-    },
-  };
-
   return (
-    <Slider
-      id={id}
-      style={sliderStyle}
-      min={schema.minimum}
-      max={schema.maximum}
-      marks={marks}
-      value={effectiveValue as any}
-      /*
+    <div
+      onKeyDownCapture={(event) => {
+        if (
+          slider.singleValue &&
+          !disabled &&
+          inputProps?.keyboard !== false &&
+          event.target instanceof Element &&
+          event.target.getAttribute('role') === 'slider' &&
+          [
+            'ArrowLeft',
+            'ArrowRight',
+            'ArrowUp',
+            'ArrowDown',
+            'Home',
+            'End',
+            'PageUp',
+            'PageDown',
+            ' ',
+          ].includes(event.key)
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          commit(slider.position);
+        }
+      }}
+    >
+      <Slider
+        id={id}
+        style={{ marginTop: '7px' }}
+        {...inputProps}
+        min={slider.minimum}
+        max={trackMaximum}
+        marks={marks}
+        value={slider.position}
+        /*
         Missing data may borrow the default's position, but the spec requires
         it to be "visibly and accessibly identified as Not set until edited",
         so it must not be announced as a committed number.
@@ -92,16 +141,28 @@ export const AntdSlider = React.memo(function AntdSlider(
         the control it never reached the DOM at all, so the number was
         announced unqualified.
       */
-      ariaValueTextFormatterForHandle={
-        committed ? undefined : () => t('control.notSet')
-      }
-      onChange={(value: any) => {
-        handleChange(path, Number(value));
-      }}
-      disabled={!enabled || props.readonly}
-      step={schema.multipleOf || 1}
-      autoFocus={!!appliedUiSchemaOptions.focus}
-      {...inputProps}
-    ></Slider>
+        ariaValueTextFormatterForHandle={
+          diagnostic
+            ? () => diagnostic
+            : !hasPreviewValue
+              ? () => t('control.notSet')
+              : slider.singleValue
+                ? () => String(slider.minimum)
+                : undefined
+        }
+        onChange={(value) => {
+          if (!slider.singleValue) commit(value);
+        }}
+        onChangeComplete={(value) => {
+          if (slider.singleValue) commit(slider.position);
+          else if (value === slider.position && !slider.accepts(data))
+            commit(value);
+        }}
+        disabled={disabled}
+        step={slider.singleValue ? null : slider.step}
+        autoFocus={inputProps?.autoFocus ?? !!appliedUiSchemaOptions.focus}
+      />
+      {diagnostic && <div role='status'>{diagnostic}</div>}
+    </div>
   );
 });

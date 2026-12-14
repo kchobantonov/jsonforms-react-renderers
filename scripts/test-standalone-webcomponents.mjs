@@ -1,3 +1,7 @@
+import {
+  testWebComponentFontImports,
+  testWebComponentFonts,
+} from './test-support/web-component-fonts.mjs';
 import { checkCustomRegistration } from './test-support/custom-registration.mjs';
 import {
   startIntegrationCoverage,
@@ -99,6 +103,9 @@ try {
       assert.equal(await input.inputValue(), 'Ada');
       await input.fill('Grace');
       await page.waitForFunction(() => window.lastChange?.name === 'Grace');
+      await testWebComponentFonts(page, tag);
+      if (tag === 'jsonforms-react-antd')
+        await testWebComponentFontImports(browser);
       assert.deepEqual(pageErrors, []);
       await stopIntegrationCoverage(page);
       await page.close();

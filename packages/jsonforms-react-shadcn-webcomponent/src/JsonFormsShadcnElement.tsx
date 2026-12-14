@@ -89,6 +89,7 @@ export class JsonFormsShadcnElement extends FormElement {
     // Reuse the root if the element is moved/reconnected before cleanup runs.
     queueMicrotask(() => {
       if (this.isConnected) return;
+      this.releaseFonts();
       this.root?.unmount();
       this.root = undefined;
     });
@@ -132,6 +133,7 @@ export class JsonFormsShadcnElement extends FormElement {
 
   private render() {
     if (!this.root) return;
+    this.syncFonts(JSON_FORMS_SHADCN_TAG);
     const input = this.readFormInput();
     if (!input) return;
     const { schema, data } = input;

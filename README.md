@@ -8,7 +8,7 @@ a Web Component. Shared packages supply extended behavior and renderer utilities
 
 The [JSON Forms Extended Specification](https://github.com/kchobantonov/jsonforms-extended-spec)
 defines portable behavior and UI Schema options. This workspace consumes
-`@chobantonov/jsonforms-extended-spec@1.2.0`; the manifests and lockfile record
+`@chobantonov/jsonforms-extended-spec@1.3.0`; the manifests and lockfile record
 the version used by the demos and tests.
 
 ## Packages
@@ -40,7 +40,8 @@ vp run example:antd:dev
 # Or: vp run example:shadcn:dev
 ```
 
-For a combined example selector, run `vp run examples-app:dev`. The default
+For a combined example selector, run `pnpm pages:preview`. Use `pnpm build:pages`
+to build the static site in `apps/jsonforms-react-pages-shell/dist/`. The default
 catalog loads portable spec examples and original JSON Forms examples. See the
 [demo example guide](docs/demo-examples.md) to add a host example.
 
@@ -55,7 +56,7 @@ or the [shadcn Web Component guide](packages/jsonforms-react-shadcn-webcomponent
 - [Shared renderer architecture](docs/renderer-common.md): package boundaries and UI ownership.
 - [Development checks](docs/linting-and-formatting.md): build, test, lint, and format commands.
 - [Release guide](.changeset/README.md): Changesets and package validation.
-- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.2.0/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
+- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.3.0/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
 
 ## Development and releases
 

@@ -7,12 +7,14 @@ export * from './renderers/MaskControlRenderer';
 import {
   extendedAgGridTester,
   monacoControlTester,
+  signatureControlTester,
   createExtendedRenderers,
   markupLabelTester,
 } from '@chobantonov/jsonforms-react-extended-renderers';
 import { ShadcnAgGridControlRenderer } from './renderers/ShadcnAgGridControlRenderer';
 import { ShadcnMonacoControlRenderer } from './renderers/ShadcnMonacoControlRenderer';
 import { asShadcnCell } from '@chobantonov/jsonforms-react-shadcn-renderers';
+import { SignatureControlRenderer } from './renderers/SignatureControlRenderer';
 import {
   JsonFormsCellRendererRegistryEntry,
   JsonFormsRendererRegistryEntry,
@@ -40,6 +42,7 @@ export const createShadcnExtendedRenderers =
       { tester: markupLabelTester, renderer: ShadcnMarkupLabelRenderer },
       { tester: maskControlTester, renderer: MaskControlRenderer },
       { tester: extendedAgGridTester, renderer: ShadcnAgGridControlRenderer },
+      { tester: signatureControlTester, renderer: SignatureControlRenderer },
       { tester: monacoControlTester, renderer: ShadcnMonacoControlRenderer },
       {
         tester: shadcnButtonRendererTester,
