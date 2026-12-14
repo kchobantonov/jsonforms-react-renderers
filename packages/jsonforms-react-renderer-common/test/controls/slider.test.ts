@@ -95,3 +95,56 @@ it('agrees with schema validation for the entire small decimal grid and its neig
     expect(state.accepts(position)).toBe(inGrid);
   }
 });
+
+it('uses the intersection of integer values and a fractional step grid', () => {
+  const schema = {
+    type: 'integer',
+    minimum: -6,
+    maximum: 6,
+    multipleOf: 1.5,
+    default: 4,
+  } as const;
+  const state = sliderState(schema, undefined);
+  expect(state).toMatchObject({ step: 3, position: 3, missing: true });
+  expect([-6, -3, 0, 3, 6].every(state.accepts)).toBe(true);
+  expect([1.5, 4].some(state.accepts)).toBe(false);
+  expect(sliderState(schema, -10)).toMatchObject({
+    position: -6,
+    invalid: true,
+  });
+  expect(sliderState(schema, 10)).toMatchObject({ position: 6, invalid: true });
+});
+
+it('keeps a safe singleton available and disables an unsafe integer grid', () => {
+  const single = sliderState({ type: 'integer', minimum: 5, maximum: 5 }, 5);
+  expect(single).toMatchObject({
+    usable: true,
+    singleValue: true,
+    position: 5,
+  });
+  expect(single.accepts(5)).toBe(true);
+  expect(
+    sliderState({ type: 'integer', minimum: 1e21, maximum: 1e21 }, undefined),
+  ).toMatchObject({
+    usable: false,
+    singleValue: false,
+    precisionLimited: true,
+  });
+});
+
+it('uses default bounds for continuous sliders and keeps zero outside an open interval', () => {
+  expect(sliderState({}, undefined)).toMatchObject({
+    minimum: 0,
+    maximum: 100,
+    step: 1,
+    position: 0,
+  });
+  const open = sliderState({ minimum: -1, exclusiveMaximum: 0 }, 0);
+  expect(open).toMatchObject({
+    maximum: -Number.MIN_VALUE,
+    position: -Number.MIN_VALUE,
+    invalid: true,
+  });
+  expect(open.accepts(-0.5)).toBe(true);
+  expect(open.accepts(0)).toBe(false);
+});
