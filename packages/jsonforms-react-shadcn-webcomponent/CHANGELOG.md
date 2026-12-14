@@ -1,5 +1,24 @@
 # @chobantonov/jsonforms-react-shadcn-webcomponent
 
+## 1.2.0
+
+### Patch Changes
+
+- ea979ce: Load fonts supplied by Web Component styles in the owning document. Identical font faces share a registration, and each component can update or remove its own fonts without dropping faces still used by other components.
+  
+  Use the browser CSS parser to discover direct faces and supported stylesheet imports while keeping form selectors inside the shadow root.
+  
+  Resolve nested font stylesheet imports with cycle protection and preserve custom font precedence when bundled fonts finish loading later.
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+  - @chobantonov/jsonforms-react-renderer-common@1.2.0
+  - @chobantonov/jsonforms-react-extended-renderers@1.2.0
+  - @chobantonov/jsonforms-react-shadcn-extended-renderers@1.2.0
+  - @chobantonov/jsonforms-react-shadcn-renderers@1.2.0
+
 ## 1.1.0
 
 ### Patch Changes

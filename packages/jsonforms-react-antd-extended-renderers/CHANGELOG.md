@@ -1,5 +1,22 @@
 # @chobantonov/jsonforms-react-antd-extended-renderers
 
+## 1.2.0
+
+### Minor Changes
+
+- ea979ce: Add the optional signature capture renderer for string controls with `options.format: "signature"`. Capture a draft and save it as a PNG data URL. The renderer uses a theme-aware signing area with smooth strokes and optional pen color, thickness, and paper color.
+
+### Patch Changes
+
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+  - @chobantonov/jsonforms-react-renderer-common@1.2.0
+  - @chobantonov/jsonforms-react-extended-renderers@1.2.0
+  - @chobantonov/jsonforms-react-antd-renderers@1.2.0
+
 ## 1.1.0
 
 ### Patch Changes

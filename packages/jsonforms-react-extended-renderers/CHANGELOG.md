@@ -1,5 +1,19 @@
 # @chobantonov/jsonforms-react-extended-renderers
 
+## 1.2.0
+
+### Minor Changes
+
+- ea979ce: Use a string field’s JSON content schema for model-specific Monaco diagnostics and completions when the UI Schema selects code editing. Preserve the source as a string.
+- ea979ce: Add the optional signature capture renderer for string controls with `options.format: "signature"`. Capture a draft and save it as a PNG data URL. The renderer uses a theme-aware signing area with smooth strokes and optional pen color, thickness, and paper color.
+
+### Patch Changes
+
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+- Updated dependencies [ea979ce]
+  - @chobantonov/jsonforms-react-renderer-common@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
